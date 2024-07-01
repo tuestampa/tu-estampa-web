@@ -30,7 +30,7 @@ const images = [
   },
 ];
 
-const ProductImagesCarousel = () => {
+const SliderPreview = () => {
   const [swiper, setSwiper] = useState(null);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
 
@@ -87,4 +87,4 @@ const ProductImagesCarousel = () => {
   );
 };
 
-export default ProductImagesCarousel;
+export default SliderPreview;
