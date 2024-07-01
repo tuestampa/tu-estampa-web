@@ -17,6 +17,7 @@ import ProductsOffers from "../products/pages/products-offers";
 import Profile from "../my-account/pages/profile/profile";
 import MyAccountLayout from "../my-account/components/layout/my-account-layout";
 import ProtectedRoute from "./components/protected-route";
+import ProductOrder from "../products/pages/product-order";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -27,7 +28,10 @@ export const router = createBrowserRouter(
         <Route path="/ofertas" element={<ProductsOffers />} />
         <Route path="/comprar" element={<Products />} />
         <Route path="/producto/:id" element={<ProductDetail />} />
-
+        <Route
+          path="/producto/:id/personalizacion"
+          element={<ProductOrder />}
+        />
         <Route path="/ideas-de-diseno" element={<DesignIdeas />} />
 
         <Route
