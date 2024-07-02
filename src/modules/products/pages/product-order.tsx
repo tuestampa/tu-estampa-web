@@ -1,7 +1,9 @@
-const ProductOrder = () => {
+import Stepper from "../components/ui/stepper/stepper";
+
+const ProductOrder: React.FC = () => {
   return (
-    <div>
-      <p>Hola soy product Order</p>
+    <div className="container mx-auto p-4">
+      <Stepper />
     </div>
   );
 };
