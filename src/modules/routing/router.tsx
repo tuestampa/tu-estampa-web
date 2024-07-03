@@ -18,6 +18,9 @@ import Profile from "../my-account/pages/profile/profile";
 import MyAccountLayout from "../my-account/components/layout/my-account-layout";
 import ProtectedRoute from "./components/protected-route";
 import ProductOrder from "../products/pages/product-order";
+import Addresses from "../my-account/pages/addresses/addresses";
+import AddressesCreate from "../my-account/pages/addresses/addresses-create";
+import Help from "../helps/pages/help";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -33,12 +36,18 @@ export const router = createBrowserRouter(
           element={<ProductOrder />}
         />
         <Route path="/ideas-de-diseno" element={<DesignIdeas />} />
+        <Route path="/ayuda" element={<Help />} />
 
         <Route
           path="/mi-cuenta"
           element={<ProtectedRoute element={<MyAccountLayout />} />}
         >
           <Route path="perfil" element={<Profile />} />
+          <Route path="direcciones" element={<Addresses />} />
+          <Route
+            path="direcciones/crear-direccion"
+            element={<AddressesCreate />}
+          />
         </Route>
 
         <Route path="" element={<AuthLayout />}>
