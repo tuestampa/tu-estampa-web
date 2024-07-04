@@ -61,7 +61,7 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
         </div>
       </div>
       <div className="container mx-auto p-6">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2">
           {CardData.map((card, index) => (
             <CardHelp
               key={index}

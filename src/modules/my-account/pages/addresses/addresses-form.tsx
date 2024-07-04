@@ -38,7 +38,7 @@ const AddressesForm = () => {
     onSuccess: () => {
       toast({
         title: "Direccion creada.",
-        description: "Se ha creado la direccion  correctamente!",
+        description: "Se ha creado la direccion correctamente!",
       });
       form.reset();
     },
@@ -51,16 +51,16 @@ const AddressesForm = () => {
   return (
     <Form {...form}>
       <form onSubmit={handleSubmit}>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <FormField
             control={form.control}
-            name="postalCode"
+            name="country"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Pais</FormLabel>
                 <FormControl>
                   <Input
-                    type="country"
+                    type="text"
                     placeholder="Ingresa el pais..."
                     {...field}
                   />
@@ -77,7 +77,7 @@ const AddressesForm = () => {
                 <FormLabel>Codigo Postal</FormLabel>
                 <FormControl>
                   <Input
-                    type="postalCode"
+                    type="text"
                     placeholder="Ingrese el Codigo postal..."
                     {...field}
                   />
@@ -94,7 +94,7 @@ const AddressesForm = () => {
                 <FormLabel>Calle</FormLabel>
                 <FormControl>
                   <Input
-                    type="street"
+                    type="text"
                     placeholder="Ingresa calle..."
                     {...field}
                   />
@@ -111,7 +111,7 @@ const AddressesForm = () => {
                 <FormLabel>Numero</FormLabel>
                 <FormControl>
                   <Input
-                    type="phoneNumber"
+                    type="text"
                     placeholder="Ingrese el Numero telefonico..."
                     {...field}
                   />
@@ -128,8 +128,8 @@ const AddressesForm = () => {
                 <FormLabel>Departamento</FormLabel>
                 <FormControl>
                   <Input
-                    type="departament"
-                    placeholder="Ingrese departamento(opcional)"
+                    type="text"
+                    placeholder="Ingrese departamento (opcional)"
                     {...field}
                   />
                 </FormControl>
@@ -144,17 +144,13 @@ const AddressesForm = () => {
               <FormItem>
                 <FormLabel>Receptor</FormLabel>
                 <FormControl>
-                  <Input
-                    type="recipient"
-                    placeholder="Quien Recibe"
-                    {...field}
-                  />
+                  <Input type="text" placeholder="Quien Recibe" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <div className="col-span-2 flex justify-end">
+          <div className="col-span-1 md:col-span-2 flex justify-end">
             <Button type="submit" isLoading={createAddressMutation.isPending}>
               Guardar
             </Button>

@@ -5,7 +5,9 @@ const AddressesCreate = () => {
   return (
     <div className="px-4 sm:px-6 lg:px-8">
       <SectionTitle>Añadir Direccion</SectionTitle>
-      <AddressesForm />
+      <div className="max-w-4xl mx-auto">
+        <AddressesForm />
+      </div>
     </div>
   );
 };
