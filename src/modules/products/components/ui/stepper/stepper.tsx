@@ -4,18 +4,15 @@ import { Link } from "react-router-dom";
 import StepOne from "./stepp-one";
 import StepTwo from "./stepp-two";
 
-const steps = [StepOne, StepTwo];
+const steps: React.FC[] = [StepOne, StepTwo];
 
 const Stepper: React.FC = () => {
-  const [currentStep, setCurrentStep] = useState(0);
-
+  const [currentStep, setCurrentStep] = useState<number>(0);
   const CurrentStepComponent = steps[currentStep];
-
   const handlePrevious = () => {
     setCurrentStep((prevStep) => Math.max(prevStep - 1, 0));
   };
-
-  const handleStepClick = (index) => {
+  const handleStepClick = (index: number) => {
     setCurrentStep(index);
   };
 
@@ -35,7 +32,7 @@ const Stepper: React.FC = () => {
         ))}
       </div>
       <div className="mb-4">
-        <CurrentStepComponent />
+        {CurrentStepComponent && <CurrentStepComponent />}
       </div>
       <div className="flex justify-between">
         <Button

@@ -3,7 +3,7 @@ import {
   ProfileFormSchema,
   ProfilePasswordSchema,
 } from "../zod-schemas/profile-schemas";
-import axios from "@/modules/shared/components/axios";
+//import axios from "@/modules/shared/components/axios";
 
 export async function updateProfile(data: ProfileFormSchema) {
   await sleep(300);

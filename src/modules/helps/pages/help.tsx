@@ -8,7 +8,8 @@ import {
   SelectValue,
 } from "@/modules/shared/components/ui/select";
 import { Textarea } from "@/modules/shared/components/ui/text-area";
-import CardHelp, { CardData } from "../components/cardhelp";
+import CardHelp from "../components/cardhelp";
+import { CardData } from "../data/data";
 
 export interface HelpCenterFormProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {}

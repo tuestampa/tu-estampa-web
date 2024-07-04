@@ -1,18 +1,13 @@
 import { Button } from "@/modules/shared/components/ui/button";
 import { Input } from "@/modules/shared/components/ui/input";
 import { useState } from "react";
-import { useParams } from "react-router-dom";
 import PriceCard from "../components/ui/price-card";
 import { priceData } from "@/modules/home/data/steepsdata";
-import ProductVariations from "../components/ui/product-variations";
 import ProductCustomizacion from "../components/ui/product-customizacion";
 
 const ProductDetail = () => {
-  const { id } = useParams<{ id: string }>();
   const [quantity, setQuantity] = useState(1);
-  const [size, setSize] = useState("");
-  const [color1, setColor1] = useState("");
-  const [color2, setColor2] = useState("");
+
   const pricePerUnit = 3.5;
 
   const handleIncrement = () => {
@@ -90,12 +85,6 @@ const ProductDetail = () => {
             <div className="mt-6 flex justify-end">
               <p className="text-2xl text-primary ">Total: ${totalPrice}</p>
             </div>
-
-            <ProductVariations
-              onSizeChange={setSize}
-              onColor1Change={setColor1}
-              onColor2Change={setColor2}
-            />
           </div>
         </div>
       </div>

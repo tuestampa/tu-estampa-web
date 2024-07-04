@@ -12,7 +12,7 @@ import GuestOnlyRoute from "./components/guest-only-route";
 import ShippingInfo from "../shipping-info/pages/shipping-info";
 import Products from "../products/pages/products";
 import DesignIdeas from "../design-ideas/pages/designideas";
-import ProductDetail from "../products/[id]/id";
+import ProductDetail from "../products/[id]/product-detail";
 import ProductsOffers from "../products/pages/products-offers";
 import Profile from "../my-account/pages/profile/profile";
 import MyAccountLayout from "../my-account/components/layout/my-account-layout";
