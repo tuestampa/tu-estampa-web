@@ -18,9 +18,9 @@ const CardHelp: React.FC<CardHelpProps> = ({
         className="w-20 h-20 mb-4 sm:mb-0 sm:mr-4"
       />
       <div className="text-center sm:text-left">
-        <h2 className="text-lg font-semibold text-blue-800">{title}</h2>
-        <p className="text-sm text-gray-600 mt-2">{description}</p>
-        <div className="mt-4 text-sm text-gray-600">
+        <h2 className="text-lg font-semibold text-black">{title}</h2>
+        <p className="text-sm text-gray-800 mt-2">{description}</p>
+        <div className="mt-4 text-sm text-gray-800">
           <p>{sections} Secciones</p>
         </div>
       </div>

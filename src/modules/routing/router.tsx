@@ -21,6 +21,8 @@ import ProductOrder from "../products/pages/product-order";
 import Addresses from "../my-account/pages/addresses/addresses";
 import AddressesCreate from "../my-account/pages/addresses/addresses-create";
 import Help from "../helps/pages/help";
+import Conversations from "../my-account/pages/conversations/conversations";
+import Favorites from "../my-account/pages/favorites/favorites";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -48,6 +50,8 @@ export const router = createBrowserRouter(
             path="direcciones/crear-direccion"
             element={<AddressesCreate />}
           />
+          <Route path="preguntas" element={<Conversations />} />
+          <Route path="favoritos" element={<Favorites />} />
         </Route>
 
         <Route path="" element={<AuthLayout />}>

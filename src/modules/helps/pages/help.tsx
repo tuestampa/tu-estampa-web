@@ -37,9 +37,9 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
                 <SelectValue placeholder="Tipo de solicitud" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="light">Comprar</SelectItem>
-                <SelectItem value="dark">Vender</SelectItem>
-                <SelectItem value="system">Delivery</SelectItem>
+                <SelectItem value="shop">Comprar</SelectItem>
+                <SelectItem value="sales">Vender</SelectItem>
+                <SelectItem value="delivery">Delivery</SelectItem>
               </SelectContent>
             </Select>
             <Input
@@ -61,8 +61,8 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
           </form>
         </div>
       </div>
-      <div className="container mx-auto p-6">
-        <div className="grid grid-cols-2">
+      <div className="container mt-6">
+        <div className="grid grid-cols-2 gap-6">
           {CardData.map((card, index) => (
             <CardHelp
               key={index}
