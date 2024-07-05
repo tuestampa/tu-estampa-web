@@ -25,11 +25,11 @@ const ProductQuestions: React.FC<ProductQuentionsProps> = ({
   return (
     <Card className="p-4 flex justify-between items-center overflow-hidden cursor-pointer rounded-md shadow-md border border-gray-100 space-y-3 bg-white">
       <div className="flex items-center">
-        <img src={image} alt={product} className="w-24 h-24" />
+        <img src={image} alt={product} className="w-28 h-28" />
         <div className="ml-4">
-          <p className="text-primary text-lg font-semibold">{product}</p>
-          <p className="text-gray-600 font-base">{questions}</p>
-          <p className=" text-gray-400 text-sm">{date}</p>{" "}
+          <p className="text-primary text-base font-semibold">{product}</p>
+          <p className="text-gray-600 text-xs">{questions}</p>
+          <p className=" text-gray-400 text-xs">{date}</p>{" "}
         </div>
       </div>
       <div>
