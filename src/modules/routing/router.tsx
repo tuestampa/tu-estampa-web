@@ -12,12 +12,17 @@ import GuestOnlyRoute from "./components/guest-only-route";
 import ShippingInfo from "../shipping-info/pages/shipping-info";
 import Products from "../products/pages/products";
 import DesignIdeas from "../design-ideas/pages/designideas";
-import ProductDetail from "../products/[id]/id";
-import CustomizeOrder from "../products/[id]/customize-order";
+import ProductDetail from "../products/[id]/product-detail";
 import ProductsOffers from "../products/pages/products-offers";
 import Profile from "../my-account/pages/profile/profile";
 import MyAccountLayout from "../my-account/components/layout/my-account-layout";
 import ProtectedRoute from "./components/protected-route";
+import ProductOrder from "../products/pages/product-order";
+import Addresses from "../my-account/pages/addresses/addresses";
+import AddressesCreate from "../my-account/pages/addresses/addresses-create";
+import Help from "../helps/pages/help";
+import Conversations from "../my-account/pages/conversations/conversations";
+import Favorites from "../my-account/pages/favorites/favorites";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -30,15 +35,23 @@ export const router = createBrowserRouter(
         <Route path="/producto/:id" element={<ProductDetail />} />
         <Route
           path="/producto/:id/personalizacion"
-          element={<CustomizeOrder />}
+          element={<ProductOrder />}
         />
         <Route path="/ideas-de-diseno" element={<DesignIdeas />} />
+        <Route path="/ayuda" element={<Help />} />
 
         <Route
           path="/mi-cuenta"
           element={<ProtectedRoute element={<MyAccountLayout />} />}
         >
           <Route path="perfil" element={<Profile />} />
+          <Route path="direcciones" element={<Addresses />} />
+          <Route
+            path="direcciones/crear-direccion"
+            element={<AddressesCreate />}
+          />
+          <Route path="preguntas" element={<Conversations />} />
+          <Route path="favoritos" element={<Favorites />} />
         </Route>
 
         <Route path="" element={<AuthLayout />}>
