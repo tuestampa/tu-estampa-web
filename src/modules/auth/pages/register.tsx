@@ -9,6 +9,7 @@ import {
 import RegisterForm from "../components/forms/register-form";
 import { Link } from "react-router-dom";
 import AuthTitleSection from "../components/ui/auth-title-section";
+import RegisterStoreForm from "../components/forms/register-store-form";
 
 const Register = () => {
   return (
@@ -31,7 +32,7 @@ const Register = () => {
         </TabsContent>
 
         <TabsContent value="store">
-          <h2>The stores form</h2>
+          <RegisterStoreForm />
         </TabsContent>
       </Tabs>
 

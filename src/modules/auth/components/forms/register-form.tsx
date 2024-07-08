@@ -23,7 +23,7 @@ const RegisterForm = () => {
   const registerMutation = useMutation({
     mutationFn: register,
     onSuccess: () => {
-      // redirect to login
+      //TODO: redirect to login
       alert("Registro exitoso");
     },
     onError: handleFormError((key: any, message) =>
