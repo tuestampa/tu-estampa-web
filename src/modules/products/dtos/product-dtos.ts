@@ -4,6 +4,7 @@ export interface ListingProductDto {
   name: string;
   categories: { id: string; name: string }[];
   price: number;
+  discountPrice?: number;
   isFavorite: boolean;
   material: { id: string; name: string };
   createdAt: Date;

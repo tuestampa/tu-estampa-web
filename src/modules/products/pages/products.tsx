@@ -1,4 +1,3 @@
-import generateArray from "@/modules/shared/util/generate-array";
 import { Button } from "@/modules/shared/components/ui/button";
 import ProductCard from "../components/ui/product-card";
 import { useViewTypeReduce } from "../hooks/use-view-type-reducer";
@@ -43,7 +42,11 @@ const Products = () => {
                 })}
               >
                 {products.map((product) => (
-                  <ProductCard key={product.id} horizontal={isList} />
+                  <ProductCard
+                    key={product.id}
+                    horizontal={isList}
+                    product={product}
+                  />
                 ))}
               </div>
 
