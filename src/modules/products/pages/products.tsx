@@ -10,7 +10,12 @@ import { cn } from "@/modules/shared/lib";
 const Products = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
 
-  const productsQueryResult = getProductsQuery();
+  // TODO: implement infinite scroll
+  const productsQueryResult = getProductsQuery({
+    criteria: {
+      size: 12,
+    },
+  });
 
   return (
     <div className="container">
