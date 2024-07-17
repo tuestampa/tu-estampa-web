@@ -4,6 +4,8 @@ import ProductCard from "../components/ui/product-card";
 import { useViewTypeReduce } from "../hooks/use-view-type-reducer";
 import ProductFilters from "../components/ui/product-filters";
 import ProductOrderViewTypePicker from "../components/ui/product-order-view-type-picker";
+import { products } from "../mock-data/products-mock";
+import { cn } from "@/modules/shared/lib";
 
 const ProductsOffers = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
@@ -29,21 +31,23 @@ const ProductsOffers = () => {
 
         {/* CONTENT COLUMNS */}
         <div className="space-y-5">
-          {isGrid && (
-            <div className="grid grid-cols-3 gap-4">
-              {generateArray(9).map((n) => (
-                <ProductCard key={n} discountedPrice={88.99} />
-              ))}
-            </div>
-          )}
-
-          {isList && (
-            <div className="grid grid-cols-1 gap-4">
-              {generateArray(9).map((n) => (
-                <ProductCard key={n} horizontal discountedPrice={88.99} />
-              ))}
-            </div>
-          )}
+          <div
+            className={cn("grid gap-4", {
+              "grid-cols-3": isGrid,
+              "grid-cols-1": isList,
+            })}
+          >
+            {products.map((product) => (
+              <ProductCard
+                key={product.id}
+                horizontal={isList}
+                product={{
+                  ...product,
+                  discountPrice: product.price - product.price * 0.15,
+                }}
+              />
+            ))}
+          </div>
 
           <div className="text-center">
             <Button>Mostrar más productos</Button>
