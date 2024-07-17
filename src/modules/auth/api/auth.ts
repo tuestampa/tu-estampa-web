@@ -6,6 +6,7 @@ import {
 } from "../zod-schemas/auth-schemas";
 import { AuthInfo } from "../dtos/auth-info";
 import { SystemInfo } from "@/modules/shared/util/system-info";
+import { OkResponse } from "@/modules/shared/dtos/ok-response";
 
 type RegisterData = RegisterStoreFormSchema & { id: string };
 
@@ -14,10 +15,12 @@ export async function register(data: RegisterData): Promise<void> {
 }
 
 export async function login(data: LoginFormSchema): Promise<AuthInfo> {
-  const { data: resData } = await axios.post("/v1/auth/login", data);
+  const { data: resData } = await axios.post<
+    OkResponse<{ accessToken: string }>
+  >("/v1/auth/login", data);
 
   return {
-    token: resData.accessToken,
+    token: resData.data.accessToken,
     user: {
       // TODO: Pass the actual data
       id: "97c6a3bf-eb52-46d5-8cb9-c2a3c32a118d",
