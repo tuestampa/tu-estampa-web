@@ -3,6 +3,8 @@ import SectionTitle from "../../components/ui/section-title";
 import ProductCard from "@/modules/products/components/ui/product-card";
 import generateArray from "@/modules/shared/util/generate-array";
 import { useViewTypeReduce } from "@/modules/products/hooks/use-view-type-reducer";
+import { products } from "@/modules/products/mock-data/products-mock";
+import { cn } from "@/modules/shared/lib";
 
 const Favorites = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
@@ -16,20 +18,20 @@ const Favorites = () => {
         isList={isList}
       />
       <div className="space-y-5">
-        {isGrid && (
-          <div className="grid grid-cols-3 gap-4">
-            {generateArray(9).map((n) => (
-              <ProductCard key={n} />
-            ))}
-          </div>
-        )}
-        {isList && (
-          <div className="grid grid-cols-1 gap-4">
-            {generateArray(9).map((n) => (
-              <ProductCard key={n} horizontal />
-            ))}
-          </div>
-        )}
+        <div
+          className={cn("grid gap-4", {
+            "grid-cols-3": isGrid,
+            "grid-cols-1": isList,
+          })}
+        >
+          {products.map((product) => (
+            <ProductCard
+              key={product.id}
+              horizontal={isList}
+              product={product}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import SwipperStores from "../components/SwipperStores";
 import { stepsData } from "../data/steepsdata";
 import StepFlow from "../components/StepFlow";
 import ProductCard from "@/modules/products/components/ui/product-card";
+import { products } from "@/modules/products/mock-data/products-mock";
 
 const Home = () => {
   return (
@@ -66,11 +67,9 @@ const Home = () => {
             <Button className="bg-white text-black">Ver Todas</Button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {Array(8)
-              .fill(0)
-              .map((_, index) => (
-                <ProductCard key={index} discountedPrice={88.99} />
-              ))}
+            {products.slice(0, 8).map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
           </div>
         </div>
       </div>
