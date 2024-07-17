@@ -15,6 +15,5 @@ export async function getProducts({
   return data.data.map((p) => ({
     ...p,
     image: apiAsset(p.image),
-    isFavorite: Math.random() > 0.5,
   }));
 }
