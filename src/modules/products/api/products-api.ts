@@ -17,3 +17,11 @@ export async function getProducts({
     image: apiAsset(p.image),
   }));
 }
+
+export async function addProductToFavorite(productId: string) {
+  await axios.post(`/v1/products/${productId}/add-to-favorite`);
+}
+
+export async function deleteProductFromFavorite(productId: string) {
+  await axios.delete(`/v1/products/${productId}/delete-from-favorite`);
+}

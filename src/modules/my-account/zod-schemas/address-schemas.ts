@@ -1,12 +1,12 @@
 import { z } from "zod";
 
 export const addressFormSchema = z.object({
-  country: z.string().min(1, "Ingrese el pais"),
-  postalCode: z.string().min(1, "Ingrese el codigo postal"),
-  street: z.string().min(7, "Ingrese la calle").optional().default(""),
-  phoneNumber: z.string().min(7, "Ingrese el teléfono").optional().default(""),
-  departament: z.string().min(7, "Ingrese un depatamento"),
-  recipient: z.string().min(7, "Ingrese el receptor").optional().default(""),
+  id: z.string().uuid("Ingrese un id válido"),
+  name: z.string().min(1, "Ingrese un nombre valido"),
+  lineOne: z.string().min(1, "Ingrese una direccion valida"),
+  lineTwo: z.string().min(1, "Ingrese una segunda direccion valida"),
+  countryId: z.string().uuid("Ingrese un id de pais válido"),
+  city: z.string().min(1, "Ingrese una ciudad"),
+  postalCode: z.string().min(1, "Ingrese un codigo postal"),
 });
-
 export type AddressFormSchema = z.infer<typeof addressFormSchema>;
