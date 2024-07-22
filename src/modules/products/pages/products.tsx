@@ -6,6 +6,7 @@ import ProductOrderViewTypePicker from "../components/ui/product-order-view-type
 import { getProductsQuery } from "../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { cn } from "@/modules/shared/lib";
+import PaginationComponent from "@/modules/shared/components/data-display/paginate";
 
 const Products = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
@@ -62,6 +63,7 @@ const Products = () => {
           )}
         </QueryMatcher>
       </div>
+      <PaginationComponent />
     </div>
   );
 };
