@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getProducts } from "../api/products-api";
+import { getProductDetails, getProducts } from "../api/products-api";
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 
 export function getProductsQuery({ criteria }: ConfigWithCriteria) {
@@ -15,5 +15,12 @@ export function getProductsQuery({ criteria }: ConfigWithCriteria) {
           : 0,
       };
     },
+  });
+}
+
+export function getProductDetailsQuery(id: string) {
+  return useQuery({
+    queryKey: ["products", id],
+    queryFn: () => getProductDetails(id),
   });
 }
