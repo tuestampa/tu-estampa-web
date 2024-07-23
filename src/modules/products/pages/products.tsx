@@ -1,4 +1,3 @@
-import { Button } from "@/modules/shared/components/ui/button";
 import ProductCard from "../components/ui/product-card";
 import { useViewTypeReduce } from "../hooks/use-view-type-reducer";
 import ProductFilters from "../components/ui/product-filters";
@@ -6,14 +5,17 @@ import ProductOrderViewTypePicker from "../components/ui/product-order-view-type
 import { getProductsQuery } from "../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { cn } from "@/modules/shared/lib";
+import Pagination from "@/modules/shared/components/data-display/pagination";
+import { useState } from "react";
 
 const Products = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
+  const [currentPage, setCurrentPage] = useState(1);
 
-  // TODO: implement infinite scroll
   const productsQueryResult = getProductsQuery({
     criteria: {
       size: 12,
+      page: currentPage,
     },
   });
 
@@ -38,7 +40,7 @@ const Products = () => {
 
         {/* CONTENT COLUMNS */}
         <QueryMatcher queryResult={productsQueryResult}>
-          {(products) => (
+          {({ results: products, totalPages }) => (
             <div className="space-y-5">
               <div
                 className={cn("grid gap-4", {
@@ -55,9 +57,13 @@ const Products = () => {
                 ))}
               </div>
 
-              <div className="text-center">
-                <Button type="button">Mostrar más productos</Button>
-              </div>
+              {!!totalPages && (
+                <Pagination
+                  currentPage={currentPage}
+                  onPageChange={setCurrentPage}
+                  totalPages={totalPages}
+                />
+              )}
             </div>
           )}
         </QueryMatcher>
