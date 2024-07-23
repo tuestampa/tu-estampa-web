@@ -4,7 +4,16 @@ import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 
 export function getProductsQuery({ criteria }: ConfigWithCriteria) {
   return useQuery({
-    queryKey: ["products"],
-    queryFn: () => getProducts({ criteria }),
+    queryKey: ["products", criteria],
+    queryFn: async () => {
+      const res = await getProducts({ criteria });
+
+      return {
+        ...res,
+        totalPages: criteria?.size
+          ? Math.floor(res.total / (criteria.size || res.total))
+          : 0,
+      };
+    },
   });
 }
