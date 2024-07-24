@@ -25,7 +25,7 @@ const ProductQuantityDiscountPrice = ({
     >
       <div
         className={cn(
-          "h-14 flex items-center justify-center text-xl font-semibold bg-gray-100",
+          "h-14 flex items-center justify-center text-xl bg-gray-100",
           { "bg-primary text-white": isActive }
         )}
       >

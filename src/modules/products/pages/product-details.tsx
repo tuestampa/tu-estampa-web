@@ -15,10 +15,7 @@ import QuantityInput from "@/modules/shared/components/forms/quantity-input";
 import { useState } from "react";
 import { Button } from "@/modules/shared/components/ui/button";
 import { IoMdCart } from "react-icons/io";
-import { Label } from "@/modules/shared/components/ui/label";
-import { Textarea } from "@/modules/shared/components/ui/text-area";
-import generateArray from "@/modules/shared/util/generate-array";
-import { FaRegCircleQuestion } from "react-icons/fa6";
+import ProductDetailsQuestions from "../components/ui/product-details-questions";
 
 const techniques = [
   {
@@ -145,38 +142,7 @@ const ProductDetails = () => {
         )}
       </QueryMatcher>
 
-      <div className="container mt-20">
-        <SectionTitle className="flex items-center">
-          <FaRegCircleQuestion className="mr-2" /> Preguntas y respuestas
-        </SectionTitle>
-
-        <form className="space-y-2">
-          <div className="space-y-2">
-            <Label>Hacé una pregunta</Label>
-            <Textarea placeholder="Escribí tu pregunta..." />
-          </div>
-          <div className="flex justify-end">
-            <Button>Enviar</Button>
-          </div>
-        </form>
-
-        <div className="space-y-4">
-          {generateArray(5).map((i) => (
-            <div
-              key={i}
-              className="space-y-1 border-b pb-4 text-sm last-of-type:border-b-0"
-            >
-              <p>
-                Hola, buenas tardes. Tendrán disponibilidad para una orden de
-                500 unidades?
-              </p>
-              <p className="pl-4 text-gray-500">
-                - Si tenemos <i className="italic">28/06/2024</i>
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
+      <ProductDetailsQuestions productId={id!} />
     </>
   );
 };
