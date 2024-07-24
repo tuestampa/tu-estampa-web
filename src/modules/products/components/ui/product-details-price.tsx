@@ -46,15 +46,6 @@ const ProductDetailsPrice = ({
 
       return (
         <div className="space-y-3">
-          {/* {matchedTreshold ? (
-            <DiscountPrice
-              discountPrice={matchedTreshold.price}
-              price={product.price}
-            />
-          ) : (
-            <SimplePrice price={product.price} />
-          )} */}
-
           <div
             className={cn("grid grid-cols-3 gap-3", {
               "grid-cols-1": thresholds.length === 1,

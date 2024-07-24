@@ -57,18 +57,18 @@ export async function getProductDetails(id: string): Promise<ProductDetail> {
     },
     // Discount
     // discount: null,
-    discount: {
-      type: "fixed",
-      price: 90,
-    },
     // discount: {
-    //   type: "quantity",
-    //   thresholds: [
-    //     { quantity: 100, price: 90 },
-    //     { quantity: 200, price: 85 },
-    //     { quantity: 500, price: 70 },
-    //   ],
+    //   type: "fixed",
+    //   price: 90,
     // },
+    discount: {
+      type: "quantity",
+      thresholds: [
+        { quantity: 100, price: 90 },
+        { quantity: 200, price: 85 },
+        { quantity: 500, price: 70 },
+      ],
+    },
 
     // Simple product
     // type: "simple",

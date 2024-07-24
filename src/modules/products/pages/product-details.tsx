@@ -9,13 +9,12 @@ import {
 import RadioGroupButtonLabel from "@/modules/shared/components/forms/radio-group-button-label";
 import RadioGroupAttributeLabel from "@/modules/shared/components/forms/radio-group-attribute-label";
 import ProductImagesCarousel from "../components/ui/product-images-carousel";
-import { match, P } from "ts-pattern";
-import { calculateDiscountPercentage, cn } from "@/modules/shared/lib";
-import ProductQuantityDiscountPrice from "../components/ui/product-quantity-discount-price";
 import ProductDetailsPrice from "../components/ui/product-details-price";
 import SectionTitle from "@/modules/my-account/components/ui/section-title";
-import ImageFormField from "@/modules/shared/components/forms/image-form-field";
-import { IoMdAdd, IoMdRemove } from "react-icons/io";
+import QuantityInput from "@/modules/shared/components/forms/quantity-input";
+import { useState } from "react";
+import { Button } from "@/modules/shared/components/ui/button";
+import { IoMdCart } from "react-icons/io";
 
 const techniques = [
   {
@@ -35,6 +34,7 @@ const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
 const ProductDetails = () => {
   let { id } = useParams();
   const productDetailsQueryResult = getProductDetailsQuery(id!);
+  const [quantity, setQuantity] = useState(1);
 
   return (
     <QueryMatcher queryResult={productDetailsQueryResult}>
@@ -45,7 +45,7 @@ const ProductDetails = () => {
             <ProductImagesCarousel images={product.images} />
 
             {/* INFORMATION */}
-            <div className="space-y-4">
+            <div className="space-y-5">
               {/* NAME */}
               <div className="flex items-start space-x-3">
                 <h2 className="text-2xl text-primary font-semibold">
@@ -60,48 +60,6 @@ const ProductDetails = () => {
 
               {/* DESCRIPTION */}
               <p>{product.shortDescription}</p>
-
-              {/* PRICE */}
-              <div className="space-y-2">
-                {/* <ProductDetailsSectionTitle title="Precio" /> */}
-
-                <ProductDetailsPrice product={product} quantity={500} />
-              </div>
-
-              {/* QUANTITY */}
-              <div className="flex justify-end pt-3">
-                <SectionTitle className="mr-3">Unidades</SectionTitle>
-
-                <div className="h-9 w-32 flex border shadow rounded-md">
-                  <button
-                    type="button"
-                    className="h-9 w-9 flex-shrink-0 inline-flex items-center justify-center text-primary"
-                  >
-                    <IoMdRemove />
-                  </button>
-                  <input
-                    type="number"
-                    min={0}
-                    className="
-                      w-full text-sm focus:outline-none text-center
-                      [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none
-                    "
-                  />
-                  <button
-                    type="button"
-                    className="h-9 w-9 flex-shrink-0 inline-flex items-center justify-center text-primary"
-                  >
-                    <IoMdAdd />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 mt-6">
-            {/* VARIANTS */}
-            <div className="space-y-3">
-              <SectionTitle className="pb-2 border-b">Variaciones</SectionTitle>
 
               {/* ATTRIBUTES */}
               <div className="grid grid-cols-2 gap-3">
@@ -132,42 +90,43 @@ const ProductDetails = () => {
                     </div>
                   ))}
               </div>
-            </div>
 
-            {/* CUSTOMIZATION */}
-            <div>
-              <SectionTitle className="pb-2 border-b">
-                Personalización
-              </SectionTitle>
+              {/* TECHNIQUE */}
+              <div className="space-y-2">
+                <ProductDetailsSectionTitle title="Técnica" />
+                <RadioGroup defaultValue="sublimation" className="grid-cols-2">
+                  {techniques.map((item) => (
+                    <div key={item.id} className="flex items-center">
+                      <RadioGroupItem
+                        value={item.id}
+                        id={item.id}
+                        className="peer sr-only"
+                      />
+                      <RadioGroupButtonLabel htmlFor={item.id}>
+                        {item.name}
+                      </RadioGroupButtonLabel>
+                    </div>
+                  ))}
+                </RadioGroup>
+              </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="aspect-square">
-                  <ImageFormField name="logo" placeholder="Subir logo" />
+              {/* PRICE */}
+              <div className="space-y-2">
+                <ProductDetailsPrice product={product} quantity={quantity} />
+              </div>
+
+              <div className="flex justify-between">
+                {/* QUANTITY */}
+                <div className="flex items-center">
+                  <SectionTitle className="mb-0 mr-3">Unidades</SectionTitle>
+
+                  <QuantityInput value={quantity} onValueChange={setQuantity} />
                 </div>
 
-                <div className="space-y-3">
-                  {/* TECHNIQUE */}
-                  <div className="space-y-2">
-                    <ProductDetailsSectionTitle title="Técnica" />
-                    <RadioGroup
-                      defaultValue="sublimation"
-                      className="grid-cols-2"
-                    >
-                      {techniques.map((item) => (
-                        <div key={item.id} className="flex items-center">
-                          <RadioGroupItem
-                            value={item.id}
-                            id={item.id}
-                            className="peer sr-only"
-                          />
-                          <RadioGroupButtonLabel htmlFor={item.id}>
-                            {item.name}
-                          </RadioGroupButtonLabel>
-                        </div>
-                      ))}
-                    </RadioGroup>
-                  </div>
-                </div>
+                <Button size="lg" className="uppercase h-12">
+                  <IoMdCart className="mr-2 text-xl" />
+                  Continuar con la compra
+                </Button>
               </div>
             </div>
           </div>
