@@ -1,24 +1,24 @@
 import SectionTitle from "@/modules/my-account/components/ui/section-title";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-import { Button } from "@/modules/shared/components/ui/button";
-import { Label } from "@/modules/shared/components/ui/label";
-import { Textarea } from "@/modules/shared/components/ui/text-area";
 import { FaRegCircleQuestion } from "react-icons/fa6";
 import { getProductQuestionsQuery } from "../../queries/question-queries";
 import { formatDate } from "@/modules/shared/lib";
 import { useState } from "react";
 import Pagination from "@/modules/shared/components/data-display/pagination";
+import ProductQuestionForm from "./product-question-form";
 
 const ProductDetailsQuestions = ({ productId }: { productId: string }) => {
   const [currentPage, setCurrentPage] = useState(1);
 
-  const productQuestionsQueryResult = getProductQuestionsQuery({
-    productId,
-    criteria: {
-      size: 10,
-      page: currentPage,
-    },
-  });
+  const [productQuestionsQueryKey, productQuestionsQueryResult] =
+    getProductQuestionsQuery({
+      productId,
+      criteria: {
+        size: 10,
+        page: currentPage,
+        sorts: [{ field: "createdAt", direction: "desc" }],
+      },
+    });
 
   return (
     <div className="container mt-20">
@@ -26,15 +26,10 @@ const ProductDetailsQuestions = ({ productId }: { productId: string }) => {
         <FaRegCircleQuestion className="mr-2" /> Preguntas y respuestas
       </SectionTitle>
 
-      <form className="space-y-2">
-        <div className="space-y-2">
-          <Label>Hacé una pregunta</Label>
-          <Textarea placeholder="Escribí tu pregunta..." />
-        </div>
-        <div className="flex justify-end">
-          <Button>Enviar</Button>
-        </div>
-      </form>
+      <ProductQuestionForm
+        productId={productId}
+        queryKey={productQuestionsQueryKey}
+      />
 
       <QueryMatcher queryResult={productQuestionsQueryResult}>
         {({ results: questions, totalPages }) => (
