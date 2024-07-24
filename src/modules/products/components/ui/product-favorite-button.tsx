@@ -33,24 +33,26 @@ const ProductFavoriteButton = ({
   const addToFavoriteMutation = useMutation({
     mutationFn: addProductToFavorite,
     onError: () => {
-      // HANDLE ERROR
+      // TODO: HANDLE ERROR
     },
     onSuccess: () => {
       toast({
         title: "Producto agregado a favoritos",
       });
+      // TODO: update query
     },
   });
 
   const removeFromFavoriteMutation = useMutation({
     mutationFn: deleteProductFromFavorite,
     onError: () => {
-      // HANDLE ERROR
+      // TODO: HANDLE ERROR
     },
     onSuccess: () => {
       toast({
         title: "Producto eliminado de favoritos",
       });
+      // TODO: update query
     },
   });
 
