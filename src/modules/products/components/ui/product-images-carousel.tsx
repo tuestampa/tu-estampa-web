@@ -24,7 +24,7 @@ const ProductImagesCarousel = ({ images }: ProductImagesCarouselProps) => {
               "inline-block h-20 w-20 border border-gray-100 rounded shadow hover:shadow-md cursor-pointer",
               activeSlideIndex === i && "ring-2 ring-blue-300 ring-opacity-75"
             )}
-            onClick={() => swiper?.slideTo(i)}
+            onMouseEnter={() => swiper?.slideTo(i)}
           />
         ))}
       </div>

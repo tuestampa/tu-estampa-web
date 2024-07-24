@@ -47,7 +47,7 @@ const ProductDetailsPrice = ({
       return (
         <div className="space-y-3">
           <div
-            className={cn("grid grid-cols-3 gap-3", {
+            className={cn("grid grid-cols-3 gap-3 mb-4", {
               "grid-cols-1": thresholds.length === 1,
               "grid-cols-2": thresholds.length === 2,
             })}
