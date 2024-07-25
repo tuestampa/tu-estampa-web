@@ -12,11 +12,11 @@ const ProductDetailsQuestions = ({ productId }: { productId: string }) => {
 
   const [productQuestionsQueryKey, productQuestionsQueryResult] =
     getProductQuestionsQuery({
-      productId,
       criteria: {
         size: 10,
         page: currentPage,
         sorts: [{ field: "createdAt", direction: "desc" }],
+        filters: [{ field: "productId", operator: "=", value: productId }],
       },
     });
 

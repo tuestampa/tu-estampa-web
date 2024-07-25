@@ -4,20 +4,14 @@ import axios from "@/modules/shared/components/axios";
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 import { QuestionFormSchema } from "../zod-schemas/question-schemas";
 
-export type GetProductQuestionsConfig = ConfigWithCriteria<{
-  productId: string;
-}>;
+export type GetProductQuestionsConfig = ConfigWithCriteria;
 
 export async function getProductQuestions({
-  productId,
   criteria,
 }: GetProductQuestionsConfig): Promise<PaginatedResult<Question>> {
-  const { data } = await axios.get<PaginatedResult<Question>>(
-    `/v1/products/${productId}/questions`,
-    {
-      params: criteria,
-    }
-  );
+  const { data } = await axios.get<PaginatedResult<Question>>("/v1/questions", {
+    params: criteria,
+  });
 
   return data;
 }
