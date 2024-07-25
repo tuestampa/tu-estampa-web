@@ -34,11 +34,11 @@ const ProductQuestion: React.FC<ProductQuentionsProps> = ({ question }) => {
         <img
           src={question.product.image}
           alt={question.product.name}
-          className="w-28 h-28 object-contain object-center"
+          className="w-20 h-20 object-contain object-center"
         />
 
         <span
-          className="w-full text-primary text-base text-center truncate"
+          className="w-full text-primary text-sm text-center truncate"
           title={question.product.name}
         >
           {question.product.name}
