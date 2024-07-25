@@ -3,6 +3,7 @@ import { Question } from "../dtos/question-dtos";
 import axios from "@/modules/shared/components/axios";
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 import { QuestionFormSchema } from "../zod-schemas/question-schemas";
+import { apiAsset } from "@/modules/shared/util/url";
 
 export type GetProductQuestionsConfig = ConfigWithCriteria;
 
@@ -13,7 +14,16 @@ export async function getProductQuestions({
     params: criteria,
   });
 
-  return data;
+  return {
+    ...data,
+    results: data.results.map((q) => ({
+      ...q,
+      product: {
+        ...q.product,
+        image: apiAsset(q.product.image),
+      },
+    })),
+  };
 }
 
 export async function createQuestion(
