@@ -3,7 +3,7 @@ import SectionTitle from "../../components/ui/section-title";
 import ProductCard from "@/modules/products/components/ui/product-card";
 import { useViewTypeReduce } from "@/modules/products/hooks/use-view-type-reducer";
 import { cn } from "@/modules/shared/lib";
-import { getProductsQuery } from "@/modules/products/queries/product-queries";
+import { useProductsQuery } from "@/modules/products/queries/product-queries";
 import { useState } from "react";
 import { useAuth } from "@/modules/auth/context/auth-context";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
@@ -14,7 +14,7 @@ const Favorites = () => {
   const { user } = useAuth();
   const [currentPage, setCurrentPage] = useState(1);
 
-  const productsQueryResult = getProductsQuery({
+  const [productsQueryResult, productsQueryKey] = useProductsQuery({
     criteria: {
       size: 12,
       page: currentPage,
@@ -49,6 +49,7 @@ const Favorites = () => {
                   key={product.id}
                   horizontal={isList}
                   product={product}
+                  productsQueryKey={productsQueryKey}
                 />
               ))}
             </div>

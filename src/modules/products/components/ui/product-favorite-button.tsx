@@ -1,4 +1,5 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { produce } from "immer";
 import {
   addProductToFavorite,
   deleteProductFromFavorite,
@@ -14,12 +15,14 @@ import {
 import { ReloadIcon } from "@radix-ui/react-icons";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { cn } from "@/modules/shared/lib";
+import { UseProductsQuery } from "../../queries/product-queries";
 
 interface ProductFavoriteButtonProps {
   className?: string;
   onClick?: () => void;
   isFavorite: boolean;
   productId: string;
+  productsQueryKey?: UseProductsQuery.Key;
 }
 
 const ProductFavoriteButton = ({
@@ -27,32 +30,106 @@ const ProductFavoriteButton = ({
   onClick,
   isFavorite,
   productId,
+  productsQueryKey,
 }: ProductFavoriteButtonProps) => {
+  const queryClient = useQueryClient();
   const { toast } = useToast();
 
   const addToFavoriteMutation = useMutation({
     mutationFn: addProductToFavorite,
-    onError: () => {
-      // TODO: HANDLE ERROR
+    onMutate: async (productId) => {
+      if (!productsQueryKey) {
+        return;
+      }
+
+      await queryClient.cancelQueries({ queryKey: productsQueryKey });
+
+      const previousProducts =
+        queryClient.getQueryData<UseProductsQuery.Data>(productsQueryKey);
+
+      queryClient.setQueryData(
+        productsQueryKey,
+        (old: NonNullable<UseProductsQuery.Data>) =>
+          produce(old, (draft) => {
+            const index = draft.results.findIndex(
+              (product) => product.id === productId
+            );
+
+            if (index < 0) {
+              return;
+            }
+
+            draft.results[index].isFavorite = true;
+          })
+      );
+
+      return { previousProducts };
+    },
+    onError: (_, __, context) => {
+      if (!productsQueryKey || !context) {
+        return;
+      }
+
+      queryClient.setQueryData(productsQueryKey, context.previousProducts);
     },
     onSuccess: () => {
       toast({
         title: "Producto agregado a favoritos",
       });
-      // TODO: update query
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({
+        queryKey: productsQueryKey,
+      });
     },
   });
 
   const removeFromFavoriteMutation = useMutation({
     mutationFn: deleteProductFromFavorite,
-    onError: () => {
-      // TODO: HANDLE ERROR
+    onMutate: async (productId) => {
+      if (!productsQueryKey) {
+        return;
+      }
+
+      await queryClient.cancelQueries({ queryKey: productsQueryKey });
+
+      const previousProducts =
+        queryClient.getQueryData<UseProductsQuery.Data>(productsQueryKey);
+
+      queryClient.setQueryData(
+        productsQueryKey,
+        (old: NonNullable<UseProductsQuery.Data>) =>
+          produce(old, (draft) => {
+            const index = draft.results.findIndex(
+              (product) => product.id === productId
+            );
+
+            if (index < 0) {
+              return;
+            }
+
+            draft.results[index].isFavorite = false;
+          })
+      );
+
+      return { previousProducts };
+    },
+    onError: (_, __, context) => {
+      if (!productsQueryKey || !context) {
+        return;
+      }
+
+      queryClient.setQueryData(productsQueryKey, context.previousProducts);
     },
     onSuccess: () => {
       toast({
         title: "Producto eliminado de favoritos",
       });
-      // TODO: update query
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({
+        queryKey: productsQueryKey,
+      });
     },
   });
 
