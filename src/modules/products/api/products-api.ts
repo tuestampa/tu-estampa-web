@@ -9,7 +9,6 @@ import { sleep } from "@/modules/shared/util/sleep";
 export async function getProducts({
   criteria,
 }: ConfigWithCriteria): Promise<PaginatedResult<ListingProductDto>> {
-  await sleep(1000);
   const { data } = await axios.get<PaginatedResult<ListingProductDto>>(
     "/v1/products",
     { params: criteria }
