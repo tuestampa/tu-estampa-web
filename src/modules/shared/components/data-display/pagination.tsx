@@ -38,12 +38,12 @@ const Pagination: FC<PaginationProps> = ({
   const pages = getPaginationPages(totalPages, currentPage);
 
   return (
-    <div className="flex items-center justify-center space-x-2 w-full">
+    <div className="flex items-center justify-center space-x-1 w-full">
       <button
         aria-label="Anterior"
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className={`w-8 h-8 rounded-full flex items-center justify-center bg-white text-black border ${
+        className={`w-8 h-8 rounded-md flex items-center justify-center shadow-sm bg-white text-black border ${
           currentPage === 1 ? "cursor-not-allowed opacity-50" : ""
         }`}
       >
@@ -55,7 +55,7 @@ const Pagination: FC<PaginationProps> = ({
           aria-label={`Página ${page}`}
           onClick={() => onPageChange(page)}
           className={cn(
-            "w-8 h-8 rounded-full flex items-center justify-center bg-white text-black border",
+            "w-8 h-8 rounded-md flex items-center justify-center shadow-sm bg-white text-black border",
             page === currentPage && "bg-primary text-white"
           )}
         >
@@ -66,7 +66,7 @@ const Pagination: FC<PaginationProps> = ({
         aria-label="Siguiente"
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className={`w-8 h-8 rounded-full flex items-center justify-center bg-white text-black border ${
+        className={`w-8 h-8 rounded-md flex items-center justify-center shadow-sm bg-white text-black border ${
           currentPage === totalPages ? "cursor-not-allowed opacity-50" : ""
         }`}
       >

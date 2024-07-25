@@ -12,7 +12,6 @@ import GuestOnlyRoute from "./components/guest-only-route";
 import ShippingInfo from "../shipping-info/pages/shipping-info";
 import Products from "../products/pages/products";
 import DesignIdeas from "../design-ideas/pages/designideas";
-import ProductDetail from "../products/pages/product-detail";
 import ProductsOffers from "../products/pages/products-offers";
 import Profile from "../my-account/pages/profile/profile";
 import MyAccountLayout from "../my-account/components/layout/my-account-layout";
@@ -25,6 +24,7 @@ import Conversations from "../my-account/pages/conversations/conversations";
 import Favorites from "../my-account/pages/favorites/favorites";
 import PaymentMethods from "../my-account/pages/payment-methods/payments-methods";
 import Shipping from "../my-account/pages/shipping/shipping";
+import ProductDetails from "../products/pages/product-details";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -34,7 +34,7 @@ export const router = createBrowserRouter(
         <Route path="/envios" element={<ShippingInfo />} />
         <Route path="/ofertas" element={<ProductsOffers />} />
         <Route path="/comprar" element={<Products />} />
-        <Route path="/producto/:id" element={<ProductDetail />} />
+        <Route path="/producto/:id" element={<ProductDetails />} />
         <Route
           path="/producto/:id/personalizacion"
           element={<ProductOrder />}

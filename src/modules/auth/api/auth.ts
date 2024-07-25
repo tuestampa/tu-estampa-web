@@ -8,6 +8,7 @@ import {
 import { AuthInfo } from "../dtos/auth-info";
 import { SystemInfo } from "@/modules/shared/util/system-info";
 import { OkResponse } from "@/modules/shared/dtos/ok-response";
+import { AuthUser } from "../dtos/auth-user";
 
 type RegisterData = RegisterFormSchema & { id: string };
 
@@ -16,18 +17,26 @@ export async function register(data: RegisterData): Promise<void> {
 }
 
 export async function login(data: LoginFormSchema): Promise<AuthInfo> {
-  const { data: resData } = await axios.post<
+  const { data: loginResData } = await axios.post<
     OkResponse<{ accessToken: string }>
   >("/v1/auth/login", data);
 
+  const { data: profileResData } = await axios.get<OkResponse<AuthUser>>(
+    "/v1/auth/profile",
+    {
+      headers: {
+        Authorization: `Bearer ${loginResData.data.accessToken}`,
+      },
+    }
+  );
+
   return {
-    token: resData.data.accessToken,
+    token: loginResData.data.accessToken,
     user: {
-      // TODO: Pass the actual data
-      id: "97c6a3bf-eb52-46d5-8cb9-c2a3c32a118d",
-      email: data.email,
-      firstName: "Alexis",
-      lastName: "Navarro",
+      id: profileResData.data.id,
+      email: profileResData.data.email,
+      firstName: profileResData.data.firstName,
+      lastName: profileResData.data.lastName,
     },
   };
 }

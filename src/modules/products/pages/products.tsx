@@ -2,7 +2,7 @@ import ProductCard from "../components/ui/product-card";
 import { useViewTypeReduce } from "../hooks/use-view-type-reducer";
 import ProductFilters from "../components/ui/product-filters";
 import ProductOrderViewTypePicker from "../components/ui/product-order-view-type-picker";
-import { getProductsQuery } from "../queries/product-queries";
+import { useProductsQuery } from "../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { cn } from "@/modules/shared/lib";
 import Pagination from "@/modules/shared/components/data-display/pagination";
@@ -12,7 +12,7 @@ const Products = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
   const [currentPage, setCurrentPage] = useState(1);
 
-  const productsQueryResult = getProductsQuery({
+  const [productsQueryResult, productsQueryKey] = useProductsQuery({
     criteria: {
       size: 12,
       page: currentPage,
@@ -53,6 +53,7 @@ const Products = () => {
                     key={product.id}
                     horizontal={isList}
                     product={product}
+                    productsQueryKey={productsQueryKey}
                   />
                 ))}
               </div>
