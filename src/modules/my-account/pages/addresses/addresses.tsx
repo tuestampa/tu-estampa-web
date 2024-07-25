@@ -4,8 +4,11 @@ import { Link } from "react-router-dom";
 import AddressCard from "../../components/ui/address-card";
 import { useAddressesQuery } from "../../queries/address-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
+import Pagination from "@/modules/shared/components/data-display/pagination";
+import { useState } from "react";
 
 const Addresses = () => {
+  const [currentPage, setCurrentPage] = useState(1);
   const [addressQueryResult] = useAddressesQuery();
 
   return (
@@ -18,11 +21,20 @@ const Addresses = () => {
       </div>
 
       <QueryMatcher queryResult={addressQueryResult}>
-        {({ results: addresses }) => (
-          <div className="grid grid-cols-3 gap-3">
-            {addresses.map((address) => (
-              <AddressCard key={address.id} address={address} />
-            ))}
+        {({ results: addresses, totalPages }) => (
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 gap-3">
+              {addresses.map((address) => (
+                <AddressCard key={address.id} address={address} />
+              ))}
+            </div>
+            {!!totalPages && (
+              <Pagination
+                totalPages={totalPages}
+                currentPage={currentPage}
+                onPageChange={setCurrentPage}
+              />
+            )}
           </div>
         )}
       </QueryMatcher>

@@ -38,7 +38,7 @@ const Pagination: FC<PaginationProps> = ({
   const pages = getPaginationPages(totalPages, currentPage);
 
   return (
-    <div className="flex items-center justify-center space-x-2 w-full">
+    <div className="flex items-center justify-center space-x-1 w-full">
       <button
         aria-label="Anterior"
         onClick={() => onPageChange(currentPage - 1)}
