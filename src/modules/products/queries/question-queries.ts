@@ -5,7 +5,7 @@ import {
 } from "../api/questions-api";
 import { totalPagesForPaginatedResult } from "@/modules/shared/lib";
 
-export function getProductQuestionsQuery(config: GetProductQuestionsConfig) {
+export function useProductQuestionsQuery(config: GetProductQuestionsConfig) {
   const key = ["questions", config] as const;
 
   return [
@@ -23,10 +23,10 @@ export function getProductQuestionsQuery(config: GetProductQuestionsConfig) {
     }),
   ] as const;
 }
-export type GetProductQuestionsQuery = ReturnType<
-  typeof getProductQuestionsQuery
+export type UseProductQuestionsQuery = ReturnType<
+  typeof useProductQuestionsQuery
 >;
 
-export type GetProductQuestionsQueryKey = GetProductQuestionsQuery[0];
+export type UseProductQuestionsQueryKey = UseProductQuestionsQuery[0];
 
-export type GetProductQuestionsQueryData = GetProductQuestionsQuery[1]["data"];
+export type UseProductQuestionsQueryData = UseProductQuestionsQuery[1]["data"];

@@ -1,7 +1,7 @@
 import SectionTitle from "@/modules/my-account/components/ui/section-title";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { FaRegCircleQuestion } from "react-icons/fa6";
-import { getProductQuestionsQuery } from "../../queries/question-queries";
+import { useProductQuestionsQuery } from "../../queries/question-queries";
 import { formatDate } from "@/modules/shared/lib";
 import { useState } from "react";
 import Pagination from "@/modules/shared/components/data-display/pagination";
@@ -11,7 +11,7 @@ const ProductDetailsQuestions = ({ productId }: { productId: string }) => {
   const [currentPage, setCurrentPage] = useState(1);
 
   const [productQuestionsQueryKey, productQuestionsQueryResult] =
-    getProductQuestionsQuery({
+    useProductQuestionsQuery({
       criteria: {
         size: 10,
         page: currentPage,

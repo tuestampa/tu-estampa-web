@@ -19,13 +19,13 @@ import { createQuestion } from "../../api/questions-api";
 import { v4 } from "uuid";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
 import {
-  GetProductQuestionsQueryData,
-  GetProductQuestionsQueryKey,
+  UseProductQuestionsQueryData,
+  UseProductQuestionsQueryKey,
 } from "../../queries/question-queries";
 
 export interface ProductQuestionFormProps {
   productId: string;
-  queryKey?: GetProductQuestionsQueryKey;
+  queryKey?: UseProductQuestionsQueryKey;
 }
 
 const ProductQuestionForm = ({
@@ -60,7 +60,7 @@ const ProductQuestionForm = ({
       if (queryKey) {
         queryClient.setQueryData(
           queryKey,
-          (data: GetProductQuestionsQueryData) => {
+          (data: UseProductQuestionsQueryData) => {
             return data
               ? {
                   ...data,
