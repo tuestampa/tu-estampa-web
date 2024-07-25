@@ -4,10 +4,11 @@ interface ProductQuentionsProps {
 
 import { Question } from "@/modules/products/dtos/question-dtos";
 import { formatDate } from "@/modules/shared/lib";
+import { Link } from "react-router-dom";
 
 const ProductQuestion: React.FC<ProductQuentionsProps> = ({ question }) => {
   return (
-    <div className="p-4 flex justify-between space-x-3 cursor-pointer shadow rounded-md border border-gray-100 bg-white">
+    <div className="p-4 flex justify-between space-x-3 shadow rounded-md border border-gray-100 bg-white">
       <div className="space-y-3">
         <p className="text-gray-600">
           {question.content} -{" "}
@@ -26,20 +27,23 @@ const ProductQuestion: React.FC<ProductQuentionsProps> = ({ question }) => {
         )}
       </div>
 
-      <div className="w-52 pl-3 flex flex-col items-center border-l">
+      <Link
+        className="w-52 pl-3 flex flex-col items-center border-l"
+        to={`/producto/${question.product.id}`}
+      >
         <img
           src={question.product.image}
           alt={question.product.name}
           className="w-28 h-28 object-contain object-center"
         />
 
-        <p
+        <span
           className="w-full text-primary text-base text-center truncate"
           title={question.product.name}
         >
           {question.product.name}
-        </p>
-      </div>
+        </span>
+      </Link>
     </div>
   );
 };
