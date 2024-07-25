@@ -1,23 +1,23 @@
 import { useQuery } from "@tanstack/react-query";
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 import { getAddresses } from "../api/address";
+import { totalPagesForPaginatedResult } from "@/modules/shared/lib";
 
-type GetAddressesQueryParams = {
-  onSuccess?: (response: Awaited<ReturnType<typeof getAddresses>>) => void;
-} & ConfigWithCriteria;
+export function useAddressesQuery({ criteria }: ConfigWithCriteria = {}) {
+  const key = ["addresses", criteria] as const;
 
-export function getAddressesQuery({
-  onSuccess,
-  criteria,
-}: GetAddressesQueryParams = {}) {
-  return useQuery({
-    queryKey: ["addresses", criteria],
-    queryFn: async () => {
-      const res = await getAddresses({ criteria });
+  return [
+    useQuery({
+      queryKey: key,
+      queryFn: async () => {
+        const res = await getAddresses({ criteria });
 
-      onSuccess?.(res);
-
-      return res;
-    },
-  });
+        return {
+          ...res,
+          totalPages: totalPagesForPaginatedResult(res, criteria),
+        };
+      },
+    }),
+    key,
+  ] as const;
 }

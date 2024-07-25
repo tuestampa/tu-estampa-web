@@ -1,21 +1,31 @@
 import { Button } from "@/modules/shared/components/ui/button";
 import SectionTitle from "../../components/ui/section-title";
 import { Link } from "react-router-dom";
-import UserAddressCard from "../../components/ui/user-card-address";
+import AddressCard from "../../components/ui/address-card";
+import { useAddressesQuery } from "../../queries/address-queries";
+import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 
 const Addresses = () => {
+  const [addressQueryResult] = useAddressesQuery();
+
   return (
     <div>
-      <SectionTitle>Mis Direcciones</SectionTitle>
       <div className="flex justify-between items-center flex-col sm:flex-row">
-        <p className="mb-4 sm:mb-0">No tienes ninguna dirección registrada</p>
+        <SectionTitle>Mis Direcciones</SectionTitle>
         <Link to="/mi-cuenta/direcciones/crear-direccion">
           <Button>Añadir Dirección</Button>
         </Link>
       </div>
-      <div className="flex flex-wrap">
-        <UserAddressCard className="m-4 min-h-64 hover:shadow-xl relative w-64 bg-white rounded border border-primary text-gray-500 p-8" />
-      </div>
+
+      <QueryMatcher queryResult={addressQueryResult}>
+        {({ results: addresses }) => (
+          <div className="grid grid-cols-3 gap-3">
+            {addresses.map((address) => (
+              <AddressCard key={address.id} address={address} />
+            ))}
+          </div>
+        )}
+      </QueryMatcher>
     </div>
   );
 };
