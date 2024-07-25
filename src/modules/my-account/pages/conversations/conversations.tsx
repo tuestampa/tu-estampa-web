@@ -12,7 +12,7 @@ const Conversations = () => {
 
   const [questionsQueryResult] = useProductQuestionsQuery({
     criteria: {
-      size: 10,
+      size: 16,
       page: currentPage,
       sorts: [{ field: "createdAt", direction: "desc" }],
       filters: [

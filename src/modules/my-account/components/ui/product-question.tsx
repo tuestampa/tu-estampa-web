@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 
 const ProductQuestion: React.FC<ProductQuentionsProps> = ({ question }) => {
   return (
-    <div className="p-4 flex justify-between space-x-3 shadow rounded-md border border-gray-100 bg-white">
+    <div className="p-4 flex justify-between space-x-3 shadow-md rounded-md border border-gray-100 bg-white">
       <div className="space-y-3">
         <p className="text-gray-600">
           {question.content} -{" "}
