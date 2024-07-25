@@ -9,7 +9,6 @@ export function useProductQuestionsQuery(config: GetProductQuestionsConfig) {
   const key = ["questions", config] as const;
 
   return [
-    key,
     useQuery({
       queryKey: key,
       queryFn: async () => {
@@ -21,12 +20,13 @@ export function useProductQuestionsQuery(config: GetProductQuestionsConfig) {
         };
       },
     }),
+    key,
   ] as const;
 }
 export type UseProductQuestionsQuery = ReturnType<
   typeof useProductQuestionsQuery
 >;
 
-export type UseProductQuestionsQueryKey = UseProductQuestionsQuery[0];
+export type UseProductQuestionsQueryData = UseProductQuestionsQuery[0]["data"];
 
-export type UseProductQuestionsQueryData = UseProductQuestionsQuery[1]["data"];
+export type UseProductQuestionsQueryKey = UseProductQuestionsQuery[1];

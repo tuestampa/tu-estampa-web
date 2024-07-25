@@ -10,7 +10,7 @@ import ProductQuestionForm from "./product-question-form";
 const ProductDetailsQuestions = ({ productId }: { productId: string }) => {
   const [currentPage, setCurrentPage] = useState(1);
 
-  const [productQuestionsQueryKey, productQuestionsQueryResult] =
+  const [productQuestionsQueryResult, productQuestionsQueryKey] =
     useProductQuestionsQuery({
       criteria: {
         size: 10,
