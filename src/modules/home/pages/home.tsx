@@ -11,6 +11,7 @@ import QueryMatcher from "@/modules/shared/components/data-display/query-matcher
 import ProductCard from "@/modules/products/components/ui/product-card-v2";
 
 const Home = () => {
+  // TODO: show loading skeleton
   const [homeDataResult] = useHomeDataQuery();
 
   return (
