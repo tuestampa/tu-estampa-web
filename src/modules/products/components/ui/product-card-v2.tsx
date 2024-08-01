@@ -58,8 +58,9 @@ const ProductCardRoot = ({
   return (
     <Link
       className={cn(
-        "relative rounded-md p-3 shadow-md border border-gray-100 space-y-3 bg-white",
+        "relative rounded-md p-3 shadow-md border border-gray-100 bg-white",
         {
+          "space-y-3": !horizontal,
           "grid grid-cols-[180px_1fr_40px]": horizontal,
         },
         className
