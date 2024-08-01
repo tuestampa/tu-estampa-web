@@ -19,8 +19,7 @@ const CustomCard: React.FC<CustomCardProps> = ({
       <div className="w-full text-white flex items-center justify-center py-20">
         <div className="text-container p-4">
           <h1 className="text-2xl lg:text-4xl font-bold mb-4">{title}</h1>
-          <h2 className="text-lg lg:text-xl mb-4">{parraph}</h2> // Considerar
-          corregir "parraph" a "paragraph"
+          <h2 className="text-lg lg:text-xl mb-4">{parraph}</h2>
           <h2 className="text-lg lg:text-xl">{text}</h2>
           {showButtons && (
             <div className="flex items-center space-x-2 mt-6">

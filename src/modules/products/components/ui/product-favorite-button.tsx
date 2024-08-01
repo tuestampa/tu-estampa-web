@@ -23,6 +23,7 @@ interface ProductFavoriteButtonProps {
   isFavorite: boolean;
   productId: string;
   productsQueryKey?: UseProductsQuery.Key;
+  horizontal?: boolean;
 }
 
 const ProductFavoriteButton = ({
@@ -31,6 +32,7 @@ const ProductFavoriteButton = ({
   isFavorite,
   productId,
   productsQueryKey,
+  horizontal = false,
 }: ProductFavoriteButtonProps) => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -152,7 +154,7 @@ const ProductFavoriteButton = ({
         <TooltipTrigger asChild>
           <button
             type="button"
-            className={className}
+            className={cn(horizontal && "absolute top-3 right-3", className)}
             onClick={(e: React.SyntheticEvent) => {
               e.preventDefault();
               onClick?.();
