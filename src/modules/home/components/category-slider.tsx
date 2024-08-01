@@ -58,11 +58,13 @@ const CategorySlider = ({ categories }: CategorySliderProps) => {
                 <span className="block px-3 py-2 text-2xl text-black border-b">
                   {category.name}
                 </span>
-                <img
-                  src={category.image}
-                  alt={category.name}
-                  className="aspect-[3/4] object-contain object-center"
-                />
+                <div>
+                  <img
+                    src={category.image}
+                    alt={category.name}
+                    className="aspect-[3/4] object-cover object-center"
+                  />
+                </div>
               </Link>
             </SwiperSlide>
           ))}
