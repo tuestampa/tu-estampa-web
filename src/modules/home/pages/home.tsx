@@ -19,7 +19,6 @@ const Home = () => {
         <>
           {/* Slider Principal*/}
           <BannerAdSlider bannerAds={bannerAds} />
-          {JSON.stringify(bannerAds)}
 
           {/* Instrucciones*/}
           <div className="container">
