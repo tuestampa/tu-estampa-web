@@ -1,38 +1,36 @@
 import { Button } from "@/modules/shared/components/ui/button";
 import CustomCard from "../components/CustomCard";
 import CustomCategorites from "../components/CustomCategorites";
-import SwipperCategories from "../components/SwipperCategories";
-import SwipperHome from "../components/SwipperHome";
-import SwipperStores from "../components/SwipperStores";
+import CategorySlider from "../components/category-slider";
+import BannerAdSlider from "../components/banner-ad-slider";
+import FeaturedStoresSlider from "../components/featured-stores-slider";
 import { stepsData } from "../data/steepsdata";
 import StepFlow from "../components/StepFlow";
-import ProductCard from "@/modules/products/components/ui/product-card";
-import { products } from "@/modules/products/mock-data/products-mock";
 import { useHomeDataQuery } from "../queries/home-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
+import ProductCard from "@/modules/products/components/ui/product-card-v2";
 
 const Home = () => {
   const [homeDataResult] = useHomeDataQuery();
 
   return (
     <QueryMatcher queryResult={homeDataResult}>
-      {({ bannerAds: bannderAds }) => (
+      {({ bannerAds, categories, featuredStores, productDiscounts }) => (
         <>
           {/* Slider Principal*/}
-          <div>
-            <SwipperHome bannerAds={bannderAds} />
-          </div>
+          <BannerAdSlider bannerAds={bannerAds} />
+          {JSON.stringify(bannerAds)}
+
           {/* Instrucciones*/}
           <div className="container">
             <StepFlow steps={stepsData} />
           </div>
 
           {/* Slider Categorias*/}
-          <SwipperCategories />
+          <CategorySlider categories={categories} />
 
           {/* Banner y Categorias*/}
           <div
-            className=""
             style={{
               backgroundImage:
                 "linear-gradient(90deg, #8725E8 50%, rgba(255,255,255,1) 50%)",
@@ -47,6 +45,7 @@ const Home = () => {
               <CustomCategorites />
             </div>
           </div>
+
           {/* Tiendas Destacadas */}
           <div className="container mt-8">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
@@ -61,8 +60,9 @@ const Home = () => {
               </div>
             </div>
           </div>
+
           <div className="container mt-6">
-            <SwipperStores />
+            <FeaturedStoresSlider stores={featuredStores} />
           </div>
 
           {/* Ofertas Picantes*/}
@@ -75,8 +75,20 @@ const Home = () => {
                 <Button className="bg-white text-black">Ver Todas</Button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {products.slice(0, 8).map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                {productDiscounts.map((product) => (
+                  <ProductCard key={product.id} to={`/producto/${product.id}`}>
+                    <ProductCard.Image
+                      image={product.image}
+                      alt={product.name}
+                    />
+                    <ProductCard.Content>
+                      <ProductCard.Name>{product.name}</ProductCard.Name>
+                      <ProductCard.Price
+                        price={product.price}
+                        discountPrice={product.discountPrice}
+                      />
+                    </ProductCard.Content>
+                  </ProductCard>
                 ))}
               </div>
             </div>

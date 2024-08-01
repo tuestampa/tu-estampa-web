@@ -1,5 +1,5 @@
 import StepFlow from "@/modules/home/components/StepFlow";
-import SwipperHome from "@/modules/home/components/SwipperHome";
+import BannerAdSlider from "@/modules/home/components/banner-ad-slider";
 import { stepsideasData } from "@/modules/home/data/steepsdata";
 import Advertisements from "../components/advertisements";
 import Imagepreview from "../components/image-preview";
@@ -9,10 +9,38 @@ import FrequentQuestions from "../components/frequent-questions";
 import SliderPreview from "../components/slider-preview";
 
 const DesignIdeas = () => {
+  // TODO: fetch banners
   return (
     <>
       <div>
-        <SwipperHome />
+        <BannerAdSlider
+          bannerAds={[
+            {
+              id: "21cbaf1a-4d0b-4f9b-97c6-c43b1217ac95",
+              image:
+                "http://localhost:3001/banner-ads\\d2ef5c33-3dd9-44c2-a18c-396586f4701d.webp",
+              url: "https://www.youtube.com/watch?v=NC6h1Oaz1rM",
+            },
+            {
+              id: "a53db103-c706-436c-a1b6-a4b0228cc6a8",
+              image:
+                "http://localhost:3001/banner-ads\\1ffbf13c-6b28-4f17-a8a7-6f8283eaf223.webp",
+              url: "http://localhost:5173/ads/banners/create",
+            },
+            {
+              id: "93bd3308-5b90-4b30-b3ca-81c9f51f7daf",
+              image:
+                "http://localhost:3001/banner-ads\\0465c551-afe4-483b-93bf-2dc584e56ffb.webp",
+              url: "https://docs.nestjs.com/techniques/file-upload#file-validation",
+            },
+            {
+              id: "42fdc537-2a21-4e85-a803-f9030e6731ef",
+              image:
+                "http://localhost:3001/banner-ads\\d268fe62-c6c4-4f8e-8073-52bb0b3ba123.webp",
+              url: "http://localhost:5173/ads/banners/create",
+            },
+          ]}
+        />
       </div>
       <div className="container">
         <StepFlow steps={stepsideasData} />

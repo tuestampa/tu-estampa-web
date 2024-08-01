@@ -1,6 +1,4 @@
-// Import Swiper React components
 import { Swiper, SwiperSlide } from "swiper/react";
-import image from "@/assets/image1.png";
 import "swiper/css";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -11,7 +9,7 @@ export interface SwipperHomeProps {
   bannerAds: BannerAdDto[];
 }
 
-const SwipperHome = ({ bannerAds }: SwipperHomeProps) => {
+const BannerAdSlider = ({ bannerAds }: SwipperHomeProps) => {
   return (
     <div className="flex">
       <Swiper navigation={true} modules={[Navigation]} className="mySwiper">
@@ -31,4 +29,4 @@ const SwipperHome = ({ bannerAds }: SwipperHomeProps) => {
   );
 };
 
-export default SwipperHome;
+export default BannerAdSlider;
