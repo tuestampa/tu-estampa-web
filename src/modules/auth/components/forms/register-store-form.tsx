@@ -43,7 +43,6 @@ const RegisterStoreForm = () => {
   });
 
   const onSubmit = (values: RegisterStoreFormSchema) => {
-    console.log(values);
     registerMutation.mutate({
       id: v4(),
       ...values,
