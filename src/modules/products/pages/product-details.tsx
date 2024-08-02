@@ -61,7 +61,7 @@ const ProductDetails = () => {
                 </div>
 
                 {/* DESCRIPTION */}
-                <p>{product.shortDescription}</p>
+                <p>{product.description}</p>
 
                 {/* ATTRIBUTES */}
                 <div className="grid grid-cols-2 gap-3">
