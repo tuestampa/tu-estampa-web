@@ -36,12 +36,11 @@ export type ProductDetail = {
   id: string;
   name: string;
   images: string[];
-  shortDescription: string;
+  description: string;
   price: number;
-  // TODO: Add discount prices
   isFavorite: boolean;
   categories: { id: string; name: string }[];
-  store: { id: string; name: string; logo: string };
+  // store: { id: string; name: string; logo: string };
   discount: Discount | null;
 } & (
   | {

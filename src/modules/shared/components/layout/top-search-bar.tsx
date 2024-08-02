@@ -48,7 +48,6 @@ const TopSearchBar = () => {
                     Perfil
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>Facturación</DropdownMenuItem>
                 <DropdownMenuItem onSelect={logout}>
                   Cerrar Sesión
                 </DropdownMenuItem>

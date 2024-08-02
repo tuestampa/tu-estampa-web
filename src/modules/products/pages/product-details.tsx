@@ -42,7 +42,7 @@ const ProductDetails = () => {
       <QueryMatcher queryResult={productDetailsQueryResult}>
         {(product) => (
           <div className="container">
-            <div className="grid grid-cols-2">
+            <div className="grid grid-cols-2 gap-3">
               {/* IMAGES */}
               <ProductImagesCarousel images={product.images} />
 
@@ -61,7 +61,7 @@ const ProductDetails = () => {
                 </div>
 
                 {/* DESCRIPTION */}
-                <p>{product.shortDescription}</p>
+                <p>{product.description}</p>
 
                 {/* ATTRIBUTES */}
                 <div className="grid grid-cols-2 gap-3">

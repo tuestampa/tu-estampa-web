@@ -19,7 +19,7 @@ const DiscountPrice = ({
     <p className="flex items-center text-4xl space-x-2">
       <span>$ {discountPrice.toFixed(2)}</span>
       <span className="text-base text-success font-semibold">
-        {calculateDiscountPercentage(price, discountPrice)}% OFF
+        {calculateDiscountPercentage(price, discountPrice).toFixed(2)}% OFF
       </span>
     </p>
   </div>
