@@ -13,9 +13,8 @@ import ProductDetailsPrice from "../components/ui/product-details-price";
 import SectionTitle from "@/modules/my-account/components/ui/section-title";
 import QuantityInput from "@/modules/shared/components/forms/quantity-input";
 import { useState } from "react";
-import { Button } from "@/modules/shared/components/ui/button";
-import { IoMdCart } from "react-icons/io";
 import ProductDetailsQuestions from "../components/ui/product-details-questions";
+import ContinueShoppingModal from "../components/ui/continue-shopping-modal";
 
 const techniques = [
   {
@@ -131,10 +130,7 @@ const ProductDetails = () => {
                     />
                   </div>
 
-                  <Button size="lg" className="uppercase h-12">
-                    <IoMdCart className="mr-2 text-xl" />
-                    Continuar con la compra
-                  </Button>
+                  <ContinueShoppingModal />
                 </div>
               </div>
             </div>

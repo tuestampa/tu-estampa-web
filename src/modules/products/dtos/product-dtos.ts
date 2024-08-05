@@ -60,3 +60,8 @@ export type ProductDetail = {
       }[];
     }
 );
+
+export interface LogoPosition {
+  id: string;
+  name: string;
+}
