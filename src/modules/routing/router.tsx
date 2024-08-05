@@ -25,6 +25,7 @@ import Conversations from "../my-account/pages/conversations/conversations";
 import Favorites from "../my-account/pages/favorites/favorites";
 import PaymentMethods from "../my-account/pages/payment-methods/payments-methods";
 import Shipping from "../my-account/pages/shipping/shipping";
+import Orders from "../my-account/pages/orders/orders";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -52,6 +53,7 @@ export const router = createBrowserRouter(
             path="direcciones/crear-direccion"
             element={<AddressesCreate />}
           />
+          <Route path="pedidos" element={<Orders />} />
           <Route path="preguntas" element={<Conversations />} />
           <Route path="mis-envios" element={<Shipping />} />
           <Route path="favoritos" element={<Favorites />} />
