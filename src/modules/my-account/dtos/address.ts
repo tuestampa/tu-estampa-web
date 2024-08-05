@@ -1,5 +1,5 @@
 export interface Address {
-  id: number;
+  id: string;
   name: string;
   lineOne: string;
   lineTwo: string | null;
