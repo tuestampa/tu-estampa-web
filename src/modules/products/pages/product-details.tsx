@@ -49,7 +49,7 @@ const ProductDetails = () => {
               {/* INFORMATION */}
               <div className="space-y-5">
                 {/* NAME */}
-                <div className="flex items-start space-x-3">
+                <div className="flex items-start justify-between space-x-3">
                   <h2 className="text-2xl text-primary font-semibold">
                     {product.name}
                   </h2>
