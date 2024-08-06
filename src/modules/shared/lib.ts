@@ -30,3 +30,12 @@ export function formatDate(
 ) {
   return format(date, defaultFormat);
 }
+
+export const THREE_MB_SIZE = 1024 * 1024 * 3; // 3MB
+
+export const FORM_ACCEPTED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+];

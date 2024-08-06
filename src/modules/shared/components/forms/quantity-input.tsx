@@ -9,6 +9,8 @@ const QuantityInputButton = (props: React.ComponentProps<"button">) => (
   />
 );
 
+const MIN_QUANTITY = 1;
+
 interface QuantityInputProps extends React.ComponentProps<"input"> {
   value?: number;
   onValueChange?: (value: number) => void;
@@ -35,7 +37,7 @@ const QuantityInput = ({
   }, [value, onValueChange]);
 
   const handleSubstract = useCallback(() => {
-    if (typeof value !== "undefined" && value > 0 && onValueChange) {
+    if (typeof value !== "undefined" && value > MIN_QUANTITY && onValueChange) {
       onValueChange(value - 1);
     }
   }, [value, onValueChange]);
@@ -48,7 +50,7 @@ const QuantityInput = ({
       <input
         {...props}
         type="number"
-        min={0}
+        min={MIN_QUANTITY}
         className="
           w-full text-sm focus:outline-none text-center
           [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none

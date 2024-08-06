@@ -25,6 +25,7 @@ import Favorites from "../my-account/pages/favorites/favorites";
 import PaymentMethods from "../my-account/pages/payment-methods/payments-methods";
 import Shipping from "../my-account/pages/shipping/shipping";
 import ProductDetails from "../products/pages/product-details";
+import Checkout from "../checkout/pages/checkout";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -38,6 +39,10 @@ export const router = createBrowserRouter(
         <Route
           path="/producto/:id/personalizacion"
           element={<ProductOrder />}
+        />
+        <Route
+          path="/checkout"
+          element={<ProtectedRoute element={<Checkout />} />}
         />
         <Route path="/ideas-de-diseno" element={<DesignIdeas />} />
         <Route path="/ayuda" element={<Help />} />

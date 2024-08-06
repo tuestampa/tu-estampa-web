@@ -1,5 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { getProductDetails, getProducts } from "../api/products-api";
+import {
+  getLogoPositions,
+  getProductDetails,
+  getProducts,
+} from "../api/products-api";
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 
 export function useProductsQuery({ criteria }: ConfigWithCriteria) {
@@ -35,4 +39,16 @@ export function getProductDetailsQuery(id: string) {
     queryKey: ["products", id],
     queryFn: () => getProductDetails(id),
   });
+}
+
+export function useLogoPositionsQuery() {
+  const key = ["logoPositions"] as const;
+
+  return [
+    useQuery({
+      queryKey: key,
+      queryFn: () => getLogoPositions(),
+    }),
+    key,
+  ] as const;
 }

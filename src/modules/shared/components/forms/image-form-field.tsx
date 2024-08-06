@@ -8,6 +8,7 @@ export interface ImageFormFieldProps {
   onChange?: (file: File | undefined) => void;
   disabled?: boolean;
   className?: string;
+  imageClassName?: string;
   placeholder?: string;
   initialImagePreview?: string | File;
 }
@@ -21,6 +22,7 @@ const ImageFormField = forwardRef<HTMLInputElement, ImageFormFieldProps>(
       onBlur,
       disabled,
       className,
+      imageClassName,
       placeholder = "Selecciona la imagen",
       initialImagePreview = "",
     }: ImageFormFieldProps,
@@ -60,7 +62,7 @@ const ImageFormField = forwardRef<HTMLInputElement, ImageFormFieldProps>(
             <img
               src={imagePreview}
               alt=""
-              className="h-full w-full object-cover"
+              className={cn("h-full w-full object-cover", imageClassName)}
             />
           ) : (
             <span className="flex items-center justify-center h-full w-full">
