@@ -20,7 +20,7 @@ import { IoMdCart } from "react-icons/io";
 import { useLogoPositionsQuery } from "../../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 
-const ContinueShoppingModal = () => {
+const ProductCustomizationModal = () => {
   const [logoPositionsQueryResult] = useLogoPositionsQuery();
 
   return (
@@ -67,4 +67,4 @@ const ContinueShoppingModal = () => {
   );
 };
 
-export default ContinueShoppingModal;
+export default ProductCustomizationModal;

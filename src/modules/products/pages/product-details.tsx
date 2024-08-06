@@ -14,7 +14,7 @@ import SectionTitle from "@/modules/my-account/components/ui/section-title";
 import QuantityInput from "@/modules/shared/components/forms/quantity-input";
 import { useState } from "react";
 import ProductDetailsQuestions from "../components/ui/product-details-questions";
-import ContinueShoppingModal from "../components/ui/continue-shopping-modal";
+import ProductCustomizationModal from "../components/ui/product-customization-modal";
 
 const techniques = [
   {
@@ -130,7 +130,7 @@ const ProductDetails = () => {
                     />
                   </div>
 
-                  <ContinueShoppingModal />
+                  <ProductCustomizationModal />
                 </div>
               </div>
             </div>
