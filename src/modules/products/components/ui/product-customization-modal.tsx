@@ -19,6 +19,7 @@ import {
 import { IoMdCart } from "react-icons/io";
 import { useLogoPositionsQuery } from "../../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
+import { Link } from "react-router-dom";
 
 const ProductCustomizationModal = () => {
   const [logoPositionsQueryResult] = useLogoPositionsQuery();
@@ -37,7 +38,13 @@ const ProductCustomizationModal = () => {
           <DialogDescription>Sube tu logotipo personalizado</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          <ImageFormField name="icon" imageClassName="object-contain" />
+          <div className="flex justify-center">
+            <ImageFormField
+              name="icon"
+              className="max-w-52"
+              imageClassName="object-contain"
+            />
+          </div>
 
           <QueryMatcher queryResult={logoPositionsQueryResult}>
             {({ results: positions }) => (
@@ -57,10 +64,12 @@ const ProductCustomizationModal = () => {
           </QueryMatcher>
         </div>
         <DialogFooter>
-          <Button type="submit">
-            <IoMdCart className="mr-2 text-xl" />
-            Continuar
-          </Button>
+          <Link to="/checkout">
+            <Button type="submit">
+              <IoMdCart className="mr-2 text-xl" />
+              Continuar
+            </Button>
+          </Link>
         </DialogFooter>
       </DialogContent>
     </Dialog>

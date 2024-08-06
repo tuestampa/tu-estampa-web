@@ -20,6 +20,16 @@ export interface Attribute {
     name: string;
   }[];
 }
+
+export interface Variant {
+  stock: number;
+  attributesCombination: {
+    attributeId: string;
+    value: string;
+    name: string;
+  }[];
+}
+
 export interface FixedDiscount {
   readonly type: "fixed";
   price: number;
@@ -40,7 +50,6 @@ export type ProductDetail = {
   price: number;
   isFavorite: boolean;
   categories: { id: string; name: string }[];
-  // store: { id: string; name: string; logo: string };
   discount: Discount | null;
 } & (
   | {
@@ -50,14 +59,7 @@ export type ProductDetail = {
   | {
       readonly type: "variable";
       attributes: Attribute[];
-      variants: {
-        stock: number;
-        attributesCombination: {
-          attributeId: string;
-          value: string;
-          name: string;
-        }[];
-      }[];
+      variants: Variant[];
     }
 );
 
@@ -65,3 +67,5 @@ export interface LogoPosition {
   id: string;
   name: string;
 }
+
+export type PrintingTechnique = "sublimation" | "dgt";
