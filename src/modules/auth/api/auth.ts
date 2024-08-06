@@ -6,9 +6,9 @@ import {
   RegisterStoreFormSchema,
 } from "../zod-schemas/auth-schemas";
 import { AuthInfo } from "../dtos/auth-info";
-import { SystemInfo } from "@/modules/shared/util/system-info";
 import { OkResponse } from "@/modules/shared/dtos/ok-response";
 import { AuthUser } from "../dtos/auth-user";
+import { env } from "@/modules/shared/config/env";
 
 type RegisterData = RegisterFormSchema & { id: string };
 
@@ -44,5 +44,5 @@ export async function login(data: LoginFormSchema): Promise<AuthInfo> {
 export async function registerStore(
   data: RegisterStoreFormSchema & { id: string }
 ): Promise<void> {
-  await originalAxios.post(`${SystemInfo.storesApiUrl}/v1/auth/register`, data);
+  await originalAxios.post(`${env.VITE_STORES_API_URL}/v1/auth/register`, data);
 }
