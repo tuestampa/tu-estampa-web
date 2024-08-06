@@ -20,13 +20,6 @@ import {
 } from "@/modules/shared/components/ui/form";
 import { Input } from "@/modules/shared/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/modules/shared/components/ui/select";
-import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -34,22 +27,67 @@ import {
 } from "@/modules/shared/components/ui/tooltip";
 import { PlusIcon } from "@radix-ui/react-icons";
 import { useForm } from "react-hook-form";
-import { match, P } from "ts-pattern";
 import sweater from "@/assets/swater.png";
 import logo from "@/assets/logo.png";
 import RadioGroupAttributeLabel from "@/modules/shared/components/forms/radio-group-attribute-label";
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@/modules/shared/components/ui/radio-group";
+import { FaShippingFast, FaStore } from "react-icons/fa";
+import RadioGroupShippingLabel from "@/modules/shared/components/forms/radio-group-shipping-label";
+import AddressSelect from "../components/forms/address-select";
+import {
+  checkoutFormSchema,
+  CheckoutFormSchema,
+  defaultCheckoutValues,
+} from "../zod-schemas/checkout-schemas";
+import { zodResolver } from "@hookform/resolvers/zod";
+import mercadoPago from "@/assets/mercado_pago.png";
+import { IoMdCart } from "react-icons/io";
+
+const shippingOptions = [
+  {
+    type: "shipping",
+    label: "Quiero que me lo envien",
+    icon: <FaShippingFast className="text-3xl" />,
+  },
+  {
+    type: "pickup",
+    label: "Quiero retirar en tienda",
+    icon: <FaStore className="text-3xl" />,
+  },
+] as const;
+
+const paymentMethods = [
+  {
+    type: "mercadoPago",
+    name: "MercadoPago",
+    icon: mercadoPago,
+  },
+] as const;
 
 const Checkout = () => {
-  const form = useForm<Record<string, any>>();
   const [addressesQueryResult] = useAddressesQuery();
 
+  const form = useForm<CheckoutFormSchema>({
+    resolver: zodResolver(checkoutFormSchema),
+    defaultValues: defaultCheckoutValues(),
+  });
+
+  const shippingType = form.watch("shipping.type");
+
+  const handleSubmit = form.handleSubmit((values) => {
+    console.log(values);
+  });
+
   return (
-    <div className="container grid grid-cols-2 gap-3">
+    <div className="container flex items-start space-x-3">
       <Form {...form}>
-        <form>
+        <form className="w-1/2" onSubmit={handleSubmit}>
           <Card>
-            <CardHeader className="pb-0">
-              <SectionTitle>Datos de contacto</SectionTitle>
+            <CardHeader className="py-0 pt-6">
+              <SectionTitle variant="black">Datos de contacto</SectionTitle>
             </CardHeader>
 
             <CardContent>
@@ -78,8 +116,10 @@ const Checkout = () => {
               </div>
             </CardContent>
 
-            <CardHeader className="pb-0">
-              <SectionTitle>Detalles de facturación</SectionTitle>
+            <CardHeader className="py-0">
+              <SectionTitle variant="black">
+                Detalles de facturación
+              </SectionTitle>
             </CardHeader>
 
             <CardContent className="grid grid-cols-2 gap-3">
@@ -140,100 +180,163 @@ const Checkout = () => {
               />
             </CardContent>
 
-            <CardHeader className="pb-0">
-              <SectionTitle>Entrega</SectionTitle>
+            {/* SECCIÓN ENTREGA */}
+            <CardHeader className="py-0">
+              <SectionTitle variant="black">Entrega</SectionTitle>
             </CardHeader>
 
             <CardContent className="space-y-3">
-              {/* DIRECCIÓN DE ENVIO */}
-              <div className="flex items-end space-x-2">
-                <FormField
-                  control={form.control}
-                  name="shippingAddressId"
-                  render={({ field }) => (
-                    <FormItem className="flex-grow">
-                      <FormLabel>Dirección de envío</FormLabel>
-                      <FormControl>
-                        <QueryMatcher
-                          queryResult={addressesQueryResult}
-                          loadingFallback={<LoadingInput />}
-                          errorFallback={(props) => (
-                            <LoadingInputError {...props} />
-                          )}
-                        >
-                          {({ results: addresses }) => (
-                            <Select
-                              defaultValue={field.value}
-                              onValueChange={field.onChange}
-                            >
-                              <SelectTrigger>
-                                {match(
-                                  addresses.find((a) => a.id === field.value)
-                                )
-                                  .with(P.nonNullable, (address) => (
-                                    <span>{address.name}</span>
-                                  ))
-                                  .otherwise(() => (
-                                    <SelectValue placeholder="Selecciona la dirección" />
-                                  ))}
-                              </SelectTrigger>
-                              <SelectContent>
-                                {addresses.map((address) => (
-                                  <SelectItem
-                                    key={address.id}
-                                    value={address.id}
-                                    className="space-y-1"
-                                  >
-                                    <span className="block font-semibold">
-                                      {address.name}
-                                    </span>
-                                    <span className="block">
-                                      {address.lineOne}
-                                    </span>
-                                    {address.lineTwo && (
-                                      <span className="block">
-                                        {address.lineTwo}
-                                      </span>
-                                    )}
-                                    <span className="block">
-                                      {address.city}, {address.country.name}
-                                    </span>
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          )}
-                        </QueryMatcher>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              <p>¿Como quieres recibir tu pedido?</p>
 
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button type="button" variant="outline" size="icon">
-                        <PlusIcon className="h-4 w-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Nueva dirección</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+              <FormField
+                control={form.control}
+                name="shipping.type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex space-x-2"
+                      >
+                        {shippingOptions.map((option) => (
+                          <div key={option.type} className="w-full">
+                            <RadioGroupItem
+                              value={option.type}
+                              id={option.type}
+                              className="peer sr-only"
+                            />
+                            <RadioGroupShippingLabel htmlFor={option.type}>
+                              {option.icon}
+                              <span>{option.label}</span>
+                            </RadioGroupShippingLabel>
+                          </div>
+                        ))}
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* DIRECCIÓN DE ENVIO */}
+              {shippingType === "shipping" && (
+                <div className="flex items-end space-x-2">
+                  <FormField
+                    control={form.control}
+                    name="shipping.addressId"
+                    render={({ field }) => (
+                      <FormItem className="flex-grow">
+                        <FormLabel>Enviar a:</FormLabel>
+                        <FormControl>
+                          <QueryMatcher
+                            queryResult={addressesQueryResult}
+                            loadingFallback={<LoadingInput />}
+                            errorFallback={(props) => (
+                              <LoadingInputError {...props} />
+                            )}
+                          >
+                            {({ results: addresses }) => (
+                              <AddressSelect
+                                defaultValue={field.value}
+                                onValueChange={field.onChange}
+                              >
+                                <AddressSelect.SelectTrigger
+                                  address={addresses.find(
+                                    (a) => a.id === field.value
+                                  )}
+                                />
+                                <AddressSelect.SelectContent>
+                                  {addresses.map((address) => (
+                                    <AddressSelect.SelectItem
+                                      key={address.id}
+                                      address={address}
+                                    />
+                                  ))}
+                                </AddressSelect.SelectContent>
+                              </AddressSelect>
+                            )}
+                          </QueryMatcher>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button type="button" variant="outline" size="icon">
+                          <PlusIcon className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Nueva dirección</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
+              )}
+            </CardContent>
+
+            {/* SECCIÓN MÉTODO DE PAGO */}
+            <CardHeader className="py-0">
+              <SectionTitle variant="black">Medio de pago</SectionTitle>
+            </CardHeader>
+
+            <CardContent className="space-y-3">
+              <FormField
+                control={form.control}
+                name="payment.type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex space-x-2"
+                      >
+                        {paymentMethods.map((method) => (
+                          <div key={method.type}>
+                            <RadioGroupItem
+                              value={method.type}
+                              id={method.type}
+                              className="peer sr-only"
+                            />
+                            <RadioGroupShippingLabel htmlFor={method.type}>
+                              <img
+                                src={method.icon}
+                                alt={method.name}
+                                className="w-14 rounded-md"
+                              />
+                              <span>{method.name}</span>
+                            </RadioGroupShippingLabel>
+                          </div>
+                        ))}
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="flex justify-end">
+                <Button size="lg" className="uppercase h-12">
+                  <IoMdCart className="mr-2 text-xl" />
+                  Finalizar compra
+                </Button>
               </div>
             </CardContent>
           </Card>
         </form>
       </Form>
 
-      <Card>
+      <Card className="w-1/2">
         <CardHeader>
-          <SectionTitle>Tu pedido</SectionTitle>
+          <SectionTitle variant="black">Tu pedido</SectionTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 pb-3 border-b">
             <div className="space-y-2">
               <p className="font-semibold">Sueter táctico</p>
               <p>100 unidades</p>
@@ -259,10 +362,26 @@ const Checkout = () => {
                 />
               </p>
               <p>Logo:</p>
-              <img src={logo} alt="" />
+              <img src={logo} alt="" className="max-w-48" />
               <p>Técnica: Impresión DGT</p>
             </div>
             <img src={sweater} alt="" className="border rounded-md shadow" />
+          </div>
+
+          <div className="mt-3 pb-3 space-y-3 border-b">
+            <div className="flex justify-between">
+              <p>Subtotal</p>
+              <p>$4000</p>
+            </div>
+            <div className="flex justify-between">
+              <p>Costo de envío</p>
+              <p>{shippingType === "shipping" ? "$350" : "$0"}</p>
+            </div>
+          </div>
+
+          <div className="mt-3 flex justify-between text-xl">
+            <p>Total</p>
+            <p>$4350</p>
           </div>
         </CardContent>
       </Card>
