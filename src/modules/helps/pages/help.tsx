@@ -1,6 +1,24 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/modules/shared/components/ui/button";
-import { Input } from "@/modules/shared/components/ui/input";
+import CardHelp from "../components/cardhelp";
+import { getHelpCategories, HelpCategory } from "../hooks/helpService";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+} from "@/modules/shared/components/ui/form";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/modules/shared/components/ui/use-toast";
+import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import {
+  helpAddFormSchema,
+  HelpAddFormSchema,
+} from "../zod-schemas/help-schema";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { v4 } from "uuid";
+import { createAddHelp } from "../api/help";
 import {
   Select,
   SelectContent,
@@ -8,17 +26,45 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/modules/shared/components/ui/select";
+import { Input } from "@/modules/shared/components/ui/input";
 import { Textarea } from "@/modules/shared/components/ui/text-area";
-import CardHelp from "../components/cardhelp";
-import { getHelpCategories, HelpCategory } from "../hooks/helpService";
 
 export interface HelpCenterFormProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {}
 
 const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const navigate = useNavigate();
   const [helpcategories, setHelpCategories] = useState<HelpCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const form = useForm<HelpAddFormSchema>({
+    resolver: zodResolver(helpAddFormSchema),
+    defaultValues: {
+      id: v4(),
+      categoryId: "",
+      name: "",
+    },
+  });
+
+  const createAddHelpMutation = useMutation({
+    mutationFn: createAddHelp,
+    onSuccess: () => {
+      toast({
+        title: "Ayuda creada.",
+        description: "Se agrego la ayuda correctamente!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["help"] });
+
+      navigate("/helps-management/helps");
+    },
+  });
+
+  function onSubmit(data: HelpAddFormSchema) {
+    createAddHelpMutation.mutate(data);
+  }
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -53,34 +99,89 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
           />
         </div>
         <div>
-          <form className="space-y-4">
-            <Select>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Tipo de solicitud" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="shop">Comprar</SelectItem>
-                <SelectItem value="sales">Vender</SelectItem>
-                <SelectItem value="delivery">Delivery</SelectItem>
-              </SelectContent>
-            </Select>
-            <Input
-              type="text"
-              placeholder="Nombre Completo"
-              className="w-full"
-            />
-            <Input type="email" placeholder="Email*" className="w-full" />
-            <Input type="tel" placeholder="Telefono*" className="w-full" />
-            <Textarea
-              placeholder="Dejanos tu comentario"
-              className="w-full h-32"
-            ></Textarea>
-            <div className=" flex justify-end">
-              <Button type="submit" className="bg-primary">
-                Enviar
-              </Button>
-            </div>
-          </form>
+          {/*INICIO DEL FORMULARIO DE AYUDA DE CLIENTES*/}
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
+              <FormField
+                control={form.control}
+                name="categoryId"
+                render={({ field }) => (
+                  <FormItem>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Tipo de Solicitud" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="comprando">Comprando</SelectItem>
+                        <SelectItem value="vendiendo">Vendiendo</SelectItem>
+                        <SelectItem value="delivery">Delivery</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input placeholder="nombre completo" {...field} />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input placeholder="email" {...field} />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input placeholder="telefono" {...field} />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="content"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Dejanos tu comentario"
+                        className="resize-none"
+                        {...field}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              {/*FIN DEL FORMULARIO DE LOS CLIENTES*/}
+              <div className=" flex justify-end">
+                <Button type="submit" className="bg-primary">
+                  Enviar
+                </Button>
+              </div>
+            </form>
+          </Form>
         </div>
       </div>
       <div className="container mt-6">
