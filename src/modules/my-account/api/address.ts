@@ -7,19 +7,14 @@ import { Address } from "../dtos/address";
 export async function getAddresses({
   criteria,
 }: ConfigWithCriteria = {}): Promise<PaginatedResult<Address>> {
-  const {
-    data: { results, ...data },
-  } = await axios.get<PaginatedResult<Omit<Address, "visibility">>>(
+  const { data } = await axios.get<PaginatedResult<Address>>(
     "/v1/account/addresses",
-    { params: criteria }
+    {
+      params: criteria,
+    }
   );
 
-  return {
-    results: results.map((address) => ({
-      ...address,
-    })),
-    ...data,
-  };
+  return data;
 }
 
 export async function createAddress(data: AddressFormSchema): Promise<void> {

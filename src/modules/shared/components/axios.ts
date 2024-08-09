@@ -1,9 +1,10 @@
 import { getAuth } from "@/modules/auth/util/auth-storage";
 import * as Axios from "axios";
 import qs from "qs";
+import { env } from "../config/env";
 
 const axios = Axios.default.create({
-  baseURL: "http://localhost:3000",
+  baseURL: env.VITE_WEB_API_URL,
   paramsSerializer: (params) => qs.stringify(params),
 });
 

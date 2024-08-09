@@ -1,13 +1,17 @@
-import logo from "@/assets/tienda-logo.png";
-import banner from "@/assets/tienda-banner.jpg";
 import { cn } from "@/modules/shared/lib";
 import { Button } from "@/modules/shared/components/ui/button";
+import { FeaturedStoreDto } from "../dtos/home.dtos";
+import { Link } from "react-router-dom";
 
-const CardStores = () => {
+export interface FeaturedStoreAdProps {
+  store: FeaturedStoreDto;
+}
+
+const FeaturedStoreAd = ({ store }: FeaturedStoreAdProps) => {
   return (
     <div className="max-w-xs mx-auto bg-white shadow-lg rounded-lg overflow-hidden">
       <div className="relative">
-        <img className="w-full h-28 object-cover" src={banner} />
+        <img className="w-full h-28 object-cover" src={store.banner} />
         <div className="absolute inset-0 bg-gradient-to-t from-black opacity-25"></div>
         <img
           className={cn(
@@ -15,18 +19,22 @@ const CardStores = () => {
             "w-16 h-16",
             "rounded-sm bg-white p-1 shadow-md"
           )}
-          src={logo}
+          src={store.logo}
           alt=""
         />
       </div>
       <div className="p-4 pt-12">
-        <h3 className="text-lg text-black font-semibold text-center">Zara</h3>
+        <h3 className="text-lg text-black font-semibold text-center">
+          {store.name}
+        </h3>
         <div className="mt-4 text-center">
-          <Button size="sm">Ir a la Tienda</Button>
+          <Link to={`/stores/${store.id}`}>
+            <Button size="sm">Ir a la Tienda</Button>
+          </Link>
         </div>
       </div>
     </div>
   );
 };
 
-export default CardStores;
+export default FeaturedStoreAd;

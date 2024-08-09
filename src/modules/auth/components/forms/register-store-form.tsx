@@ -18,14 +18,14 @@ import { useMutation } from "@tanstack/react-query";
 import { registerStore } from "../../api/auth";
 import { v4 } from "uuid";
 import { handleFormError } from "@/modules/shared/util/handle-form-error";
-import { SystemInfo } from "@/modules/shared/util/system-info";
+import { env } from "@/modules/shared/config/env";
 
 const RegisterStoreForm = () => {
   const registerMutation = useMutation({
     mutationFn: registerStore,
     onSuccess: (_, variables) => {
       window.location.replace(
-        `${SystemInfo.storesUrlLogin}?email=${variables.email}`
+        `${env.VITE_STORES_SITE_LOGIN_URL}?email=${variables.email}`
       );
     },
     onError: handleFormError((key: any, message) =>
@@ -43,7 +43,6 @@ const RegisterStoreForm = () => {
   });
 
   const onSubmit = (values: RegisterStoreFormSchema) => {
-    console.log(values);
     registerMutation.mutate({
       id: v4(),
       ...values,

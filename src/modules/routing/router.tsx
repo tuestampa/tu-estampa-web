@@ -12,7 +12,6 @@ import GuestOnlyRoute from "./components/guest-only-route";
 import ShippingInfo from "../shipping-info/pages/shipping-info";
 import Products from "../products/pages/products";
 import DesignIdeas from "../design-ideas/pages/designideas";
-import ProductDetail from "../products/pages/product-detail";
 import ProductsOffers from "../products/pages/products-offers";
 import Profile from "../my-account/pages/profile/profile";
 import MyAccountLayout from "../my-account/components/layout/my-account-layout";
@@ -25,7 +24,8 @@ import Conversations from "../my-account/pages/conversations/conversations";
 import Favorites from "../my-account/pages/favorites/favorites";
 import PaymentMethods from "../my-account/pages/payment-methods/payments-methods";
 import Shipping from "../my-account/pages/shipping/shipping";
-import Orders from "../my-account/pages/orders/orders";
+import ProductDetails from "../products/pages/product-details";
+import Checkout from "../checkout/pages/checkout";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -35,10 +35,14 @@ export const router = createBrowserRouter(
         <Route path="/envios" element={<ShippingInfo />} />
         <Route path="/ofertas" element={<ProductsOffers />} />
         <Route path="/comprar" element={<Products />} />
-        <Route path="/producto/:id" element={<ProductDetail />} />
+        <Route path="/producto/:id" element={<ProductDetails />} />
         <Route
           path="/producto/:id/personalizacion"
           element={<ProductOrder />}
+        />
+        <Route
+          path="/checkout"
+          element={<ProtectedRoute element={<Checkout />} />}
         />
         <Route path="/ideas-de-diseno" element={<DesignIdeas />} />
         <Route path="/ayuda" element={<Help />} />

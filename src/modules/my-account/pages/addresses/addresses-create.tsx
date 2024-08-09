@@ -17,15 +17,12 @@ import { v4 } from "uuid";
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/modules/shared/components/ui/select";
 import { handleFormError } from "@/modules/shared/util/handle-form-error";
 import SectionTitle from "../../components/ui/section-title";
-//import { getAddressesQuery } from "../../queries/address-queries";
 import {
   addressFormSchema,
   AddressFormSchema,
@@ -37,15 +34,13 @@ const AddressesCreate = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  //const { data: country } = getAddressesQuery();
-
   const form = useForm<AddressFormSchema>({
     resolver: zodResolver(addressFormSchema),
     defaultValues: {
       id: v4(),
       name: "",
       lineOne: "",
-      lineTwo: "",
+      lineTwo: null,
       countryId: "",
       city: "",
       postalCode: "",
@@ -84,11 +79,28 @@ const AddressesCreate = () => {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nombre</FormLabel>
+                    <FormLabel>Nombre de la dirección</FormLabel>
                     <FormControl>
                       <Input
                         type="name"
-                        placeholder="El nombre es obligatorio..."
+                        placeholder="Ej: Casa de mi madre..."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="postalCode"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Código Postal</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        placeholder="Ingrese el código postal..."
                         {...field}
                       />
                     </FormControl>
@@ -101,7 +113,7 @@ const AddressesCreate = () => {
                 name="lineOne"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Direccion Principal</FormLabel>
+                    <FormLabel>Direccion</FormLabel>
                     <FormControl>
                       <Input
                         type="address"
@@ -118,12 +130,12 @@ const AddressesCreate = () => {
                 name="lineTwo"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Direccion Especifica</FormLabel>
+                    <FormLabel>Calle</FormLabel>
                     <FormControl>
                       <Input
-                        type="address"
-                        placeholder="Ingrese la direccion..."
+                        placeholder="Ingrese el nombre de la calle..."
                         {...field}
+                        value={field.value === null ? "" : field.value}
                       />
                     </FormControl>
                     <FormMessage />
@@ -145,11 +157,12 @@ const AddressesCreate = () => {
                           <SelectValue placeholder="Seleccione el pais" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectGroup>
-                            <SelectLabel>Paises</SelectLabel>
-                            <SelectItem value="argentina">Argentina</SelectItem>
-                            <SelectItem value="venezuela">Venezuela</SelectItem>
-                          </SelectGroup>
+                          <SelectItem value="e4d06d1f-6cb7-4f4b-b2b4-94ae0164bc17">
+                            Argentina
+                          </SelectItem>
+                          <SelectItem value="e4d06d1f-6cb7-4f4b-b2b4-94ae0164bc18">
+                            Venezuela
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </FormControl>
@@ -167,23 +180,6 @@ const AddressesCreate = () => {
                       <Input
                         type="address"
                         placeholder="Ingrese la ciudad..."
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="postalCode"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Codigo Postal</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Ingrese el codigo postal..."
                         {...field}
                       />
                     </FormControl>
