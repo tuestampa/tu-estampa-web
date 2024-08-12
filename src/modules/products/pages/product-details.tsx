@@ -212,9 +212,6 @@ const ProductDetails = () => {
                 </div>
               </Form>
             </div>
-            <pre className="whitespace-pre">
-              {JSON.stringify(form.getValues(), null, 2)}
-            </pre>
           </div>
         )}
       </QueryMatcher>
