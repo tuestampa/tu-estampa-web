@@ -26,6 +26,7 @@ import PaymentMethods from "../my-account/pages/payment-methods/payments-methods
 import Shipping from "../my-account/pages/shipping/shipping";
 import ProductDetails from "../products/pages/product-details";
 import Checkout from "../checkout/pages/checkout";
+import Orders from "../my-account/pages/orders/orders";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
