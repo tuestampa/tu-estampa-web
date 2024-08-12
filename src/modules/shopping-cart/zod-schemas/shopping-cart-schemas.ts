@@ -63,16 +63,22 @@ export const shoppingCartSchema = z.object({
 
 export type ShoppingCartSchema = z.infer<typeof shoppingCartSchema>;
 
-export const defaultShoppingCartValues = (): ShoppingCartSchema => ({
-  product: {
-    id: "",
-    name: "",
-    image: "",
-    price: 0,
-    discountPrice: 0,
-    type: "simple",
-  },
-  quantity: 1,
-  printingTechnique: "sublimation",
-  customization: { logo: null as unknown as File, logoPosition: "" },
-});
+export const defaultShoppingCartValues = (
+  data: Partial<ShoppingCartSchema> = {}
+): ShoppingCartSchema =>
+  Object.assign(
+    {
+      product: {
+        id: "",
+        name: "",
+        image: "",
+        price: 0,
+        discountPrice: 0,
+        type: "simple",
+      },
+      quantity: 1,
+      printingTechnique: "sublimation",
+      customization: { logo: null as unknown as File, logoPosition: "" },
+    },
+    data
+  );

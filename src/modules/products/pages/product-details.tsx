@@ -12,16 +12,19 @@ import ProductImagesCarousel from "../components/ui/product-images-carousel";
 import ProductDetailsPrice from "../components/ui/product-details-price";
 import SectionTitle from "@/modules/my-account/components/ui/section-title";
 import QuantityInput from "@/modules/shared/components/forms/quantity-input";
-import { useState } from "react";
 import ProductDetailsQuestions from "../components/ui/product-details-questions";
 import ProductCustomizationModal from "../components/ui/product-customization-modal";
-import { Form } from "@/modules/shared/components/ui/form";
+import { Form, FormField } from "@/modules/shared/components/ui/form";
 import { useForm } from "react-hook-form";
 import {
+  defaultShoppingCartValues,
   shoppingCartSchema,
   ShoppingCartSchema,
 } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
+import { Button } from "@/modules/shared/components/ui/button";
+import { IoMdCart } from "react-icons/io";
 
 const techniques = [
   {
@@ -41,14 +44,39 @@ const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
 const ProductDetails = () => {
   let { id } = useParams();
   const productDetailsQueryResult = getProductDetailsQuery(id!);
-  const [quantity, setQuantity] = useState(1);
+
   const form = useForm<ShoppingCartSchema>({
     resolver: zodResolver(shoppingCartSchema),
+    defaultValues: defaultShoppingCartValues(),
   });
 
-  const handleSubmit = form.handleSubmit((values) => {
-    console.log(values);
-  });
+  const handleContinueShopping: React.MouseEventHandler<
+    HTMLButtonElement
+  > = async (e) => {
+    const isValid = await form.trigger([
+      "product",
+      "quantity",
+      "printingTechnique",
+    ]);
+
+    if (!isValid) {
+      e.preventDefault();
+      // TODO: HANDLE ERROR
+    }
+  };
+
+  useEffect(() => {
+    if (productDetailsQueryResult.data && productDetailsQueryResult.isFetched) {
+      form.setValue("product", {
+        id: productDetailsQueryResult.data.id,
+        name: productDetailsQueryResult.data.name,
+        image: productDetailsQueryResult.data.images[0],
+        price: productDetailsQueryResult.data.price,
+        discountPrice: 0,
+        type: "simple",
+      });
+    }
+  }, [productDetailsQueryResult.isFetched]);
 
   return (
     <>
@@ -61,7 +89,7 @@ const ProductDetails = () => {
 
               {/* INFORMATION */}
               <Form {...form}>
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="space-y-5">
                   {/* NAME */}
                   <div className="flex items-start justify-between space-x-3">
                     <h2 className="text-2xl text-primary font-semibold">
@@ -113,30 +141,37 @@ const ProductDetails = () => {
                   {/* TECHNIQUE */}
                   <div className="space-y-2">
                     <ProductDetailsSectionTitle title="Técnica" />
-                    <RadioGroup
-                      defaultValue="sublimation"
-                      className="grid-cols-2"
-                    >
-                      {techniques.map((item) => (
-                        <div key={item.id} className="flex items-center">
-                          <RadioGroupItem
-                            value={item.id}
-                            id={item.id}
-                            className="peer sr-only"
-                          />
-                          <RadioGroupButtonLabel htmlFor={item.id}>
-                            {item.name}
-                          </RadioGroupButtonLabel>
-                        </div>
-                      ))}
-                    </RadioGroup>
+                    <FormField
+                      control={form.control}
+                      name="printingTechnique"
+                      render={({ field }) => (
+                        <RadioGroup
+                          defaultValue={field.value}
+                          onValueChange={field.onChange}
+                          className="grid-cols-2"
+                        >
+                          {techniques.map((item) => (
+                            <div key={item.id} className="flex items-center">
+                              <RadioGroupItem
+                                value={item.id}
+                                id={item.id}
+                                className="peer sr-only"
+                              />
+                              <RadioGroupButtonLabel htmlFor={item.id}>
+                                {item.name}
+                              </RadioGroupButtonLabel>
+                            </div>
+                          ))}
+                        </RadioGroup>
+                      )}
+                    />
                   </div>
 
                   {/* PRICE */}
                   <div className="space-y-2">
                     <ProductDetailsPrice
                       product={product}
-                      quantity={quantity}
+                      quantity={form.watch("quantity")}
                     />
                   </div>
 
@@ -147,17 +182,39 @@ const ProductDetails = () => {
                         Unidades
                       </SectionTitle>
 
-                      <QuantityInput
-                        value={quantity}
-                        onValueChange={setQuantity}
+                      <FormField
+                        control={form.control}
+                        name="quantity"
+                        render={({ field }) => (
+                          <QuantityInput
+                            value={field.value}
+                            onValueChange={field.onChange}
+                          />
+                        )}
                       />
                     </div>
 
-                    <ProductCustomizationModal />
+                    <ProductCustomizationModal
+                      form={form}
+                      trigger={
+                        <Button
+                          type="button"
+                          size="lg"
+                          className="uppercase h-12"
+                          onClick={handleContinueShopping}
+                        >
+                          <IoMdCart className="mr-2 text-xl" />
+                          Continuar con la compra
+                        </Button>
+                      }
+                    />
                   </div>
-                </form>
+                </div>
               </Form>
             </div>
+            <pre className="whitespace-pre">
+              {JSON.stringify(form.getValues(), null, 2)}
+            </pre>
           </div>
         )}
       </QueryMatcher>

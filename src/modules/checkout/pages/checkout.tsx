@@ -45,6 +45,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import mercadoPago from "@/assets/mercado_pago.png";
 import { IoMdCart } from "react-icons/io";
+import { useShoppingCartStore } from "@/modules/shopping-cart/stores/shopping-cart-store";
 
 const shippingOptions = [
   {
@@ -67,8 +68,24 @@ const paymentMethods = [
   },
 ] as const;
 
+function calculateSubTotal(data: { quantity: number; price: number }): number {
+  return data.quantity * data.price;
+}
+
+function calculateTotal({
+  shippingPrice,
+  ...data
+}: {
+  quantity: number;
+  price: number;
+  shippingPrice: number;
+}): number {
+  return calculateSubTotal(data) + shippingPrice;
+}
+
 const Checkout = () => {
   const [addressesQueryResult] = useAddressesQuery();
+  const shoppingCart = useShoppingCartStore((state) => state.shoppingCart);
 
   const form = useForm<CheckoutFormSchema>({
     resolver: zodResolver(checkoutFormSchema),
@@ -338,8 +355,8 @@ const Checkout = () => {
         <CardContent>
           <div className="grid grid-cols-2 gap-3 pb-3 border-b">
             <div className="space-y-2">
-              <p className="font-semibold">Sueter táctico</p>
-              <p>100 unidades</p>
+              <p className="font-semibold">{shoppingCart.product.name}</p>
+              <p>{shoppingCart.quantity} unidades</p>
               <p className="flex items-center space-x-2">
                 <span>Talla:</span>
                 <RadioGroupAttributeLabel
@@ -362,26 +379,41 @@ const Checkout = () => {
                 />
               </p>
               <p>Logo:</p>
-              <img src={logo} alt="" className="max-w-48" />
+              <img
+                src={URL.createObjectURL(shoppingCart.customization.logo)}
+                alt=""
+                className="max-w-48"
+              />
               <p>Técnica: Impresión DGT</p>
             </div>
-            <img src={sweater} alt="" className="border rounded-md shadow" />
+            <img
+              src={shoppingCart.product.image}
+              alt=""
+              className="border rounded-md shadow"
+            />
           </div>
 
           <div className="mt-3 pb-3 space-y-3 border-b">
             <div className="flex justify-between">
               <p>Subtotal</p>
-              <p>$4000</p>
+              <p>$ {shoppingCart.quantity * shoppingCart.product.price}</p>
             </div>
             <div className="flex justify-between">
               <p>Costo de envío</p>
-              <p>{shippingType === "shipping" ? "$350" : "$0"}</p>
+              <p>{shippingType === "shipping" ? "$120" : "$0"}</p>
             </div>
           </div>
 
           <div className="mt-3 flex justify-between text-xl">
             <p>Total</p>
-            <p>$4350</p>
+            <p>
+              $
+              {calculateTotal({
+                quantity: shoppingCart.quantity,
+                price: shoppingCart.product.price,
+                shippingPrice: shippingType === "shipping" ? 120 : 0,
+              })}
+            </p>
           </div>
         </CardContent>
       </Card>
