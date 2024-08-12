@@ -8,10 +8,12 @@ export interface ShoppingCartState {
   // incrementQuantity: (by: number) => void;
   // decrementQuantity: (by: number) => void;
   shoppingCart: ShoppingCartSchema;
+  initiated: boolean;
   init: (data: ShoppingCartSchema) => void;
 }
 
 export const useShoppingCartStore = create<ShoppingCartState>((set) => ({
   shoppingCart: defaultShoppingCartValues(),
-  init: (data) => set({ shoppingCart: data }),
+  initiated: false,
+  init: (data) => set({ shoppingCart: data, initiated: true }),
 }));

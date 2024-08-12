@@ -27,8 +27,6 @@ import {
 } from "@/modules/shared/components/ui/tooltip";
 import { PlusIcon } from "@radix-ui/react-icons";
 import { useForm } from "react-hook-form";
-import sweater from "@/assets/swater.png";
-import logo from "@/assets/logo.png";
 import RadioGroupAttributeLabel from "@/modules/shared/components/forms/radio-group-attribute-label";
 import {
   RadioGroup,
@@ -46,6 +44,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import mercadoPago from "@/assets/mercado_pago.png";
 import { IoMdCart } from "react-icons/io";
 import { useShoppingCartStore } from "@/modules/shopping-cart/stores/shopping-cart-store";
+import { Link } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
+import { checkout } from "../api/checkout-api";
 
 const shippingOptions = [
   {
@@ -86,6 +87,7 @@ function calculateTotal({
 const Checkout = () => {
   const [addressesQueryResult] = useAddressesQuery();
   const shoppingCart = useShoppingCartStore((state) => state.shoppingCart);
+  const initiated = useShoppingCartStore((state) => state.initiated);
 
   const form = useForm<CheckoutFormSchema>({
     resolver: zodResolver(checkoutFormSchema),
@@ -94,9 +96,35 @@ const Checkout = () => {
 
   const shippingType = form.watch("shipping.type");
 
-  const handleSubmit = form.handleSubmit((values) => {
-    console.log(values);
+  const checkoutMutation = useMutation({
+    mutationFn: checkout,
+    onError: () => {
+      // TODO: HANDLE ERROR
+    },
+    onSuccess: (_, variables) => {
+      if (variables.checkout.payment.type === "mercadoPago") {
+        window.location.href = "https://www.mercadopago.com.ar/";
+      }
+    },
   });
+
+  const handleSubmit = form.handleSubmit((values) => {
+    checkoutMutation.mutate({ shoppingCart, checkout: values });
+  });
+
+  if (!initiated) {
+    return (
+      <Card className="container flex flex-col items-center justify-center space-y-4 py-10">
+        <SectionTitle>Checkout</SectionTitle>
+        <p>El carrito está vacío, agrega algún producto</p>
+        <Link to="/comprar">
+          <Button type="button">
+            <IoMdCart className="mr-2 text-xl" /> Agregar productos al carrito
+          </Button>
+        </Link>
+      </Card>
+    );
+  }
 
   return (
     <div className="container flex items-start space-x-3">
@@ -338,7 +366,11 @@ const Checkout = () => {
               />
 
               <div className="flex justify-end">
-                <Button size="lg" className="uppercase h-12">
+                <Button
+                  size="lg"
+                  className="uppercase h-12"
+                  isLoading={checkoutMutation.isPending}
+                >
                   <IoMdCart className="mr-2 text-xl" />
                   Finalizar compra
                 </Button>
