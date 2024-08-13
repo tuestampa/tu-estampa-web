@@ -27,8 +27,6 @@ import {
 } from "@/modules/shared/components/ui/tooltip";
 import { PlusIcon } from "@radix-ui/react-icons";
 import { useForm } from "react-hook-form";
-import sweater from "@/assets/swater.png";
-import logo from "@/assets/logo.png";
 import RadioGroupAttributeLabel from "@/modules/shared/components/forms/radio-group-attribute-label";
 import {
   RadioGroup,
@@ -45,6 +43,10 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import mercadoPago from "@/assets/mercado_pago.png";
 import { IoMdCart } from "react-icons/io";
+import { useShoppingCartStore } from "@/modules/shopping-cart/stores/shopping-cart-store";
+import { Link } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
+import { checkout } from "../api/checkout-api";
 
 const shippingOptions = [
   {
@@ -67,8 +69,25 @@ const paymentMethods = [
   },
 ] as const;
 
+function calculateSubTotal(data: { quantity: number; price: number }): number {
+  return data.quantity * data.price;
+}
+
+function calculateTotal({
+  shippingPrice,
+  ...data
+}: {
+  quantity: number;
+  price: number;
+  shippingPrice: number;
+}): number {
+  return calculateSubTotal(data) + shippingPrice;
+}
+
 const Checkout = () => {
   const [addressesQueryResult] = useAddressesQuery();
+  const shoppingCart = useShoppingCartStore((state) => state.shoppingCart);
+  const initiated = useShoppingCartStore((state) => state.initiated);
 
   const form = useForm<CheckoutFormSchema>({
     resolver: zodResolver(checkoutFormSchema),
@@ -77,9 +96,35 @@ const Checkout = () => {
 
   const shippingType = form.watch("shipping.type");
 
-  const handleSubmit = form.handleSubmit((values) => {
-    console.log(values);
+  const checkoutMutation = useMutation({
+    mutationFn: checkout,
+    onError: () => {
+      // TODO: HANDLE ERROR
+    },
+    onSuccess: (_, variables) => {
+      if (variables.checkout.payment.type === "mercadoPago") {
+        window.location.href = "https://www.mercadopago.com.ar/";
+      }
+    },
   });
+
+  const handleSubmit = form.handleSubmit((values) => {
+    checkoutMutation.mutate({ shoppingCart, checkout: values });
+  });
+
+  if (!initiated) {
+    return (
+      <Card className="container flex flex-col items-center justify-center space-y-4 py-10">
+        <SectionTitle>Checkout</SectionTitle>
+        <p>El carrito está vacío, agrega algún producto</p>
+        <Link to="/comprar">
+          <Button type="button">
+            <IoMdCart className="mr-2 text-xl" /> Agregar productos al carrito
+          </Button>
+        </Link>
+      </Card>
+    );
+  }
 
   return (
     <div className="container flex items-start space-x-3">
@@ -321,7 +366,11 @@ const Checkout = () => {
               />
 
               <div className="flex justify-end">
-                <Button size="lg" className="uppercase h-12">
+                <Button
+                  size="lg"
+                  className="uppercase h-12"
+                  isLoading={checkoutMutation.isPending}
+                >
                   <IoMdCart className="mr-2 text-xl" />
                   Finalizar compra
                 </Button>
@@ -338,8 +387,8 @@ const Checkout = () => {
         <CardContent>
           <div className="grid grid-cols-2 gap-3 pb-3 border-b">
             <div className="space-y-2">
-              <p className="font-semibold">Sueter táctico</p>
-              <p>100 unidades</p>
+              <p className="font-semibold">{shoppingCart.product.name}</p>
+              <p>{shoppingCart.quantity} unidades</p>
               <p className="flex items-center space-x-2">
                 <span>Talla:</span>
                 <RadioGroupAttributeLabel
@@ -362,26 +411,41 @@ const Checkout = () => {
                 />
               </p>
               <p>Logo:</p>
-              <img src={logo} alt="" className="max-w-48" />
+              <img
+                src={URL.createObjectURL(shoppingCart.customization.logo)}
+                alt=""
+                className="max-w-48"
+              />
               <p>Técnica: Impresión DGT</p>
             </div>
-            <img src={sweater} alt="" className="border rounded-md shadow" />
+            <img
+              src={shoppingCart.product.image}
+              alt=""
+              className="border rounded-md shadow"
+            />
           </div>
 
           <div className="mt-3 pb-3 space-y-3 border-b">
             <div className="flex justify-between">
               <p>Subtotal</p>
-              <p>$4000</p>
+              <p>$ {shoppingCart.quantity * shoppingCart.product.price}</p>
             </div>
             <div className="flex justify-between">
               <p>Costo de envío</p>
-              <p>{shippingType === "shipping" ? "$350" : "$0"}</p>
+              <p>{shippingType === "shipping" ? "$120" : "$0"}</p>
             </div>
           </div>
 
           <div className="mt-3 flex justify-between text-xl">
             <p>Total</p>
-            <p>$4350</p>
+            <p>
+              $
+              {calculateTotal({
+                quantity: shoppingCart.quantity,
+                price: shoppingCart.product.price,
+                shippingPrice: shippingType === "shipping" ? 120 : 0,
+              })}
+            </p>
           </div>
         </CardContent>
       </Card>
