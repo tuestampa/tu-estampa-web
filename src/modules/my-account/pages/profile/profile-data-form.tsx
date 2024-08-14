@@ -2,6 +2,7 @@ import { Button } from "@/modules/shared/components/ui/button";
 import { Input } from "@/modules/shared/components/ui/input";
 import { useForm } from "react-hook-form";
 import {
+  defaultProfileValues,
   ProfileFormSchema,
   profileFormSchema,
 } from "../../zod-schemas/profile-schemas";
@@ -21,26 +22,32 @@ import { useToast } from "@/modules/shared/components/ui/use-toast";
 import { useAuth } from "@/modules/auth/context/auth-context";
 
 const ProfileDataForm = () => {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const { toast } = useToast();
 
   const form = useForm<ProfileFormSchema>({
     resolver: zodResolver(profileFormSchema),
-    defaultValues: {
-      firstName: user?.firstName ?? "",
-      lastName: user?.lastName ?? "",
-      phoneNumber: "",
-    },
+    defaultValues: defaultProfileValues({
+      firstName: user!.firstName,
+      lastName: user!.lastName,
+      phoneNumber: "04124422440",
+    }),
   });
 
   const updateProfileMutation = useMutation({
     mutationFn: updateProfile,
-    onSuccess: () => {
+    onError: () => {
+      // TODO: HANDLE ERROR
+    },
+    onSuccess: (_, values) => {
       toast({
         title: "Perfil actualizado.",
         description: "Se actualizó el perfil correctamente!",
       });
-      // TODO: Update auth context
+      updateUser({
+        ...user!,
+        ...values,
+      });
     },
   });
 
