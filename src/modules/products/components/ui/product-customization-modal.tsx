@@ -19,19 +19,40 @@ import {
 import { IoMdCart } from "react-icons/io";
 import { useLogoPositionsQuery } from "../../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-import { Link } from "react-router-dom";
+import { UseFormReturn } from "react-hook-form";
+import { ShoppingCartSchema } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@/modules/shared/components/ui/form";
+import LoadingInput from "@/modules/shared/components/forms/loading-field";
+import LoadingInputError from "@/modules/shared/components/forms/loading-field-error";
+import { useNavigate } from "react-router-dom";
+import { useShoppingCartStore } from "@/modules/shopping-cart/stores/shopping-cart-store";
 
-const ProductCustomizationModal = () => {
+export interface ProductCustomizationModalProps {
+  trigger: React.ReactNode;
+  form: UseFormReturn<ShoppingCartSchema>;
+}
+
+const ProductCustomizationModal = ({
+  trigger,
+  form,
+}: ProductCustomizationModalProps) => {
   const [logoPositionsQueryResult] = useLogoPositionsQuery();
+  const navigate = useNavigate();
+  const initShoppingCart = useShoppingCartStore((state) => state.init);
+
+  const handleContinue = form.handleSubmit((values) => {
+    initShoppingCart(values);
+    navigate("/checkout");
+  });
 
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button size="lg" className="uppercase h-12">
-          <IoMdCart className="mr-2 text-xl" />
-          Continuar con la compra
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Logotipo</DialogTitle>
@@ -39,37 +60,66 @@ const ProductCustomizationModal = () => {
         </DialogHeader>
         <div className="space-y-3">
           <div className="flex justify-center">
-            <ImageFormField
-              name="icon"
-              className="max-w-52"
-              imageClassName="object-contain"
+            <FormField
+              control={form.control}
+              name="customization.logo"
+              render={({ field }) => (
+                <FormItem className="w-full max-w-52">
+                  <FormControl>
+                    <ImageFormField
+                      className="max-w-52"
+                      imageClassName="object-contain"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
           </div>
 
-          <QueryMatcher queryResult={logoPositionsQueryResult}>
-            {({ results: positions }) => (
-              <Select>
-                <SelectTrigger>
-                  <SelectValue placeholder="Posición del logo" />
-                </SelectTrigger>
-                <SelectContent>
-                  {positions.map((position) => (
-                    <SelectItem key={position.id} value={position.id}>
-                      {position.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <FormField
+            control={form.control}
+            name="customization.logoPosition"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <QueryMatcher
+                    queryResult={logoPositionsQueryResult}
+                    loadingFallback={<LoadingInput />}
+                    errorFallback={(props) => <LoadingInputError {...props} />}
+                  >
+                    {({ results: positions }) => (
+                      <Select
+                        defaultValue={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Posición del logo" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {positions.map((position) => (
+                            <SelectItem key={position.id} value={position.id}>
+                              {position.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  </QueryMatcher>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
             )}
-          </QueryMatcher>
+          />
         </div>
         <DialogFooter>
-          <Link to="/checkout">
-            <Button type="submit">
-              <IoMdCart className="mr-2 text-xl" />
-              Continuar
-            </Button>
-          </Link>
+          {/* <Link to="/checkout"> */}
+          <Button type="button" onClick={handleContinue}>
+            <IoMdCart className="mr-2 text-xl" />
+            Continuar
+          </Button>
+          {/* </Link> */}
         </DialogFooter>
       </DialogContent>
     </Dialog>
