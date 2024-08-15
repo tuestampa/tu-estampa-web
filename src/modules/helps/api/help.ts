@@ -10,21 +10,18 @@ import { apiAsset } from "@/modules/shared/util/url";
 export async function getHelps({ criteria }: ConfigWithCriteria = {}): Promise<
   PaginatedResult<Help>
 > {
-  const { data } = await axios.get<PaginatedResult<Help>>(
-    "/v1/helps-management/helps",
-    {
-      params: criteria,
-    }
-  );
+  const { data } = await axios.get<PaginatedResult<Help>>("/v1/helps", {
+    params: criteria,
+  });
 
   return data;
 }
 export async function createAddHelp(data: HelpAddFormSchema): Promise<void> {
-  await axios.post("/v1/helps-management/helps", data);
+  await axios.post("/v1/helps", data);
 }
 
 export async function deleteHelp(id: string): Promise<void> {
-  await axios.delete(`/v1/helps-management/helps/${id}`);
+  await axios.delete(`/v1/helps/${id}`);
 }
 
 export const getHelpCategories = async ({
