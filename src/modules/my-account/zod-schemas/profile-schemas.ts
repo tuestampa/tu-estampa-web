@@ -34,3 +34,15 @@ export const profilePasswordSchema = z
   });
 
 export type ProfilePasswordSchema = z.infer<typeof profilePasswordSchema>;
+
+export const defaultProfilePasswordValues = (
+  initial: Partial<ProfilePasswordSchema> = {}
+) =>
+  Object.assign(
+    {
+      password: "",
+      newPassword: "",
+      newPasswordConfirmation: "",
+    } satisfies ProfilePasswordSchema,
+    initial
+  );
