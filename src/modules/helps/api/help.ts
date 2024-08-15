@@ -3,24 +3,21 @@ import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 import { Help } from "../dto/help";
 import axios from "@/modules/shared/components/axios";
 import { HelpAddFormSchema } from "../zod-schemas/help-schema";
+import { HelpCategory } from "../hooks/helpService";
+import { env } from "@/modules/shared/config/env";
+import { apiAsset } from "@/modules/shared/util/url";
 
 export async function getHelps({ criteria }: ConfigWithCriteria = {}): Promise<
   PaginatedResult<Help>
 > {
-  const {
-    data: { results, ...data },
-  } = await axios.get<PaginatedResult<Omit<Help, "visibility">>>(
+  const { data } = await axios.get<PaginatedResult<Help>>(
     "/v1/helps-management/helps",
-    { params: criteria }
+    {
+      params: criteria,
+    }
   );
 
-  return {
-    results: results.map((help) => ({
-      ...help,
-      visibility: help.isActive ? "Si" : "No",
-    })),
-    ...data,
-  };
+  return data;
 }
 export async function createAddHelp(data: HelpAddFormSchema): Promise<void> {
   await axios.post("/v1/helps-management/helps", data);
@@ -29,3 +26,20 @@ export async function createAddHelp(data: HelpAddFormSchema): Promise<void> {
 export async function deleteHelp(id: string): Promise<void> {
   await axios.delete(`/v1/helps-management/helps/${id}`);
 }
+
+export const getHelpCategories = async ({
+  criteria,
+}: ConfigWithCriteria = {}): Promise<PaginatedResult<HelpCategory>> => {
+  const { data } = await axios.get<PaginatedResult<HelpCategory>>(
+    `${env.VITE_ADMIN_API_URL}/v1/helps/categories`,
+    { params: criteria }
+  );
+
+  return {
+    ...data,
+    results: data.results.map((item) => ({
+      ...item,
+      icon: apiAsset(item.icon),
+    })),
+  };
+};

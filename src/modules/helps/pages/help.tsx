@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { Button } from "@/modules/shared/components/ui/button";
-import CardHelp from "../components/cardhelp";
-import { getHelpCategories, HelpCategory } from "../hooks/helpService";
+import CardHelp from "../components/card-help";
 import {
   Form,
   FormControl,
@@ -28,6 +27,8 @@ import {
 } from "@/modules/shared/components/ui/select";
 import { Input } from "@/modules/shared/components/ui/input";
 import { Textarea } from "@/modules/shared/components/ui/text-area";
+import { useHelpCategoriesQuery } from "../queries/help-queries";
+import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 
 export interface HelpCenterFormProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {}
@@ -36,9 +37,7 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const navigate = useNavigate();
-  const [helpcategories, setHelpCategories] = useState<HelpCategory[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [helpCategoryQueryResult] = useHelpCategoriesQuery();
 
   const form = useForm<HelpAddFormSchema>({
     resolver: zodResolver(helpAddFormSchema),
@@ -66,23 +65,6 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
     createAddHelpMutation.mutate(data);
   }
 
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const data = await getHelpCategories();
-        setHelpCategories(Array.isArray(data) ? data : []);
-        setLoading(false);
-      } catch (err) {
-        setError("Error al cargar las categorías de ayuda");
-        setLoading(false);
-      }
-    };
-
-    fetchCategories();
-  }, []);
-
-  if (loading) return <div>Cargando...</div>;
-  if (error) return <div>{error}</div>;
   return (
     <div className={`container mx-auto p-6 ${className}`} {...props}>
       <h1 className="text-center text-4xl font-bold mb-6">
@@ -185,20 +167,24 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
         </div>
       </div>
       <div className="container mt-6">
-        <div className="grid grid-cols-2 gap-6">
-          {Array.isArray(helpcategories) && helpcategories.length > 0 ? (
-            helpcategories.map((helpcategory) => (
-              <CardHelp
-                key={helpcategory.id}
-                name={helpcategory.name}
-                description={helpcategory.description}
-                icon={helpcategory.icon}
-              />
-            ))
-          ) : (
-            <p>No hay categorías de ayuda disponibles.</p>
+        <QueryMatcher queryResult={helpCategoryQueryResult}>
+          {(data) => (
+            <div className="grid grid-cols-2 gap-6">
+              {data.results.length > 0 ? (
+                data.results.map((helpCategory) => (
+                  <CardHelp
+                    key={helpCategory.id}
+                    name={helpCategory.name}
+                    description={helpCategory.description}
+                    icon={helpCategory.icon}
+                  />
+                ))
+              ) : (
+                <p>No hay categorías de ayuda disponibles.</p>
+              )}
+            </div>
           )}
-        </div>
+        </QueryMatcher>
       </div>
     </div>
   );
