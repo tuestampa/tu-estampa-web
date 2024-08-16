@@ -25,7 +25,9 @@ const ProductsOffers = () => {
       <div className="grid grid-cols-[290px_1fr]">
         {/* RESULTS COUNT COLUMN */}
         <div className="flex items-center">
-          <p className="text-xs text-gray-600">1000 resultados</p>
+          <p className="text-xs text-gray-600">
+            {productsQueryResult.data?.total} resultados
+          </p>
         </div>
 
         {/* ORDER AND VIEW TYPE COLUMN */}
