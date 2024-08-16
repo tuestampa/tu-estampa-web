@@ -6,17 +6,38 @@ import { useProductsQuery } from "../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { cn } from "@/modules/shared/lib";
 import Pagination from "@/modules/shared/components/data-display/pagination";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { StrictCriteria } from "@/modules/shared/util/criteria";
+import { ProductFilterOption } from "../dtos/product-dtos";
 
 const Products = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
-  const [currentPage, setCurrentPage] = useState(1);
+  const [criteria, setCriteria] = useState<StrictCriteria>({
+    size: 12,
+    page: 1,
+    sorts: [{ field: "createdAt", direction: "desc" }],
+    filters: [],
+  });
+
+  const setCurrentPage = useCallback((page: number) => {
+    setCriteria((criteria) => ({
+      ...criteria,
+      page,
+    }));
+  }, []);
+
+  const handleFilterClick = useCallback((filter: ProductFilterOption) => {
+    setCriteria((criteria) => ({
+      ...criteria,
+      filters: [
+        ...criteria.filters,
+        { field: filter.field, operator: filter.operator, value: filter.value },
+      ],
+    }));
+  }, []);
 
   const [productsQueryResult, productsQueryKey] = useProductsQuery({
-    criteria: {
-      size: 12,
-      page: currentPage,
-    },
+    criteria,
   });
 
   return (
@@ -24,7 +45,9 @@ const Products = () => {
       <div className="grid grid-cols-[290px_1fr]">
         {/* RESULTS COUNT COLUMN */}
         <div className="flex items-center">
-          <p className="text-xs text-gray-600">1000 resultados</p>
+          <p className="text-xs text-gray-600">
+            {productsQueryResult.data?.total} resultados
+          </p>
         </div>
 
         {/* ORDER AND VIEW TYPE COLUMN */}
@@ -36,7 +59,7 @@ const Products = () => {
         />
 
         {/* FILTERS COLUMN */}
-        <ProductFilters />
+        <ProductFilters onFilterClicked={handleFilterClick} />
 
         {/* CONTENT COLUMNS */}
         <QueryMatcher queryResult={productsQueryResult}>
@@ -60,7 +83,7 @@ const Products = () => {
 
               {!!totalPages && (
                 <Pagination
-                  currentPage={currentPage}
+                  currentPage={criteria.page!}
                   onPageChange={setCurrentPage}
                   totalPages={totalPages}
                 />

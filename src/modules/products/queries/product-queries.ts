@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   getLogoPositions,
   getProductDetails,
+  getProductFilters,
   getProducts,
 } from "../api/products-api";
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
@@ -11,7 +12,7 @@ export function useProductsQuery({ criteria }: ConfigWithCriteria) {
 
   return [
     useQuery({
-      queryKey: ["products", criteria],
+      queryKey: key,
       queryFn: async () => {
         const res = await getProducts({ criteria });
 
@@ -48,6 +49,18 @@ export function useLogoPositionsQuery() {
     useQuery({
       queryKey: key,
       queryFn: () => getLogoPositions(),
+    }),
+    key,
+  ] as const;
+}
+
+export function useProductFiltersQuery() {
+  const key = ["productFilters"] as const;
+
+  return [
+    useQuery({
+      queryKey: key,
+      queryFn: () => getProductFilters(),
     }),
     key,
   ] as const;
