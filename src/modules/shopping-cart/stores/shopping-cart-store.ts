@@ -17,14 +17,3 @@ export const useShoppingCartStore = create<ShoppingCartState>((set) => ({
   initiated: false,
   init: (data) => set({ shoppingCart: data, initiated: true }),
 }));
-
-// export const useShoppingCartStore = create<ShoppingCartState>()(
-//   persist(
-//     (set) => ({
-//       shoppingCart: defaultShoppingCartValues(),
-//       initiated: false,
-//       init: (data) => set({ shoppingCart: data, initiated: true }),
-//     }),
-//     { name: "shopping-cart-store" }
-//   )
-// );
