@@ -31,6 +31,7 @@ import QueryMatcher from "@/modules/shared/components/data-display/query-matcher
 import { useHelpCategoriesQuery } from "../queries/help-categories-queries";
 import { useHelpQuery } from "../queries/help-queries";
 import CardHelpList from "../components/card-help-list";
+import CardHelpListDetailt from "../components/card-help-list-detailt";
 
 export interface HelpCenterFormProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {}
@@ -40,7 +41,9 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedHelp, setSelectedHelp] = useState<string | null>(null);
   const [showCategories, setShowCategories] = useState(true);
+  const [showHelpList, setShowHelpList] = useState(false);
   const [helpCategoryQueryResult] = useHelpCategoriesQuery();
   const [helpQueryResult] = useHelpQuery();
 
@@ -58,7 +61,7 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
     onSuccess: () => {
       toast({
         title: "Ayuda creada.",
-        description: "Se agrego la ayuda correctamente!",
+        description: "Se agregó la ayuda correctamente!",
       });
       queryClient.invalidateQueries({ queryKey: ["help"] });
 
@@ -140,7 +143,7 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <Input placeholder="telefono" {...field} />
+                      <Input placeholder="teléfono" {...field} />
                     </FormControl>
                   </FormItem>
                 )}
@@ -152,7 +155,7 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
                   <FormItem>
                     <FormControl>
                       <Textarea
-                        placeholder="Dejanos tu comentario"
+                        placeholder="Déjanos tu comentario"
                         className="resize-none"
                         {...field}
                       />
@@ -172,7 +175,7 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
         </div>
       </div>
       <div className="container mt-6">
-        {showCategories ? (
+        {showCategories && (
           <QueryMatcher queryResult={helpCategoryQueryResult}>
             {(data) => (
               <div className="grid grid-cols-2 gap-6">
@@ -186,6 +189,7 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
                       onClick={() => {
                         setSelectedCategory(helpCategory.id);
                         setShowCategories(false);
+                        setShowHelpList(true);
                       }}
                     />
                   ))
@@ -195,29 +199,66 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
               </div>
             )}
           </QueryMatcher>
-        ) : (
-          selectedCategory && (
-            <QueryMatcher queryResult={helpQueryResult}>
-              {(data) => (
-                <div className="grid grid-row gap-2">
-                  {data.results.length > 0 ? (
-                    data.results
-                      .filter((help) => help.category.id === selectedCategory)
-                      .map((help) => (
-                        <CardHelpList key={help.id} name={help.name} />
-                      ))
-                  ) : (
-                    <p>No hay ayuda disponible.</p>
-                  )}
-                  <div className="flex justify-end mt-4">
-                    <Button onClick={() => setShowCategories(true)}>
-                      Volver a Categorías
-                    </Button>
-                  </div>
+        )}
+        {showHelpList && selectedCategory && (
+          <QueryMatcher queryResult={helpQueryResult}>
+            {(data) => (
+              <div className="grid grid-row gap-2">
+                {data.results.length > 0 ? (
+                  data.results
+                    .filter((help) => help.category.id === selectedCategory)
+                    .map((help) => (
+                      <CardHelpList
+                        key={help.id}
+                        name={help.name}
+                        onClick={() => {
+                          setSelectedHelp(help.id);
+                          setShowHelpList(false);
+                        }}
+                      />
+                    ))
+                ) : (
+                  <p>No hay ayuda disponible.</p>
+                )}
+                <div className="flex justify-end mt-4">
+                  <Button onClick={() => setShowCategories(true)}>
+                    Volver a Categorías
+                  </Button>
                 </div>
-              )}
-            </QueryMatcher>
-          )
+              </div>
+            )}
+          </QueryMatcher>
+        )}
+        {!showCategories && !showHelpList && selectedHelp && (
+          <QueryMatcher queryResult={helpQueryResult}>
+            {(data) => (
+              <div className="grid grid-row gap-2">
+                {data.results.length > 0 ? (
+                  data.results
+                    .filter((help) => help.id === selectedHelp)
+                    .map((help) => (
+                      <CardHelpListDetailt
+                        key={help.id}
+                        name={help.name}
+                        content={help.content}
+                      />
+                    ))
+                ) : (
+                  <p>No hay ayuda disponible.</p>
+                )}
+                <div className="flex justify-end mt-4">
+                  <Button
+                    onClick={() => {
+                      setShowHelpList(true);
+                      setSelectedHelp(null);
+                    }}
+                  >
+                    Volver a Ayudas
+                  </Button>
+                </div>
+              </div>
+            )}
+          </QueryMatcher>
         )}
       </div>
     </div>
