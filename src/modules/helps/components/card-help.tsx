@@ -4,11 +4,20 @@ interface CardHelpProps {
   name: string;
   description: string;
   icon: string;
+  onClick?: () => void;
 }
 
-const CardHelp: React.FC<CardHelpProps> = ({ name, description, icon }) => {
+const CardHelp: React.FC<CardHelpProps> = ({
+  name,
+  description,
+  icon,
+  onClick,
+}) => {
   return (
-    <div className="bg-white sm:p-6 rounded-lg shadow-lg flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-4 cursor-pointer border-2 border-gray-200">
+    <div
+      onClick={onClick}
+      className="bg-white sm:p-6 rounded-lg shadow-lg flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-4 cursor-pointer border-2 border-gray-200"
+    >
       <img
         src={icon}
         alt={name}

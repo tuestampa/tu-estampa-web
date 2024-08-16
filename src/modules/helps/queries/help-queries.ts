@@ -1,14 +1,14 @@
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 import { useQuery } from "@tanstack/react-query";
-import { getHelpCategories } from "../api/help";
+import { getHelp } from "../api/help";
 
-export function useHelpCategoriesQuery({ criteria }: ConfigWithCriteria = {}) {
-  const key = ["helpCategories", criteria] as const;
+export function useHelpQuery({ criteria }: ConfigWithCriteria = {}) {
+  const key = ["helps", criteria] as const;
 
   return [
     useQuery({
       queryKey: key,
-      queryFn: () => getHelpCategories({ criteria }),
+      queryFn: () => getHelp({ criteria }),
     }),
     key,
   ] as const;

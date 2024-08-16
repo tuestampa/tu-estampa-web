@@ -7,15 +7,21 @@ import { HelpCategory } from "../hooks/helpService";
 import { env } from "@/modules/shared/config/env";
 import { apiAsset } from "@/modules/shared/util/url";
 
-export async function getHelps({ criteria }: ConfigWithCriteria = {}): Promise<
+export const getHelp = async ({ criteria }: ConfigWithCriteria = {}): Promise<
   PaginatedResult<Help>
-> {
-  const { data } = await axios.get<PaginatedResult<Help>>("/v1/helps", {
-    params: criteria,
-  });
+> => {
+  const { data } = await axios.get<PaginatedResult<Help>>(
+    `${env.VITE_ADMIN_API_URL}/v1/helps`,
+    { params: criteria }
+  );
 
-  return data;
-}
+  return {
+    ...data,
+    results: data.results.map((item) => ({
+      ...item,
+    })),
+  };
+};
 export async function createAddHelp(data: HelpAddFormSchema): Promise<void> {
   await axios.post("/v1/helps", data);
 }

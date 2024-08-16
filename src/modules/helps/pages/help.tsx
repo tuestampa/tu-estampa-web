@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Button } from "@/modules/shared/components/ui/button";
 import CardHelp from "../components/card-help";
 import {
@@ -27,8 +27,10 @@ import {
 } from "@/modules/shared/components/ui/select";
 import { Input } from "@/modules/shared/components/ui/input";
 import { Textarea } from "@/modules/shared/components/ui/text-area";
-import { useHelpCategoriesQuery } from "../queries/help-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
+import { useHelpCategoriesQuery } from "../queries/help-categories-queries";
+import { useHelpQuery } from "../queries/help-queries";
+import CardHelpList from "../components/card-help-list";
 
 export interface HelpCenterFormProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {}
@@ -37,7 +39,10 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [showCategories, setShowCategories] = useState(true);
   const [helpCategoryQueryResult] = useHelpCategoriesQuery();
+  const [helpQueryResult] = useHelpQuery();
 
   const form = useForm<HelpAddFormSchema>({
     resolver: zodResolver(helpAddFormSchema),
@@ -167,24 +172,53 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
         </div>
       </div>
       <div className="container mt-6">
-        <QueryMatcher queryResult={helpCategoryQueryResult}>
-          {(data) => (
-            <div className="grid grid-cols-2 gap-6">
-              {data.results.length > 0 ? (
-                data.results.map((helpCategory) => (
-                  <CardHelp
-                    key={helpCategory.id}
-                    name={helpCategory.name}
-                    description={helpCategory.description}
-                    icon={helpCategory.icon}
-                  />
-                ))
-              ) : (
-                <p>No hay categorías de ayuda disponibles.</p>
+        {showCategories ? (
+          <QueryMatcher queryResult={helpCategoryQueryResult}>
+            {(data) => (
+              <div className="grid grid-cols-2 gap-6">
+                {data.results.length > 0 ? (
+                  data.results.map((helpCategory) => (
+                    <CardHelp
+                      key={helpCategory.id}
+                      name={helpCategory.name}
+                      description={helpCategory.description}
+                      icon={helpCategory.icon}
+                      onClick={() => {
+                        setSelectedCategory(helpCategory.id);
+                        setShowCategories(false);
+                      }}
+                    />
+                  ))
+                ) : (
+                  <p>No hay categorías de ayuda disponibles.</p>
+                )}
+              </div>
+            )}
+          </QueryMatcher>
+        ) : (
+          selectedCategory && (
+            <QueryMatcher queryResult={helpQueryResult}>
+              {(data) => (
+                <div className="grid grid-row gap-2">
+                  {data.results.length > 0 ? (
+                    data.results
+                      .filter((help) => help.category.id === selectedCategory)
+                      .map((help) => (
+                        <CardHelpList key={help.id} name={help.name} />
+                      ))
+                  ) : (
+                    <p>No hay ayuda disponible.</p>
+                  )}
+                  <div className="flex justify-end mt-4">
+                    <Button onClick={() => setShowCategories(true)}>
+                      Volver a Categorías
+                    </Button>
+                  </div>
+                </div>
               )}
-            </div>
-          )}
-        </QueryMatcher>
+            </QueryMatcher>
+          )
+        )}
       </div>
     </div>
   );
