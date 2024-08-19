@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/modules/shared/components/ui/button";
 import CardHelp from "../components/card-help";
 import {
@@ -72,6 +72,14 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
   function onSubmit(data: HelpAddFormSchema) {
     createAddHelpMutation.mutate(data);
   }
+
+  useEffect(() => {
+    return () => {
+      setShowHelpList(false);
+      setSelectedHelp(null);
+      setShowCategories(true);
+    };
+  }, []);
 
   return (
     <div className={`container mx-auto p-6 ${className}`} {...props}>
@@ -221,7 +229,13 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
                   <p>No hay ayuda disponible.</p>
                 )}
                 <div className="flex justify-end mt-4">
-                  <Button onClick={() => setShowCategories(true)}>
+                  <Button
+                    onClick={() => {
+                      setShowCategories(true);
+                      setShowHelpList(false);
+                      setSelectedHelp(null);
+                    }}
+                  >
                     Volver a Categorías
                   </Button>
                 </div>
