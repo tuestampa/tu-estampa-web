@@ -49,3 +49,21 @@ export function slugify(str: string) {
     .replace(/-+/g, "-"); // remove consecutive hyphens
   return str;
 }
+
+export function calculateSubTotal(data: {
+  quantity: number;
+  price: number;
+}): number {
+  return data.quantity * data.price;
+}
+
+export function calculateTotal({
+  shippingPrice,
+  ...data
+}: {
+  quantity: number;
+  price: number;
+  shippingPrice: number;
+}): number {
+  return calculateSubTotal(data) + shippingPrice;
+}

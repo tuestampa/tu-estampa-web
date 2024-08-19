@@ -41,12 +41,13 @@ import {
   defaultCheckoutValues,
 } from "../zod-schemas/checkout-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import mercadoPago from "@/assets/mercado_pago.png";
 import { IoMdCart } from "react-icons/io";
 import { useShoppingCartStore } from "@/modules/shopping-cart/stores/shopping-cart-store";
 import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { checkout } from "../api/checkout-api";
+import { calculateTotal } from "@/modules/shared/lib";
+import { usePaymentMethods } from "@/modules/payment-methods/queries/payment-methods-queries";
 
 const shippingOptions = [
   {
@@ -61,31 +62,9 @@ const shippingOptions = [
   },
 ] as const;
 
-const paymentMethods = [
-  {
-    type: "mercadoPago",
-    name: "MercadoPago",
-    icon: mercadoPago,
-  },
-] as const;
-
-function calculateSubTotal(data: { quantity: number; price: number }): number {
-  return data.quantity * data.price;
-}
-
-function calculateTotal({
-  shippingPrice,
-  ...data
-}: {
-  quantity: number;
-  price: number;
-  shippingPrice: number;
-}): number {
-  return calculateSubTotal(data) + shippingPrice;
-}
-
 const Checkout = () => {
   const [addressesQueryResult] = useAddressesQuery();
+  const [paymentMethodsQueryResult] = usePaymentMethods();
   const shoppingCart = useShoppingCartStore((state) => state.shoppingCart);
   const initiated = useShoppingCartStore((state) => state.initiated);
 
@@ -102,7 +81,7 @@ const Checkout = () => {
       // TODO: HANDLE ERROR
     },
     onSuccess: (_, variables) => {
-      if (variables.checkout.payment.type === "mercadoPago") {
+      if (variables.checkout.payment.type === "mercado_pago") {
         window.location.href = "https://www.mercadopago.com.ar/";
       }
     },
@@ -330,40 +309,44 @@ const Checkout = () => {
             </CardHeader>
 
             <CardContent className="space-y-3">
-              <FormField
-                control={form.control}
-                name="payment.type"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex space-x-2"
-                      >
-                        {paymentMethods.map((method) => (
-                          <div key={method.type}>
-                            <RadioGroupItem
-                              value={method.type}
-                              id={method.type}
-                              className="peer sr-only"
-                            />
-                            <RadioGroupShippingLabel htmlFor={method.type}>
-                              <img
-                                src={method.icon}
-                                alt={method.name}
-                                className="w-14 rounded-md"
-                              />
-                              <span>{method.name}</span>
-                            </RadioGroupShippingLabel>
-                          </div>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+              <QueryMatcher queryResult={paymentMethodsQueryResult}>
+                {(data) => (
+                  <FormField
+                    control={form.control}
+                    name="payment.type"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <RadioGroup
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            className="flex space-x-2"
+                          >
+                            {data.results.map((method) => (
+                              <div key={method.type}>
+                                <RadioGroupItem
+                                  value={method.type}
+                                  id={method.type}
+                                  className="peer sr-only"
+                                />
+                                <RadioGroupShippingLabel htmlFor={method.type}>
+                                  <img
+                                    src={method.image}
+                                    alt={method.name}
+                                    className="w-14 rounded-md"
+                                  />
+                                  <span>{method.name}</span>
+                                </RadioGroupShippingLabel>
+                              </div>
+                            ))}
+                          </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 )}
-              />
+              </QueryMatcher>
 
               <div className="flex justify-end">
                 <Button
