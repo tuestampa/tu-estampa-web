@@ -18,6 +18,7 @@ const navLinks = [
   { uri: "/ofertas", text: "Ofertas" },
   { uri: "/ideas-de-diseno", text: "Ideas de diseño" },
   { uri: "/comprar", text: "Comprar" },
+  { uri: "/ayuda", text: "Ayuda" },
 ];
 
 const LoadingCategoriesFallback = () => {
