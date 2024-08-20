@@ -35,10 +35,23 @@ export namespace UseProductsQuery {
   export type Key = UseProductsQuery[1];
 }
 
-export function getProductDetailsQuery(id: string) {
+export function getProductDetailsQuery(
+  id: string,
+  {
+    onSuccess,
+  }: {
+    onSuccess?: (data: Awaited<ReturnType<typeof getProductDetails>>) => void;
+  } = {}
+) {
   return useQuery({
     queryKey: ["products", id],
-    queryFn: () => getProductDetails(id),
+    queryFn: async () => {
+      const res = await getProductDetails(id);
+
+      onSuccess?.(res);
+
+      return res;
+    },
   });
 }
 
