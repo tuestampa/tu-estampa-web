@@ -7,9 +7,15 @@ import ImageSteps from "../components/image-steps";
 import CustomCard from "@/modules/home/components/CustomCard";
 import FrequentQuestions from "../components/frequent-questions";
 import SliderPreview from "../components/slider-preview";
+import { useState } from "react";
+import { useProductQuestionsQuery } from "@/modules/products/queries/question-queries";
+import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
+import Pagination from "@/modules/shared/components/data-display/pagination";
 
 const DesignIdeas = () => {
-  // TODO: fetch banners
+  const [currentPage, setCurrentPage] = useState(1);
+  const [ProductQuestionsQueryResult] = useProductQuestionsQuery();
+
   return (
     <>
       <div>
@@ -78,9 +84,26 @@ const DesignIdeas = () => {
           <img src="/src/assets/family.png" alt="" className="w-1/2" />
         </div>
       </div>
-      <div className="container">
-        <FrequentQuestions />
-      </div>
+
+      <QueryMatcher queryResult={ProductQuestionsQueryResult}>
+        {({ results: questions, totalPages }) => (
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 gap-3">
+              {questions.map((question) => (
+                <FrequentQuestions key={question.id} content={content} />
+              ))}
+            </div>
+            {!!totalPages && (
+              <Pagination
+                totalPages={totalPages}
+                currentPage={currentPage}
+                onPageChange={setCurrentPage}
+              />
+            )}
+          </div>
+        )}
+      </QueryMatcher>
+
       <div className="container">
         <div className="text-center mt-4 mb-4 text-2xl font-bold p-8">
           <h2>Regalos para toda ocación</h2>
