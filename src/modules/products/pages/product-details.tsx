@@ -51,19 +51,19 @@ const ProductDetails = () => {
 
   const productDetailsQueryResult = getProductDetailsQuery(id!, {
     onSuccess: (data) => {
-      form.setValue("product.type", data.type);
-      console.log(data);
+      // form.setValue("product.type", data.type);
+      // console.log(data);
     },
   });
 
   const handleContinueShopping: React.MouseEventHandler<
     HTMLButtonElement
   > = async (e) => {
-    const isValid = await form.trigger();
-
-    console.log({ isValid });
-    e.preventDefault();
-    e.stopPropagation();
+    const isValid = await form.trigger([
+      "product",
+      "printingTechnique",
+      "customization",
+    ]);
 
     if (!isValid) {
       e.preventDefault();
