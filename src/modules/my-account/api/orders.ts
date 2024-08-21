@@ -20,7 +20,3 @@ export async function getOrders({ criteria }: ConfigWithCriteria = {}): Promise<
     ...data,
   };
 }
-
-export async function createOrder(data: OrderFormSchema): Promise<void> {
-  await axios.post("/v1/orders/", data);
-}
