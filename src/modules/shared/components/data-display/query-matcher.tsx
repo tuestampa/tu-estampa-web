@@ -3,6 +3,7 @@ import LoadingSurface from "../ui/loading-surface";
 import { Button } from "../ui/button";
 import { ReloadIcon } from "@radix-ui/react-icons";
 import { UseQueryResult } from "@tanstack/react-query";
+import { cn } from "../../lib";
 
 export interface QueryMatcherProps<T> {
   queryResult: UseQueryResult<T>;
@@ -13,9 +14,24 @@ export interface QueryMatcherProps<T> {
   }) => React.ReactNode | React.ReactNode;
 }
 
-const ErrorFallback = ({ refetch }: { refetch: () => void }) => (
-  <div className="h-56 flex flex-col items-center justify-center space-y-3">
-    <p className="text-xl text-primary">Error al cargar la data</p>
+export const ErrorFallback = ({
+  refetch,
+  hideText,
+  className,
+}: {
+  refetch: () => void;
+  hideText?: boolean;
+  className?: string;
+}) => (
+  <div
+    className={cn(
+      "h-56 flex flex-col items-center justify-center space-y-3",
+      className
+    )}
+  >
+    {!hideText && (
+      <p className="text-xl text-primary">Error al cargar la data</p>
+    )}
     <Button type="button" onClick={() => refetch()}>
       <ReloadIcon className="mr-2 h-4 w-4" /> Reintentar
     </Button>

@@ -2,12 +2,14 @@ import {
   ListingProductDto,
   LogoPosition,
   ProductDetail,
+  ProductFilter,
 } from "../dtos/product-dtos";
 import axios from "@/modules/shared/components/axios";
 import { apiAsset } from "@/modules/shared/util/url";
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 import { PaginatedResult } from "@/modules/shared/dtos/paginated-result";
 import { OkResponse } from "@/modules/shared/dtos/ok-response";
+import { logoPositions } from "../mock-data/products-mock";
 
 export async function getProducts({
   criteria,
@@ -48,28 +50,15 @@ export async function getProductDetails(id: string): Promise<ProductDetail> {
 export async function getLogoPositions(): Promise<
   PaginatedResult<LogoPosition>
 > {
-  const results = [
-    {
-      id: "23361c69-66d8-4c8f-907c-8e945ea1d333",
-      name: "Arriba Centro",
-    },
-    {
-      id: "96d5a58c-d712-4f72-a2eb-ae1d097f62ba",
-      name: "Centro",
-    },
-    {
-      id: "cac154dc-0ba8-4181-8dae-6b1a13bd74e5",
-      name: "Abajo Centro",
-    },
-    {
-      id: "0b674be2-3997-44f8-a5ea-7c6db4ceb4d1",
-      name: "Izquierda Centro",
-    },
-    {
-      id: "fb5c6a61-ed5d-43bb-a9be-ce7ffd84021e",
-      name: "Derecha Centro",
-    },
-  ];
+  const results = logoPositions;
 
   return { results, page: 1, size: 1000, total: results.length };
+}
+
+export async function getProductFilters(): Promise<ProductFilter[]> {
+  const { data } = await axios.get<OkResponse<ProductFilter[]>>(
+    "/v1/listings/product-filters"
+  );
+
+  return data.data;
 }

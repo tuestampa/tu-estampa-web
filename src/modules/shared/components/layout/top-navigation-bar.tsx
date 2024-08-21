@@ -1,8 +1,19 @@
-import { NavLink } from "react-router-dom";
-import { cn } from "../../lib";
+import { Link, NavLink } from "react-router-dom";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/modules/shared/components/ui/dropdown-menu";
+import { cn, slugify } from "../../lib";
+import { ChevronDownIcon } from "@radix-ui/react-icons";
+import { useCategoriesQuery } from "@/modules/categories/queries/category-queries";
+import QueryMatcher, { ErrorFallback } from "../data-display/query-matcher";
+import generateArray from "../../util/generate-array";
+import { Skeleton } from "../ui/skeleton";
 
 const navLinks = [
-  { uri: "/categorias", text: "Categorías" },
+  // { uri: "/categorias", text: "Categorías" },
   { uri: "/envios", text: "Envío" },
   { uri: "/ofertas", text: "Ofertas" },
   { uri: "/ideas-de-diseno", text: "Ideas de diseño" },
@@ -10,9 +21,46 @@ const navLinks = [
   { uri: "/ayuda", text: "Ayuda" },
 ];
 
+const LoadingCategoriesFallback = () => {
+  return generateArray(5).map((n) => (
+    <Skeleton key={n} className="h-8 mb-1 last-of-type:mb-0" />
+  ));
+};
+
 const TopNavigationBar = () => {
+  const categoriesQueryResult = useCategoriesQuery();
+
   return (
     <div className="flex items-center justify-center flex-shrink-0 space-x-16 pt-6 pb-8">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button type="button" className="inline-flex items-center space-x-1">
+            <span>Categorías</span> <ChevronDownIcon className="w-4" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-48">
+          <QueryMatcher
+            queryResult={categoriesQueryResult}
+            loadingFallback={<LoadingCategoriesFallback />}
+            errorFallback={({ refetch }) => (
+              <ErrorFallback refetch={refetch} hideText className="h-40" />
+            )}
+          >
+            {({ results: categories }) =>
+              categories.map((category) => (
+                <DropdownMenuItem key={category.id} asChild>
+                  <Link
+                    to={`/comprar/${slugify(category.name)}/${category.id}`}
+                    className="w-full"
+                  >
+                    {category.name}
+                  </Link>
+                </DropdownMenuItem>
+              ))
+            }
+          </QueryMatcher>
+        </DropdownMenuContent>
+      </DropdownMenu>
       {navLinks.map((link) => (
         <NavLink
           key={link.text}

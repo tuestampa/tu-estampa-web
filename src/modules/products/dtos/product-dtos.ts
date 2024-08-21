@@ -1,3 +1,5 @@
+import { Filter } from "@/modules/shared/util/criteria";
+
 export interface ListingProductDto {
   id: string;
   name: string;
@@ -69,3 +71,10 @@ export interface LogoPosition {
 }
 
 export type PrintingTechnique = "sublimation" | "dgt";
+
+export type ProductFilterOption = Filter & { label: string };
+
+export interface ProductFilter {
+  label: string;
+  options: (Filter & { label: string })[];
+}

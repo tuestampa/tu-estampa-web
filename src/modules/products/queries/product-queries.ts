@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   getLogoPositions,
   getProductDetails,
+  getProductFilters,
   getProducts,
 } from "../api/products-api";
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
@@ -11,7 +12,7 @@ export function useProductsQuery({ criteria }: ConfigWithCriteria) {
 
   return [
     useQuery({
-      queryKey: ["products", criteria],
+      queryKey: key,
       queryFn: async () => {
         const res = await getProducts({ criteria });
 
@@ -34,10 +35,23 @@ export namespace UseProductsQuery {
   export type Key = UseProductsQuery[1];
 }
 
-export function getProductDetailsQuery(id: string) {
+export function getProductDetailsQuery(
+  id: string,
+  {
+    onSuccess,
+  }: {
+    onSuccess?: (data: Awaited<ReturnType<typeof getProductDetails>>) => void;
+  } = {}
+) {
   return useQuery({
     queryKey: ["products", id],
-    queryFn: () => getProductDetails(id),
+    queryFn: async () => {
+      const res = await getProductDetails(id);
+
+      onSuccess?.(res);
+
+      return res;
+    },
   });
 }
 
@@ -48,6 +62,18 @@ export function useLogoPositionsQuery() {
     useQuery({
       queryKey: key,
       queryFn: () => getLogoPositions(),
+    }),
+    key,
+  ] as const;
+}
+
+export function useProductFiltersQuery() {
+  const key = ["productFilters"] as const;
+
+  return [
+    useQuery({
+      queryKey: key,
+      queryFn: () => getProductFilters(),
     }),
     key,
   ] as const;

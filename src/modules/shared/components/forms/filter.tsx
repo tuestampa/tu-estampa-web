@@ -1,24 +1,24 @@
-export interface FilterProps<TValue>
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+import { ProductFilterOption } from "@/modules/products/dtos/product-dtos";
+
+export interface FilterProps extends React.ComponentProps<"div"> {
   title: string;
-  items: {
-    label: string;
-    value: TValue;
-  }[];
+  options: ProductFilterOption[];
+  onOptionClick: (options: ProductFilterOption) => void;
 }
 
-const Filter = <TValue,>({ title, items, ...props }: FilterProps<TValue>) => {
+const Filter = ({ title, options, onOptionClick, ...props }: FilterProps) => {
   return (
     <div {...props}>
       <p className="font-semibold mb-3">{title}</p>
       <ul className="space-y-1.5">
-        {items.map((item) => (
+        {options.map((option) => (
           <li
-            key={item.label}
-            className="text-sm text-gray-500 cursor-pointer"
+            key={option.label}
+            className="text-sm text-gray-500"
             role="button"
+            onClick={() => onOptionClick(option)}
           >
-            {item.label}
+            {option.label}
           </li>
         ))}
       </ul>

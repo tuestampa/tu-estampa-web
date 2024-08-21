@@ -17,6 +17,7 @@ type AuthContextValue = {
   token: string | null;
   login: LoginFunction;
   logout: () => void;
+  updateUser: (user: AuthUser) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -37,6 +38,16 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     setToken(null);
     deleteAuth();
   }, []);
+
+  const updateUser = useCallback(
+    (user: AuthUser) => {
+      if (token) {
+        storeAuth({ user, token });
+        setUser(user);
+      }
+    },
+    [token]
+  );
 
   const initAuth = useCallback(() => {
     const authInfo = getAuth();
@@ -62,6 +73,7 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
         isAuthenticated: !!user,
         login,
         logout,
+        updateUser,
       }}
     >
       {isLoading ? (

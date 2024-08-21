@@ -25,7 +25,12 @@ export type Criteria = {
   filters?: Filter[];
   sorts?: Sort[];
 };
-
+export type StrictCriteria = {
+  size: number;
+  page: number;
+  filters: Filter[];
+  sorts: Sort[];
+};
 export type ConfigWithCriteria<T extends Object = {}> = T & {
   criteria?: Criteria;
 };

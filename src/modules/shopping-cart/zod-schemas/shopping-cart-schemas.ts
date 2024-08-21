@@ -79,6 +79,6 @@ export const defaultShoppingCartValues = (
       quantity: 1,
       printingTechnique: "sublimation",
       customization: { logo: null as unknown as File, logoPosition: "" },
-    },
+    } satisfies ShoppingCartSchema,
     data
   );

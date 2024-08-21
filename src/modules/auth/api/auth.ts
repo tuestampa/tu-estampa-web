@@ -7,8 +7,8 @@ import {
 } from "../zod-schemas/auth-schemas";
 import { AuthInfo } from "../dtos/auth-info";
 import { OkResponse } from "@/modules/shared/dtos/ok-response";
-import { AuthUser } from "../dtos/auth-user";
 import { env } from "@/modules/shared/config/env";
+import { getProfile } from "@/modules/my-account/api/profile-api";
 
 type RegisterData = RegisterFormSchema & { id: string };
 
@@ -21,22 +21,15 @@ export async function login(data: LoginFormSchema): Promise<AuthInfo> {
     OkResponse<{ accessToken: string }>
   >("/v1/auth/login", data);
 
-  const { data: profileResData } = await axios.get<OkResponse<AuthUser>>(
-    "/v1/auth/profile",
-    {
-      headers: {
-        Authorization: `Bearer ${loginResData.data.accessToken}`,
-      },
-    }
-  );
+  const profileResData = await getProfile(loginResData.data.accessToken);
 
   return {
     token: loginResData.data.accessToken,
     user: {
-      id: profileResData.data.id,
-      email: profileResData.data.email,
-      firstName: profileResData.data.firstName,
-      lastName: profileResData.data.lastName,
+      id: profileResData.id,
+      email: profileResData.email,
+      firstName: profileResData.firstName,
+      lastName: profileResData.lastName,
     },
   };
 }

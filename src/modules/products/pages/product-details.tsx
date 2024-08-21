@@ -43,11 +43,17 @@ const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
 
 const ProductDetails = () => {
   let { id } = useParams();
-  const productDetailsQueryResult = getProductDetailsQuery(id!);
 
   const form = useForm<ShoppingCartSchema>({
     resolver: zodResolver(shoppingCartSchema),
     defaultValues: defaultShoppingCartValues(),
+  });
+
+  const productDetailsQueryResult = getProductDetailsQuery(id!, {
+    onSuccess: (data) => {
+      // form.setValue("product.type", data.type);
+      // console.log(data);
+    },
   });
 
   const handleContinueShopping: React.MouseEventHandler<
@@ -55,8 +61,8 @@ const ProductDetails = () => {
   > = async (e) => {
     const isValid = await form.trigger([
       "product",
-      "quantity",
       "printingTechnique",
+      "customization",
     ]);
 
     if (!isValid) {
@@ -215,6 +221,13 @@ const ProductDetails = () => {
           </div>
         )}
       </QueryMatcher>
+
+      {/* <pre className="whitespace-pre">
+        {JSON.stringify(form.formState.errors, null, 2)}
+      </pre>
+      <pre className="whitespace-pre">
+        {JSON.stringify(form.watch(), null, 2)}
+      </pre> */}
 
       <ProductDetailsQuestions productId={id!} />
     </>
