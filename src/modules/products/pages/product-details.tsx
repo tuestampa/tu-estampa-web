@@ -50,7 +50,7 @@ const ProductDetails = () => {
   });
 
   const productDetailsQueryResult = getProductDetailsQuery(id!, {
-    onSuccess: (data) => {
+    onSuccess: (_) => {
       // form.setValue("product.type", data.type);
       // console.log(data);
     },
