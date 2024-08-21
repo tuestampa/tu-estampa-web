@@ -7,14 +7,15 @@ import ImageSteps from "../components/image-steps";
 import CustomCard from "@/modules/home/components/CustomCard";
 import FrequentQuestions from "../components/frequent-questions";
 import SliderPreview from "../components/slider-preview";
-import { useState } from "react";
-import { useProductQuestionsQuery } from "@/modules/products/queries/question-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-import Pagination from "@/modules/shared/components/data-display/pagination";
+import { useHelpQuery } from "@/modules/helps/queries/help-queries";
 
 const DesignIdeas = () => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [ProductQuestionsQueryResult] = useProductQuestionsQuery();
+  const [helpQueryResult] = useHelpQuery({
+    criteria: {
+      size: 8,
+    },
+  });
 
   return (
     <>
@@ -84,21 +85,18 @@ const DesignIdeas = () => {
           <img src="/src/assets/family.png" alt="" className="w-1/2" />
         </div>
       </div>
-
-      <QueryMatcher queryResult={ProductQuestionsQueryResult}>
-        {({ results: questions, totalPages }) => (
-          <div className="space-y-3">
-            <div className="grid grid-cols-3 gap-3">
-              {questions.map((question) => (
-                <FrequentQuestions key={question.id} content={content} />
-              ))}
-            </div>
-            {!!totalPages && (
-              <Pagination
-                totalPages={totalPages}
-                currentPage={currentPage}
-                onPageChange={setCurrentPage}
-              />
+      <div className="text-center mt-4 mb-4 p-4 text-2xl font-bold">
+        <h2>Preguntas frecuentes de nuestros clientes</h2>
+      </div>
+      <QueryMatcher queryResult={helpQueryResult}>
+        {(data) => (
+          <div className="grid grid-cols-4 gap-4">
+            {data.results.length > 0 ? (
+              data.results.map((help) => (
+                <FrequentQuestions key={help.id} name={help.name} />
+              ))
+            ) : (
+              <p>No hay categorías de ayuda disponibles.</p>
             )}
           </div>
         )}

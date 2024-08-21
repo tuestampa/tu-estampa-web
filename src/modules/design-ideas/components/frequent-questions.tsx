@@ -1,15 +1,15 @@
+import React from "react";
+
 interface FrequentQuestionsProps {
-  content: string;
+  name: string;
 }
 
-const FrequentQuestions: React.FC<FrequentQuestionsProps> = ({ content }) => {
+const FrequentQuestions: React.FC<FrequentQuestionsProps> = ({ name }) => {
   return (
-    <div className="space-y-4">
-      <div className="text-center mt-4 mb-4 p-4 text-2xl font-bold">
-        <h2>Preguntas frecuentes de nuestros clientes</h2>
-      </div>
-
-      <div className="border border-gray-300 p-4">{content}</div>
+    <div className="border border-gray-300 sm:p-3 rounded-md mx-2 sm:mx-3 md:mx-4 my-2 sm:my-3 md:my-4 w-full sm:w-auto">
+      <p className="text-sm text-center sm:text-base md:text-lg break-words">
+        {name}
+      </p>
     </div>
   );
 };
