@@ -6,8 +6,8 @@ interface FrequentQuestionsProps {
 
 const FrequentQuestions: React.FC<FrequentQuestionsProps> = ({ name }) => {
   return (
-    <div className="border border-gray-300 sm:p-3 rounded-md mx-2 sm:mx-3 md:mx-4 my-2 sm:my-3 md:my-4 w-full sm:w-auto">
-      <p className="text-sm text-center sm:text-base md:text-lg break-words">
+    <div className="bg-white shadow-md rounded-lg p-4 mx-2 my-2 w-full sm:w-48 md:w-56 lg:w-64 h-auto flex items-center justify-center">
+      <p className="text-center text-sm sm:text-base md:text-lg break-words">
         {name}
       </p>
     </div>
