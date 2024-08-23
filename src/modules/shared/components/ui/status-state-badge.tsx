@@ -1,47 +1,49 @@
-import { Badge, BadgeProps } from "./badge";
+import { Order } from "@/modules/my-account/dtos/orders";
+import { Badge } from "./badge";
 
-export interface OrderStatusBadgeProps extends BadgeProps {
-  orderStatus: "paid" | "pending" | "rejected" | "cancelled" | "delivered";
-}
+import { cva, type VariantProps } from "class-variance-authority";
 
-const OrderStatusBadge = ({ orderStatus, ...props }: OrderStatusBadgeProps) => {
-  const getStatusVariant = (status: string): BadgeProps["variant"] => {
+import { cn } from "@/modules/shared/lib";
+
+const badgeVariants = cva(
+  "inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  {
+    variants: {
+      status: {
+        processing: "border-transparent bg-yellow-500 text-white shadow",
+        cancelled: "border-transparent bg-red-700 text-white shadow",
+        completed: "border-transparent bg-green-700 text-white shadow",
+      } satisfies Record<Order["status"], string>,
+    },
+    defaultVariants: {
+      status: "processing",
+    },
+  }
+);
+
+export interface OrderStatusBadgeProps
+  extends React.HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof badgeVariants> {}
+
+const OrderStatusBadge = ({
+  status = "processing",
+  className,
+  ...props
+}: OrderStatusBadgeProps) => {
+  const getStatusText = (status: Order["status"]): string => {
     switch (status) {
-      case "paid":
-        return "paid";
-      case "pending":
-        return "pending";
-      case "rejected":
-        return "rejected";
-      case "cancelled":
-        return "cancelled";
-      case "delivered":
-        return "delivered";
-      default:
-        return "default";
-    }
-  };
-
-  const getStatusText = (status: string): string => {
-    switch (status) {
-      case "paid":
-        return "Pagado";
-      case "pending":
-        return "Pendiente";
-      case "rejected":
-        return "Rechazado";
+      case "completed":
+        return "Completada";
+      case "processing":
+        return "Procesando";
       case "cancelled":
         return "Cancelado";
-      case "delivered":
-        return "Entregado";
-      default:
-        return "Desconocido";
     }
   };
 
   return (
-    <Badge variant={getStatusVariant(orderStatus)} {...props}>
-      {getStatusText(orderStatus)}
+    <Badge {...props} className={cn(badgeVariants({ status }), className)}>
+      {getStatusText(status!)}
     </Badge>
   );
 };

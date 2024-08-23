@@ -31,6 +31,10 @@ export function formatDate(
   return format(date, defaultFormat);
 }
 
+export function formatDateddMMyyyy(date: Parameters<typeof formatDate>[0]) {
+  return formatDate(date, "dd/MM/yyyy");
+}
+
 export const THREE_MB_SIZE = 1024 * 1024 * 3; // 3MB
 
 export const FORM_ACCEPTED_IMAGE_TYPES = [
@@ -66,4 +70,10 @@ export function calculateTotal({
   shippingPrice: number;
 }): number {
   return calculateSubTotal(data) + shippingPrice;
+}
+
+export function formatMoney(value: number | string) {
+  const finalValue = typeof value === "string" ? Number(value) : value;
+
+  return `$ ${finalValue.toFixed(2)}`;
 }

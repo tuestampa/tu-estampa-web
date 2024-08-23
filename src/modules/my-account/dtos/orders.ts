@@ -1,10 +1,10 @@
 export interface Order {
-  id: number;
-  ordernumber: string;
-  address: string;
-  clientId: string;
-  storeId: string;
+  id: string;
+  orderNumber: string;
+  status: "processing" | "cancelled" | "completed";
+  address: { id: string; name: string } | null;
+  store: { id: string; name: string; logo: string };
+  shippingCost: number;
   total: number;
-  paymentMethodCode: string;
-  orderStatus: "cancelled" | "pending" | "paid" | "delivered" | "rejected";
+  createdAt: Date;
 }
