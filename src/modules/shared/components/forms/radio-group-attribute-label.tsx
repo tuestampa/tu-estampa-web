@@ -4,6 +4,7 @@ import { Label } from "../ui/label";
 
 interface RadioGrupAttributeLabelProps
   extends React.ComponentProps<typeof Label> {
+  disabled?: boolean;
   type: Attribute["type"];
   option: Attribute["options"][number];
 }
@@ -12,6 +13,7 @@ const RadioGroupAttributeLabel = ({
   className,
   type,
   option,
+  disabled = false,
   ...props
 }: RadioGrupAttributeLabelProps) => {
   return (
@@ -27,6 +29,8 @@ const RadioGroupAttributeLabel = ({
       `,
         {
           "h-8 w-auto px-3": type === "label",
+          "border-dashed border-red-300 opacity-60 pointer-events-none":
+            disabled,
         },
         className
       )}
