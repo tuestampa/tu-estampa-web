@@ -2,6 +2,7 @@ import { PaginatedResult } from "@/modules/shared/dtos/paginated-result";
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 import { Order } from "../dtos/orders";
 import axios from "@/modules/shared/components/axios";
+import { apiAsset } from "@/modules/shared/util/url";
 
 export async function getOrders({ criteria }: ConfigWithCriteria = {}): Promise<
   PaginatedResult<Order>
@@ -10,5 +11,14 @@ export async function getOrders({ criteria }: ConfigWithCriteria = {}): Promise<
     params: criteria,
   });
 
-  return data;
+  return {
+    ...data,
+    results: data.results.map((order) => ({
+      ...order,
+      store: {
+        ...order.store,
+        logo: apiAsset(order.store.logo),
+      },
+    })),
+  };
 }

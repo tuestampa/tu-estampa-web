@@ -6,6 +6,7 @@ import { getOrdersQuery } from "../../queries/orders-queries";
 import { Order } from "../../dtos/orders";
 import OrderStatusBadge from "@/modules/shared/components/ui/status-state-badge";
 import { formatDateddMMyyyy, formatMoney } from "@/modules/shared/lib";
+import CustomAvatar from "@/modules/shared/components/ui/custom-avatar";
 
 const columns: DataTableColumnDef<Order>[] = [
   { headerName: "Referencia", field: "orderNumber" },
@@ -14,7 +15,19 @@ const columns: DataTableColumnDef<Order>[] = [
     render: (order) =>
       order.address ? order.address.name : "Retira en tienda",
   },
-  { headerName: "Tienda", render: (order) => order.store.name },
+  {
+    headerName: "Tienda",
+    render: (order) => (
+      <div className="flex flex-col items-center space-y-1">
+        <CustomAvatar
+          src={order.store.logo}
+          alt={order.store.name}
+          fallback={order.store.name}
+        />
+        <span className="text-xs">{order.store.name}</span>
+      </div>
+    ),
+  },
   {
     headerName: "Estado",
     render: (order) => <OrderStatusBadge status={order.status} />,
@@ -33,8 +46,11 @@ const columns: DataTableColumnDef<Order>[] = [
 const OrdersTable = () => {
   const pagination = usePagination();
 
-  /** Missing pagination query params */
   const { data: orders, isLoading: ordersIsLoading } = getOrdersQuery({
+    criteria: {
+      page: pagination.page,
+      size: pagination.perPage,
+    },
     onSuccess: ({ total }) => pagination.setNumberOfItems(total),
   });
 
