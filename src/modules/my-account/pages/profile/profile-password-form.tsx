@@ -2,6 +2,7 @@ import { Button } from "@/modules/shared/components/ui/button";
 import { Input } from "@/modules/shared/components/ui/input";
 import { useForm } from "react-hook-form";
 import {
+  defaultProfilePasswordValues,
   ProfilePasswordSchema,
   profilePasswordSchema,
 } from "../../zod-schemas/profile-schemas";
@@ -17,27 +18,27 @@ import {
 import { updatePassword } from "../../api/profile-api";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
+import { handleFormError } from "@/modules/shared/util/handle-form-error";
 
 const ProfilePasswordForm = () => {
   const { toast } = useToast();
 
   const form = useForm<ProfilePasswordSchema>({
     resolver: zodResolver(profilePasswordSchema),
-    defaultValues: {
-      password: "",
-      newPassword: "",
-      newPasswordConfirmation: "",
-    },
+    defaultValues: defaultProfilePasswordValues(),
   });
 
   const updatePasswordMutation = useMutation({
     mutationFn: updatePassword,
+    onError: handleFormError((key: any, message) =>
+      form.setError(key, { message })
+    ),
     onSuccess: () => {
       toast({
         title: "Contraseña actualizado.",
         description: "Se actualizó la contraseña correctamente!",
       });
-      form.reset();
+      form.reset(defaultProfilePasswordValues());
     },
   });
 

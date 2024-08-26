@@ -31,6 +31,10 @@ export function formatDate(
   return format(date, defaultFormat);
 }
 
+export function formatDateddMMyyyy(date: Parameters<typeof formatDate>[0]) {
+  return formatDate(date, "dd/MM/yyyy");
+}
+
 export const THREE_MB_SIZE = 1024 * 1024 * 3; // 3MB
 
 export const FORM_ACCEPTED_IMAGE_TYPES = [
@@ -39,3 +43,37 @@ export const FORM_ACCEPTED_IMAGE_TYPES = [
   "image/png",
   "image/webp",
 ];
+
+export function slugify(str: string) {
+  str = str.replace(/^\s+|\s+$/g, ""); // trim leading/trailing white space
+  str = str.toLowerCase(); // convert string to lowercase
+  str = str
+    .replace(/[^a-z0-9 -]/g, "") // remove any non-alphanumeric characters
+    .replace(/\s+/g, "-") // replace spaces with hyphens
+    .replace(/-+/g, "-"); // remove consecutive hyphens
+  return str;
+}
+
+export function calculateSubTotal(data: {
+  quantity: number;
+  price: number;
+}): number {
+  return data.quantity * data.price;
+}
+
+export function calculateTotal({
+  shippingPrice,
+  ...data
+}: {
+  quantity: number;
+  price: number;
+  shippingPrice: number;
+}): number {
+  return calculateSubTotal(data) + shippingPrice;
+}
+
+export function formatMoney(value: number | string) {
+  const finalValue = typeof value === "string" ? Number(value) : value;
+
+  return `$ ${finalValue.toFixed(2)}`;
+}

@@ -43,11 +43,20 @@ const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
 
 const ProductDetails = () => {
   let { id } = useParams();
-  const productDetailsQueryResult = getProductDetailsQuery(id!);
 
   const form = useForm<ShoppingCartSchema>({
     resolver: zodResolver(shoppingCartSchema),
     defaultValues: defaultShoppingCartValues(),
+  });
+
+  const productDetailsQueryResult = getProductDetailsQuery(id!, {
+    onSuccess: (data) => {
+      form.setValue("product.type", data.type);
+
+      if (data.type === "variable") {
+        form.setValue("product.options", []);
+      }
+    },
   });
 
   const handleContinueShopping: React.MouseEventHandler<
@@ -55,8 +64,8 @@ const ProductDetails = () => {
   > = async (e) => {
     const isValid = await form.trigger([
       "product",
-      "quantity",
       "printingTechnique",
+      "customization",
     ]);
 
     if (!isValid) {
@@ -113,8 +122,16 @@ const ProductDetails = () => {
                           <ProductDetailsSectionTitle title={attribute.name} />
 
                           <RadioGroup
-                            defaultValue={product.attributes[0].id}
+                            defaultValue=""
                             className="flex"
+                            onValueChange={(value) => {
+                              // const option = attribute.options.find(
+                              //   (option) => option.name === value
+                              // )!;
+                              // console.log(value);
+                              // console.log(option);
+                              // const options = form.getValues("product.options");
+                            }}
                           >
                             {attribute.options.map((option) => (
                               <div
@@ -130,6 +147,7 @@ const ProductDetails = () => {
                                   htmlFor={option.id}
                                   type={attribute.type}
                                   option={option}
+                                  onClick={() => console.log(option)}
                                 />
                               </div>
                             ))}
@@ -215,6 +233,13 @@ const ProductDetails = () => {
           </div>
         )}
       </QueryMatcher>
+
+      {/* <pre className="whitespace-pre">
+        {JSON.stringify(form.formState.errors, null, 2)}
+      </pre>
+      <pre className="whitespace-pre">
+        {JSON.stringify(form.watch(), null, 2)}
+      </pre> */}
 
       <ProductDetailsQuestions productId={id!} />
     </>

@@ -29,7 +29,7 @@ export const checkoutFormSchema = z.object({
   ]),
   payment: z.discriminatedUnion("type", [
     z.object({
-      type: z.literal("mercadoPago"),
+      type: z.literal("mercado_pago"),
     }),
   ]),
 });
@@ -43,5 +43,5 @@ export const defaultCheckoutValues = (): CheckoutFormSchema => ({
   dni: "",
   phoneNumber: "",
   shipping: { type: "shipping", addressId: "" },
-  payment: { type: "mercadoPago" },
+  payment: { type: "mercado_pago" },
 });

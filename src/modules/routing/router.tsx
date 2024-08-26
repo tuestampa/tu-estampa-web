@@ -16,7 +16,6 @@ import ProductsOffers from "../products/pages/products-offers";
 import Profile from "../my-account/pages/profile/profile";
 import MyAccountLayout from "../my-account/components/layout/my-account-layout";
 import ProtectedRoute from "./components/protected-route";
-import ProductOrder from "../products/pages/product-order";
 import Addresses from "../my-account/pages/addresses/addresses";
 import AddressesCreate from "../my-account/pages/addresses/addresses-create";
 import Help from "../helps/pages/help";
@@ -36,11 +35,8 @@ export const router = createBrowserRouter(
         <Route path="/envios" element={<ShippingInfo />} />
         <Route path="/ofertas" element={<ProductsOffers />} />
         <Route path="/comprar" element={<Products />} />
+        <Route path="/comprar/:name/:categoryId" element={<Products />} />
         <Route path="/producto/:id" element={<ProductDetails />} />
-        <Route
-          path="/producto/:id/personalizacion"
-          element={<ProductOrder />}
-        />
         <Route
           path="/checkout"
           element={<ProtectedRoute element={<Checkout />} />}

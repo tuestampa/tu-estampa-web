@@ -8,6 +8,18 @@ export const profileFormSchema = z.object({
 
 export type ProfileFormSchema = z.infer<typeof profileFormSchema>;
 
+export const defaultProfileValues = (
+  initial: Partial<ProfileFormSchema> = {}
+) =>
+  Object.assign(
+    {
+      firstName: "",
+      lastName: "",
+      phoneNumber: "",
+    } satisfies ProfileFormSchema,
+    initial
+  );
+
 export const profilePasswordSchema = z
   .object({
     password: z.string().min(8, "La contraseña debe tener mínimo 8 caracteres"),
@@ -22,3 +34,15 @@ export const profilePasswordSchema = z
   });
 
 export type ProfilePasswordSchema = z.infer<typeof profilePasswordSchema>;
+
+export const defaultProfilePasswordValues = (
+  initial: Partial<ProfilePasswordSchema> = {}
+) =>
+  Object.assign(
+    {
+      password: "",
+      newPassword: "",
+      newPasswordConfirmation: "",
+    } satisfies ProfilePasswordSchema,
+    initial
+  );
