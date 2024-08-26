@@ -26,6 +26,7 @@ const DesignIdeas = () => {
       </QueryMatcher>
 
       <div className="container">
+        <ImageSteps />
         <StepFlow steps={stepsideasData} />
       </div>
       <div className="container flex">
