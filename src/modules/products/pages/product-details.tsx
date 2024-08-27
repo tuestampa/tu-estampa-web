@@ -22,7 +22,6 @@ import {
   ShoppingCartSchema,
 } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
 import { Button } from "@/modules/shared/components/ui/button";
 import { IoMdCart } from "react-icons/io";
 
@@ -51,10 +50,26 @@ const ProductDetails = () => {
 
   const productDetailsQueryResult = getProductDetailsQuery(id!, {
     onSuccess: (data) => {
-      form.setValue("product.type", data.type);
-
-      if (data.type === "variable") {
-        form.setValue("product.options", []);
+      if (data.type === "simple") {
+        form.setValue("product", {
+          id: data.id,
+          name: data.name,
+          image: data.images[0],
+          price: data.price,
+          discountPrice: 0,
+          type: "simple",
+        });
+      } else {
+        form.setValue("product", {
+          id: data.id,
+          name: data.name,
+          image: data.images[0],
+          price: data.price,
+          discountPrice: 0,
+          type: "variable",
+          options: new Map(),
+          variant: {} as unknown as any,
+        });
       }
     },
   });
@@ -73,19 +88,6 @@ const ProductDetails = () => {
       // TODO: HANDLE ERROR
     }
   };
-
-  useEffect(() => {
-    if (productDetailsQueryResult.data && productDetailsQueryResult.isFetched) {
-      form.setValue("product", {
-        id: productDetailsQueryResult.data.id,
-        name: productDetailsQueryResult.data.name,
-        image: productDetailsQueryResult.data.images[0],
-        price: productDetailsQueryResult.data.price,
-        discountPrice: 0,
-        type: "simple",
-      });
-    }
-  }, [productDetailsQueryResult.isFetched]);
 
   return (
     <>
@@ -124,13 +126,49 @@ const ProductDetails = () => {
                           <RadioGroup
                             defaultValue=""
                             className="flex"
-                            onValueChange={(value) => {
-                              // const option = attribute.options.find(
-                              //   (option) => option.name === value
-                              // )!;
-                              // console.log(value);
-                              // console.log(option);
-                              // const options = form.getValues("product.options");
+                            onValueChange={(optionId) => {
+                              const option = attribute.options.find(
+                                (option) => option.id === optionId
+                              )!;
+
+                              const options =
+                                form.getValues("product.options") ?? new Map();
+
+                              options.set(option.attributeId, option);
+
+                              form.setValue("product.options", options);
+
+                              if (options.size !== product.attributes.length) {
+                                return;
+                              }
+
+                              const optionsArray = [...options.values()];
+
+                              const variantIndex = product.variants.findIndex(
+                                (variant) =>
+                                  optionsArray.every((optionName) =>
+                                    variant.attributesCombination.some(
+                                      (attribute) =>
+                                        attribute.name === optionName.name
+                                    )
+                                  )
+                              );
+
+                              if (variantIndex < 0) {
+                                return;
+                              }
+
+                              const variant = product.variants[variantIndex];
+
+                              form.setValue("product.variant", {
+                                index: variantIndex,
+                                stock: variant.stock,
+                                attributesCombination:
+                                  variant.attributesCombination.map(
+                                    (attrOption) =>
+                                      options.get(attrOption.attributeId)!
+                                  ),
+                              });
                             }}
                           >
                             {attribute.options.map((option) => (
@@ -147,7 +185,6 @@ const ProductDetails = () => {
                                   htmlFor={option.id}
                                   type={attribute.type}
                                   option={option}
-                                  onClick={() => console.log(option)}
                                 />
                               </div>
                             ))}
@@ -234,12 +271,9 @@ const ProductDetails = () => {
         )}
       </QueryMatcher>
 
-      {/* <pre className="whitespace-pre">
+      <pre className="whitespace-pre">
         {JSON.stringify(form.formState.errors, null, 2)}
       </pre>
-      <pre className="whitespace-pre">
-        {JSON.stringify(form.watch(), null, 2)}
-      </pre> */}
 
       <ProductDetailsQuestions productId={id!} />
     </>

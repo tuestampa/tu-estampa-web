@@ -372,27 +372,24 @@ const Checkout = () => {
             <div className="space-y-2">
               <p className="font-semibold">{shoppingCart.product.name}</p>
               <p>{shoppingCart.quantity} unidades</p>
-              <p className="flex items-center space-x-2">
-                <span>Talla:</span>
-                <RadioGroupAttributeLabel
-                  type="label"
-                  option={{ id: "", name: "Grande", value: "G" }}
-                />
-              </p>
-              <p className="flex items-center space-x-2">
-                <span>Color primario:</span>
-                <RadioGroupAttributeLabel
-                  type="color"
-                  option={{ id: "", name: "Amarillo", value: "#d5eb34" }}
-                />
-              </p>
-              <p className="flex items-center space-x-2">
-                <span>Color secundario:</span>
-                <RadioGroupAttributeLabel
-                  type="color"
-                  option={{ id: "", name: "Verde", value: "#00ff2f" }}
-                />
-              </p>
+              {shoppingCart.product.type === "variable" &&
+                shoppingCart.product.variant.attributesCombination.map(
+                  (attributeOption) => (
+                    <p
+                      key={attributeOption.name}
+                      className="flex items-center space-x-2"
+                    >
+                      <span>{attributeOption.attributeName}:</span>
+                      <RadioGroupAttributeLabel
+                        type={attributeOption.attributeType}
+                        option={{
+                          ...attributeOption,
+                          id: attributeOption.name,
+                        }}
+                      />
+                    </p>
+                  )
+                )}
               <p>Logo:</p>
               <img
                 src={URL.createObjectURL(shoppingCart.customization.logo)}
