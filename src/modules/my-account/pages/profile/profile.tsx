@@ -5,10 +5,13 @@ import ProfilePasswordForm from "./profile-password-form";
 const Profile = () => {
   return (
     <div>
-      <SectionTitle>Perfil</SectionTitle>
+      <SectionTitle className="text-lg sm:text-xl md:text-2xl">
+        Perfil
+      </SectionTitle>
       <ProfileDataForm />
-
-      <SectionTitle className="mt-3">Cambiar contraseña</SectionTitle>
+      <SectionTitle className="mt-6 text-lg sm:text-xl md:text-2xl">
+        Cambiar contraseña
+      </SectionTitle>
       <ProfilePasswordForm />
     </div>
   );
