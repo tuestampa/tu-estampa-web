@@ -48,16 +48,22 @@ import { useMutation } from "@tanstack/react-query";
 import { checkout } from "../api/checkout-api";
 import { calculateTotal } from "@/modules/shared/lib";
 import { usePaymentMethods } from "@/modules/payment-methods/queries/payment-methods-queries";
+import { PiShippingContainer } from "react-icons/pi";
 
 const shippingOptions = [
   {
     type: "shipping",
-    label: "Quiero que me lo envien",
+    label: "Enviar a domicilio",
     icon: <FaShippingFast className="text-3xl" />,
   },
   {
+    type: "shipping-to-branch-office",
+    label: "Enviar a sucursal",
+    icon: <PiShippingContainer className="text-3xl" />,
+  },
+  {
     type: "pickup",
-    label: "Quiero retirar en tienda",
+    label: "Retirar en tienda",
     icon: <FaStore className="text-3xl" />,
   },
 ] as const;
@@ -221,7 +227,7 @@ const Checkout = () => {
                       <RadioGroup
                         onValueChange={field.onChange}
                         defaultValue={field.value}
-                        className="flex space-x-2"
+                        className="grid grid-cols-3"
                       >
                         {shippingOptions.map((option) => (
                           <div key={option.type} className="w-full">
@@ -230,9 +236,14 @@ const Checkout = () => {
                               id={option.type}
                               className="peer sr-only"
                             />
-                            <RadioGroupShippingLabel htmlFor={option.type}>
+                            <RadioGroupShippingLabel
+                              htmlFor={option.type}
+                              className="h-full"
+                            >
                               {option.icon}
-                              <span>{option.label}</span>
+                              <span className="whitespace-normal text-center">
+                                {option.label}
+                              </span>
                             </RadioGroupShippingLabel>
                           </div>
                         ))}
