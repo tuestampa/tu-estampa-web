@@ -31,12 +31,12 @@ const ProductOrderViewTypePicker = ({
   isList,
 }: ProductOrderViewTypePickerProps) => {
   return (
-    <div className="flex items-center justify-between py-4">
+    <div className="flex flex-col md:flex-row items-center justify-between py-4 space-y-3 md:space-y-0">
       <div className="flex items-center space-x-2">
         <span className="text-sm font-semibold">Ordenar por</span>
 
         <Select defaultValue="relevance">
-          <SelectTrigger className="w-36 h-7">
+          <SelectTrigger className="w-36 h-8 md:h-7">
             <SelectValue placeholder="Orden" />
           </SelectTrigger>
           <SelectContent>
@@ -56,7 +56,7 @@ const ProductOrderViewTypePicker = ({
               <button
                 type="button"
                 className={cn(
-                  "inline-flex items-center justify-center text-primary text-xl p-1 ring-primary rounded",
+                  "inline-flex items-center justify-center text-primary text-xl p-2 ring-primary rounded",
                   isGrid && "ring-1"
                 )}
                 onClick={onGridView}
@@ -76,7 +76,7 @@ const ProductOrderViewTypePicker = ({
               <button
                 type="button"
                 className={cn(
-                  "inline-flex items-center justify-center text-primary text-xl p-1 ring-primary rounded",
+                  "inline-flex items-center justify-center text-primary text-xl p-2 ring-primary rounded",
                   isList && "ring-1"
                 )}
                 onClick={onListView}

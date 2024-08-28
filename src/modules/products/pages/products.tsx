@@ -67,8 +67,8 @@ const Products = () => {
             <div className="space-y-5">
               <div
                 className={cn("grid gap-4", {
-                  "grid-cols-3": isGrid,
-                  "grid-cols-1": isList,
+                  "grid-cols-1 sm:grid-cols-2 md:grid-cols-3": isGrid, // Adjusts the number of columns based on screen size
+                  "grid-cols-1": isList, // Single column layout for list view
                 })}
               >
                 {products.map((product) => (
