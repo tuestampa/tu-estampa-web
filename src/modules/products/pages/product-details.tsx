@@ -271,10 +271,6 @@ const ProductDetails = () => {
         )}
       </QueryMatcher>
 
-      <pre className="whitespace-pre">
-        {JSON.stringify(form.formState.errors, null, 2)}
-      </pre>
-
       <ProductDetailsQuestions productId={id!} />
     </>
   );
