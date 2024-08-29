@@ -91,8 +91,8 @@ const ProductDetails = () => {
     <>
       <QueryMatcher queryResult={productDetailsQueryResult}>
         {(product) => (
-          <div className="container">
-            <div className="grid grid-cols-2 gap-3">
+          <div className="container px-4 mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* IMAGES */}
               <ProductImagesCarousel images={product.images} />
 
@@ -101,7 +101,7 @@ const ProductDetails = () => {
                 <div className="space-y-5">
                   {/* NAME */}
                   <div className="flex items-start justify-between space-x-3">
-                    <h2 className="text-2xl text-primary font-semibold">
+                    <h2 className="text-xl sm:text-2xl lg:text-3xl text-primary font-semibold">
                       {product.name}
                     </h2>
 
@@ -112,10 +112,10 @@ const ProductDetails = () => {
                   </div>
 
                   {/* DESCRIPTION */}
-                  <p>{product.description}</p>
+                  <p className="text-sm sm:text-base">{product.description}</p>
 
                   {/* ATTRIBUTES */}
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {product.type === "variable" &&
                       product.attributes.map((attribute) => (
                         <div key={attribute.id} className="space-y-2">
@@ -166,7 +166,7 @@ const ProductDetails = () => {
                         <RadioGroup
                           defaultValue={field.value}
                           onValueChange={field.onChange}
-                          className="grid-cols-2"
+                          className="grid grid-cols-2 gap-3"
                         >
                           {techniques.map((item) => (
                             <div key={item.id} className="flex items-center">
@@ -193,7 +193,7 @@ const ProductDetails = () => {
                     />
                   </div>
 
-                  <div className="flex justify-between">
+                  <div className="flex flex-col sm:flex-row justify-between space-y-3 sm:space-y-0 sm:space-x-3">
                     {/* QUANTITY */}
                     <div className="flex items-center">
                       <SectionTitle className="mb-0 mr-3">
@@ -234,14 +234,9 @@ const ProductDetails = () => {
         )}
       </QueryMatcher>
 
-      {/* <pre className="whitespace-pre">
-        {JSON.stringify(form.formState.errors, null, 2)}
-      </pre>
-      <pre className="whitespace-pre">
-        {JSON.stringify(form.watch(), null, 2)}
-      </pre> */}
-
-      <ProductDetailsQuestions productId={id!} />
+      <div className="container px-4 mx-auto mt-8">
+        <ProductDetailsQuestions productId={id!} />
+      </div>
     </>
   );
 };
