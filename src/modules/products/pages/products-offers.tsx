@@ -48,8 +48,8 @@ const ProductsOffers = () => {
               <div
                 className={cn("grid gap-4", {
                   // Responsive grid layout
-                  "grid-cols-1 sm:grid-cols-2 md:grid-cols-3": isGrid, // Adjusts the number of columns based on screen size
-                  "grid-cols-1": isList, // Single column layout for list view
+                  "grid-cols-1 sm:grid-cols-2 md:grid-cols-3": isGrid,
+                  "grid-cols-1": isList,
                 })}
               >
                 {products.map((product) => (
