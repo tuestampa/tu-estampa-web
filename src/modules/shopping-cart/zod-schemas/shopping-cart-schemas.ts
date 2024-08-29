@@ -98,6 +98,7 @@ export const shoppingCartSchema = z.object({
       .string({ invalid_type_error: "Selecciona la posición del logo" })
       .uuid("Selecciona la posición del logo"),
   }),
+  shippingCost: z.number().min(0, "Ingresa el costo de envio"),
 });
 
 export type ShoppingCartSchema = z.infer<typeof shoppingCartSchema>;
@@ -118,6 +119,7 @@ export const defaultShoppingCartValues = (
       quantity: 1,
       printingTechnique: "sublimation",
       customization: { logo: null as unknown as File, logoPosition: "" },
+      shippingCost: 0,
     } satisfies ShoppingCartSchema,
     data
   );

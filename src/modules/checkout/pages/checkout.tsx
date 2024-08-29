@@ -1,8 +1,5 @@
 import SectionTitle from "@/modules/my-account/components/ui/section-title";
-import { useAddressesQuery } from "@/modules/my-account/queries/address-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-import LoadingInput from "@/modules/shared/components/forms/loading-field";
-import LoadingInputError from "@/modules/shared/components/forms/loading-field-error";
 import { Button } from "@/modules/shared/components/ui/button";
 import {
   Card,
@@ -19,13 +16,6 @@ import {
   FormMessage,
 } from "@/modules/shared/components/ui/form";
 import { Input } from "@/modules/shared/components/ui/input";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/modules/shared/components/ui/tooltip";
-import { PlusIcon } from "@radix-ui/react-icons";
 import { useForm } from "react-hook-form";
 import RadioGroupAttributeLabel from "@/modules/shared/components/forms/radio-group-attribute-label";
 import {
@@ -34,7 +24,6 @@ import {
 } from "@/modules/shared/components/ui/radio-group";
 import { FaShippingFast, FaStore } from "react-icons/fa";
 import RadioGroupShippingLabel from "@/modules/shared/components/forms/radio-group-shipping-label";
-import AddressSelect from "../components/forms/address-select";
 import {
   checkoutFormSchema,
   CheckoutFormSchema,
@@ -46,8 +35,18 @@ import { useShoppingCartStore } from "@/modules/shopping-cart/stores/shopping-ca
 import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { checkout } from "../api/checkout-api";
-import { calculateTotal } from "@/modules/shared/lib";
+import { calculateTotal, formatMoney } from "@/modules/shared/lib";
 import { usePaymentMethods } from "@/modules/payment-methods/queries/payment-methods-queries";
+import CheckoutPickupQuotation from "../components/forms/checkout-pickup-quotation";
+import CheckoutShippingQuotationPicker from "../components/forms/checkout-shipping-quotation-picker";
+import CheckoutAddressFormField from "../components/forms/checkout-address-form-field";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/modules/shared/components/ui/tooltip";
+import { PlusIcon } from "@radix-ui/react-icons";
 
 const shippingOptions = [
   {
@@ -63,10 +62,12 @@ const shippingOptions = [
 ] as const;
 
 const Checkout = () => {
-  const [addressesQueryResult] = useAddressesQuery();
   const [paymentMethodsQueryResult] = usePaymentMethods();
   const shoppingCart = useShoppingCartStore((state) => state.shoppingCart);
   const initiated = useShoppingCartStore((state) => state.initiated);
+  const updateShippingCost = useShoppingCartStore(
+    (state) => state.updateShippingCost
+  );
 
   const form = useForm<CheckoutFormSchema>({
     resolver: zodResolver(checkoutFormSchema),
@@ -74,6 +75,7 @@ const Checkout = () => {
   });
 
   const shippingType = form.watch("shipping.type");
+  const addressId = form.watch("shipping.addressId");
 
   const checkoutMutation = useMutation({
     mutationFn: checkout,
@@ -219,7 +221,13 @@ const Checkout = () => {
                   <FormItem>
                     <FormControl>
                       <RadioGroup
-                        onValueChange={field.onChange}
+                        onValueChange={(value) => {
+                          field.onChange(value);
+
+                          if (value === "pickup") {
+                            updateShippingCost(0);
+                          }
+                        }}
                         defaultValue={field.value}
                         className="grid grid-cols-2"
                       >
@@ -250,62 +258,36 @@ const Checkout = () => {
 
               {/* DIRECCIÓN DE ENVIO */}
               {shippingType === "shipping" && (
-                <div className="flex items-end space-x-2">
-                  <FormField
-                    control={form.control}
-                    name="shipping.addressId"
-                    render={({ field }) => (
-                      <FormItem className="flex-grow">
-                        <FormLabel>Enviar a:</FormLabel>
-                        <FormControl>
-                          <QueryMatcher
-                            queryResult={addressesQueryResult}
-                            loadingFallback={<LoadingInput />}
-                            errorFallback={(props) => (
-                              <LoadingInputError {...props} />
-                            )}
-                          >
-                            {({ results: addresses }) => (
-                              <AddressSelect
-                                defaultValue={field.value}
-                                onValueChange={field.onChange}
-                              >
-                                <AddressSelect.SelectTrigger
-                                  address={addresses.find(
-                                    (a) => a.id === field.value
-                                  )}
-                                />
-                                <AddressSelect.SelectContent>
-                                  {addresses.map((address) => (
-                                    <AddressSelect.SelectItem
-                                      key={address.id}
-                                      address={address}
-                                    />
-                                  ))}
-                                </AddressSelect.SelectContent>
-                              </AddressSelect>
-                            )}
-                          </QueryMatcher>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                <div className="space-y-3">
+                  <div className="flex items-end space-x-2">
+                    <CheckoutAddressFormField form={form} />
 
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button type="button" variant="outline" size="icon">
-                          <PlusIcon className="h-4 w-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Nueva dirección</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button type="button" variant="outline" size="icon">
+                            <PlusIcon className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Nueva dirección</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </div>
+
+                  {addressId && (
+                    <CheckoutShippingQuotationPicker
+                      onSelect={(quotation) => {
+                        form.setValue("shipping.carrier", quotation.carrier.id);
+                        updateShippingCost(quotation.value);
+                      }}
+                    />
+                  )}
                 </div>
               )}
+
+              {shippingType === "pickup" && <CheckoutPickupQuotation />}
             </CardContent>
 
             {/* SECCIÓN MÉTODO DE PAGO */}
@@ -413,23 +395,28 @@ const Checkout = () => {
           <div className="mt-3 pb-3 space-y-3 border-b">
             <div className="flex justify-between">
               <p>Subtotal</p>
-              <p>$ {shoppingCart.quantity * shoppingCart.product.price}</p>
+              <p>
+                {formatMoney(
+                  shoppingCart.quantity * shoppingCart.product.price
+                )}
+              </p>
             </div>
             <div className="flex justify-between">
               <p>Costo de envío</p>
-              <p>{shippingType === "shipping" ? "$120" : "$0"}</p>
+              <p>{formatMoney(shoppingCart.shippingCost)}</p>
             </div>
           </div>
 
           <div className="mt-3 flex justify-between text-xl">
             <p>Total</p>
             <p>
-              $
-              {calculateTotal({
-                quantity: shoppingCart.quantity,
-                price: shoppingCart.product.price,
-                shippingPrice: shippingType === "shipping" ? 120 : 0,
-              })}
+              {formatMoney(
+                calculateTotal({
+                  quantity: shoppingCart.quantity,
+                  price: shoppingCart.product.price,
+                  shippingPrice: shoppingCart.shippingCost,
+                })
+              )}
             </p>
           </div>
         </CardContent>

@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { QuoteShippingCostSchema } from "../zod-schemas/shipping-zod-schemas";
-import { getShippingQuotations } from "../api/shipping-api";
+import {
+  QuotePickupCostSchema,
+  QuoteShippingCostSchema,
+} from "../zod-schemas/shipping-zod-schemas";
+import { getPickupQuotation, getShippingQuotations } from "../api/shipping-api";
 
-export function useShippingQuotationsQuery({
-  enabled = true,
-  ...params
-}: QuoteShippingCostSchema & { enabled?: boolean }) {
+export function useShippingQuotationsQuery(params: QuoteShippingCostSchema) {
   const key = ["shippingQuotations", params] as const;
 
   return [
@@ -17,7 +17,23 @@ export function useShippingQuotationsQuery({
       refetchOnMount: false,
       refetchOnReconnect: false,
       refetchOnWindowFocus: false,
-      enabled,
+    }),
+    key,
+  ] as const;
+}
+
+export function usePickupQuotationQuery(params: QuotePickupCostSchema) {
+  const key = ["pickupQuotations", params] as const;
+
+  return [
+    useQuery({
+      queryKey: key,
+      queryFn: () => getPickupQuotation(params),
+      refetchInterval: false,
+      refetchIntervalInBackground: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      refetchOnWindowFocus: false,
     }),
     key,
   ] as const;
