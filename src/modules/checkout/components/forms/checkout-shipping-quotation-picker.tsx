@@ -23,10 +23,12 @@ export interface CheckoutShippingQuotationPickerProps {
 const CheckoutShippingQuotationPicker = ({
   onSelect,
 }: CheckoutShippingQuotationPickerProps) => {
+  // TODO: PASS ACTUAL DATA
   const [shippingQuotationsQueryResult] = useShippingQuotationsQuery({
     postalCode: "1109",
     provinceId: "C",
     productIds: ["04f22c5b-3016-489c-9778-5cb4a2381a31"],
+    storeId: "1777210c-c436-4c1f-87e1-1c4afa8556cf",
   });
 
   return (

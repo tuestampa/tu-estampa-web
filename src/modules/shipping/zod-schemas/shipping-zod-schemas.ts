@@ -6,6 +6,7 @@ export const quoteShippingCostSchema = z.object({
   productIds: z
     .array(z.string().uuid("Ingresa un id válido"))
     .min(1, "Ingrese los productos"),
+  storeId: z.string().uuid("Ingresa un id válido"),
 });
 
 export type QuoteShippingCostSchema = z.infer<typeof quoteShippingCostSchema>;
