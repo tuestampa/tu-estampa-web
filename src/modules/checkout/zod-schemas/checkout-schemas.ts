@@ -25,6 +25,7 @@ export const checkoutFormSchema = z.object({
       addressId: z
         .string({ invalid_type_error: "Selecciona la dirección de envió" })
         .uuid("Selecciona la dirección de envió"),
+      carrier: z.string().min(1, "Seleccioan la empresa de envios"),
     }),
   ]),
   payment: z.discriminatedUnion("type", [
@@ -42,6 +43,6 @@ export const defaultCheckoutValues = (): CheckoutFormSchema => ({
   lastName: "",
   dni: "",
   phoneNumber: "",
-  shipping: { type: "shipping", addressId: "" },
+  shipping: { type: "shipping", addressId: "", carrier: "" },
   payment: { type: "mercado_pago" },
 });
