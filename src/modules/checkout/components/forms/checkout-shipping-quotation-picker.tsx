@@ -1,4 +1,6 @@
-import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
+import QueryMatcher, {
+  ErrorFallback,
+} from "@/modules/shared/components/data-display/query-matcher";
 import { Badge } from "@/modules/shared/components/ui/badge";
 import { Button } from "@/modules/shared/components/ui/button";
 import {
@@ -14,23 +16,23 @@ import {
 import { formatMoney } from "@/modules/shared/lib";
 import { ShippingQuotationDto } from "@/modules/shipping/dtos/shipping-dtos";
 import { useShippingQuotationsQuery } from "@/modules/shipping/queries/shipping-queries";
+import { QuoteShippingCostSchema } from "@/modules/shipping/zod-schemas/shipping-zod-schemas";
+import { AxiosError } from "axios";
+import { has } from "lodash";
 import { FaShippingFast } from "react-icons/fa";
 
 export interface CheckoutShippingQuotationPickerProps {
   onSelect?: (quotation: ShippingQuotationDto) => void;
+  quotationsParams: QuoteShippingCostSchema;
 }
 
 const CheckoutShippingQuotationPicker = ({
   onSelect,
+  quotationsParams,
 }: CheckoutShippingQuotationPickerProps) => {
-  // TODO: PASS ACTUAL DATA
-  const [shippingQuotationsQueryResult] = useShippingQuotationsQuery({
-    postalCode: "1109",
-    provinceId: "C",
-    productIds: ["04f22c5b-3016-489c-9778-5cb4a2381a31"],
-    storeId: "1777210c-c436-4c1f-87e1-1c4afa8556cf",
-  });
-
+  const [shippingQuotationsQueryResult] =
+    useShippingQuotationsQuery(quotationsParams);
+  // TODO: Handle validation errors
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -43,7 +45,26 @@ const CheckoutShippingQuotationPicker = ({
           <DialogTitle>Empresas de envio</DialogTitle>
           <DialogDescription>Selecciona una cotización</DialogDescription>
         </DialogHeader>
-        <QueryMatcher queryResult={shippingQuotationsQueryResult}>
+        <QueryMatcher
+          queryResult={shippingQuotationsQueryResult}
+          errorFallback={({ error, ...props }) => {
+            const axiosError = error as AxiosError;
+
+            if (
+              axiosError.response?.status === 400 &&
+              has(axiosError.response, "data.errors.storeId")
+            ) {
+              return (
+                <p className="text-lg italic text-center py-6">
+                  Esta tienda no tiene empresas envío asociadas, solo permite
+                  recojer el paquete en tienda
+                </p>
+              );
+            }
+
+            return <ErrorFallback {...props} />;
+          }}
+        >
           {(data) => (
             <div className="space-y-3">
               {data.quotations

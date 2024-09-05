@@ -11,6 +11,7 @@ export interface QueryMatcherProps<T> {
   loadingFallback?: React.ReactNode;
   errorFallback?: (props: {
     refetch: () => void;
+    error: Error;
   }) => React.ReactNode | React.ReactNode;
 }
 
@@ -46,10 +47,16 @@ const QueryMatcher = <T,>({
 }: QueryMatcherProps<T>) => {
   return match(queryResult)
     .with({ status: "pending" }, () => loadingFallback)
-    .with({ status: "error", refetch: P.select() }, (refetch) =>
-      typeof errorFallback === "function"
-        ? errorFallback({ refetch })
-        : errorFallback
+    .with(
+      {
+        status: "error",
+        refetch: P.select("refetch"),
+        error: P.select("error"),
+      },
+      ({ refetch, error }) =>
+        typeof errorFallback === "function"
+          ? errorFallback({ refetch, error })
+          : errorFallback
     )
     .with({ status: "success", data: P.select() }, (data) =>
       children(data as T)

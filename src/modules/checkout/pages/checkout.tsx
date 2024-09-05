@@ -282,6 +282,13 @@ const Checkout = () => {
                         form.setValue("shipping.carrier", quotation.carrier.id);
                         updateShippingCost(quotation.value);
                       }}
+                      quotationsParams={{
+                        // TODO: PASS REAL DATA
+                        postalCode: "1109",
+                        provinceId: "C",
+                        productIds: [shoppingCart.product.id],
+                        storeId: shoppingCart.storeId,
+                      }}
                     />
                   )}
                 </div>
