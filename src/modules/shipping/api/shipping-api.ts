@@ -1,6 +1,7 @@
 import axios from "@/modules/shared/components/axios";
 import {
   PickupResponse,
+  Shipping,
   ShippingMethod,
   ShippingResponse,
 } from "../dtos/shipping-dtos";
@@ -9,6 +10,8 @@ import {
   QuotePickupCostSchema,
   QuoteShippingCostSchema,
 } from "../zod-schemas/shipping-zod-schemas";
+import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
+import { PaginatedResult } from "@/modules/shared/dtos/paginated-result";
 
 export async function getShippingMethods(): Promise<ShippingMethod[]> {
   const { data } = await axios.get<OkResponse<ShippingMethod[]>>(
@@ -44,4 +47,14 @@ export async function getPickupQuotation(params: QuotePickupCostSchema) {
   );
 
   return data.data;
+}
+
+export async function getShippings({
+  criteria,
+}: ConfigWithCriteria = {}): Promise<PaginatedResult<Shipping>> {
+  const { data } = await axios.get<PaginatedResult<Shipping>>("/v1/shippings", {
+    params: criteria,
+  });
+
+  return data;
 }

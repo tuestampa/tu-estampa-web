@@ -46,3 +46,11 @@ export interface PickupResponse {
     city: { id: string; name: string };
   };
 }
+
+export interface Shipping {
+  id: string;
+  status: "pending" | "cancelled" | "shipping" | "completed";
+  shippingCost: number;
+  customerId: string;
+  type: "pickup" | "shipping";
+}
