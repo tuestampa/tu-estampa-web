@@ -14,6 +14,19 @@ import ResultsOrFallback from "@/modules/shared/components/data-display/results-
 import { useStoreDetailsQuery } from "@/modules/stores/queries/store-queries";
 import { Skeleton } from "@/modules/shared/components/ui/skeleton";
 
+const StoreLoadingFallback = () => (
+  <>
+    <Skeleton className="h-96 flex items-center justify-center">
+      <Skeleton className="h-52 aspect-square shadow-md rounded-md border" />
+    </Skeleton>
+
+    <div className="container grid grid-cols-[theme(spacing.sidebar)_1fr] gap-3 mt-10">
+      <Skeleton className="h-screen" />
+      <Skeleton className="h-screen" />
+    </div>
+  </>
+);
+
 const StoreProducts = () => {
   const { id } = useParams();
   const [storeDetailsResult] = useStoreDetailsQuery(id!);
@@ -51,18 +64,7 @@ const StoreProducts = () => {
   return (
     <QueryMatcher
       queryResult={storeDetailsResult}
-      loadingFallback={
-        <>
-          <Skeleton className="h-96 flex items-center justify-center">
-            <Skeleton className="h-52 aspect-square shadow-md rounded-md border" />
-          </Skeleton>
-
-          <div className="container grid grid-cols-[theme(spacing.sidebar)_1fr] gap-3 mt-10">
-            <Skeleton className="h-screen" />
-            <Skeleton className="h-screen" />
-          </div>
-        </>
-      }
+      loadingFallback={<StoreLoadingFallback />}
     >
       {(store) =>
         store === null ? (

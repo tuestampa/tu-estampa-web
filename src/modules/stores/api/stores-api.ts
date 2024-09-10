@@ -5,8 +5,6 @@ import { AxiosError } from "axios";
 import { apiAsset } from "@/modules/shared/util/url";
 
 export async function getStoreDetails(id: string): Promise<StoreDto | null> {
-  await new Promise((res) => setTimeout(res, 3000));
-
   const { data } = await axios
     .get<OkResponse<StoreDto>>(`/v1/stores/${id}`)
     .catch((e: AxiosError) => {
