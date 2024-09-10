@@ -1,4 +1,4 @@
-import { cn } from "@/modules/shared/lib";
+import { cn, slugify } from "@/modules/shared/lib";
 import { Button } from "@/modules/shared/components/ui/button";
 import { FeaturedStoreDto } from "../dtos/home.dtos";
 import { Link } from "react-router-dom";
@@ -28,7 +28,7 @@ const FeaturedStoreAd = ({ store }: FeaturedStoreAdProps) => {
           {store.name}
         </h3>
         <div className="mt-4 text-center">
-          <Link to={`/stores/${store.id}`}>
+          <Link to={`/tiendas/${slugify(store.name)}/${store.id}`}>
             <Button size="sm">Ir a la Tienda</Button>
           </Link>
         </div>
