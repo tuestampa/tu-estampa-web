@@ -27,6 +27,7 @@ import ProductDetails from "../products/pages/product-details";
 import Checkout from "../checkout/pages/checkout";
 import Orders from "../my-account/pages/orders/orders";
 import StoreProducts from "../products/pages/store-products";
+import Stores from "../stores/pages/stores";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -44,6 +45,7 @@ export const router = createBrowserRouter(
         />
         <Route path="/ideas-de-diseno" element={<DesignIdeas />} />
         <Route path="/ayuda" element={<Help />} />
+        <Route path="/tiendas" element={<Stores />} />
         <Route path="/tiendas/:name/:id" element={<StoreProducts />} />
 
         <Route

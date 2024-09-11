@@ -9,6 +9,7 @@ import StepFlow from "../components/StepFlow";
 import { useHomeDataQuery } from "../queries/home-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import ProductCard from "@/modules/products/components/ui/product-card-v2";
+import { Link } from "react-router-dom";
 
 const Home = () => {
   // TODO: show loading skeleton
@@ -56,7 +57,9 @@ const Home = () => {
                 </p>
               </div>
               <div className="mt-4 md:mt-0">
-                <Button>Ver Todos</Button>
+                <Link to="/tiendas">
+                  <Button type="button">Ver Todos</Button>
+                </Link>
               </div>
             </div>
           </div>

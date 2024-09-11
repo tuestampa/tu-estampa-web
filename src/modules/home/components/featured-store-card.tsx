@@ -5,11 +5,17 @@ import { Link } from "react-router-dom";
 
 export interface FeaturedStoreAdProps {
   store: FeaturedStoreDto;
+  className?: string;
 }
 
-const FeaturedStoreAd = ({ store }: FeaturedStoreAdProps) => {
+const FeaturedStoreAd = ({ className, store }: FeaturedStoreAdProps) => {
   return (
-    <div className="max-w-xs mx-auto bg-white shadow-lg rounded-lg overflow-hidden border">
+    <div
+      className={cn(
+        "max-w-xs mx-auto bg-white shadow-lg rounded-lg overflow-hidden border",
+        className
+      )}
+    >
       <div className="relative">
         <img className="w-full h-28 object-fill" src={store.banner} />
         <div className="absolute inset-0 bg-gradient-to-t from-black opacity-25"></div>
