@@ -1,7 +1,7 @@
 import axios from "@/modules/shared/components/axios";
 import { CheckoutFormSchema } from "../zod-schemas/checkout-schemas";
 import { ShoppingCartSchema } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
-import { v4 } from "uuid";
+import { OkResponse } from "@/modules/shared/dtos/ok-response";
 
 export async function checkout({
   shoppingCart,
@@ -13,7 +13,8 @@ export async function checkout({
   const formData = new FormData();
 
   // ORDER
-  formData.set("order[id]", v4());
+  // TODO: ADD STORE ID
+  formData.set("order[storeId]", "c106855d-1e06-4f65-83aa-752c90fb892c");
   formData.set("order[items][0][quantity]", String(shoppingCart.quantity));
   formData.set("order[items][0][productId]", shoppingCart.product.id);
   formData.set(
@@ -29,11 +30,9 @@ export async function checkout({
   formData.set("order[billingInfo][city]", "C");
 
   // PAYMENT
-  formData.set("payment[id]", v4());
   formData.set("payment[type]", checkout.payment.type);
 
   // SHIPPING
-  formData.set("shipping[id]", v4());
   formData.set("shipping[type]", checkout.shipping.type);
   if (checkout.shipping.type === "shipping") {
     formData.set(
@@ -51,5 +50,18 @@ export async function checkout({
     formData.set("shipping[carrier][name]", checkout.shipping.carrier);
   }
 
-  await axios.post("/v1/orders/checkout", formData);
+  const { data } = await axios.post<
+    OkResponse<{
+      orderId: string;
+      paymentId: string;
+      shippingId: string;
+      orderNumber: string;
+      mercadoPagoPreference?: {
+        id: string;
+        initPoint: string;
+      };
+    }>
+  >("/v1/orders/checkout", formData);
+
+  return data.data;
 }

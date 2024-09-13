@@ -43,6 +43,14 @@ export const router = createBrowserRouter(
           path="/checkout"
           element={<ProtectedRoute element={<Checkout />} />}
         />
+        <Route
+          path="/checkout/:orderId"
+          element={
+            <ProtectedRoute
+              element={<div className="text-center">El post checkout</div>}
+            />
+          }
+        />
         <Route path="/ideas-de-diseno" element={<DesignIdeas />} />
         <Route path="/ayuda" element={<Help />} />
         <Route path="/tiendas" element={<Stores />} />

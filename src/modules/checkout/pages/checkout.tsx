@@ -32,7 +32,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IoMdCart } from "react-icons/io";
 import { useShoppingCartStore } from "@/modules/shopping-cart/stores/shopping-cart-store";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { checkout } from "../api/checkout-api";
 import { calculateTotal, formatMoney } from "@/modules/shared/lib";
@@ -62,6 +62,7 @@ const shippingOptions = [
 ] as const;
 
 const Checkout = () => {
+  const navigate = useNavigate();
   const [paymentMethodsQueryResult] = usePaymentMethods();
   const shoppingCart = useShoppingCartStore((state) => state.shoppingCart);
   const initiated = useShoppingCartStore((state) => state.initiated);
@@ -82,9 +83,20 @@ const Checkout = () => {
     onError: () => {
       // TODO: HANDLE ERROR
     },
-    onSuccess: (_, variables) => {
-      if (variables.checkout.payment.type === "mercado_pago") {
-        window.location.href = "https://www.mercadopago.com.ar/";
+    onSuccess: (data) => {
+      console.log(data);
+      if (data.mercadoPagoPreference) {
+        console.log("got here");
+        window
+          .open(
+            data.mercadoPagoPreference.initPoint,
+            "_blank",
+            "noopener,noreferrer"
+          )
+          ?.focus();
+
+        navigate(`/checkout/${data.orderId}`);
+        // TODO: reinitialize shopping cart
       }
     },
   });
