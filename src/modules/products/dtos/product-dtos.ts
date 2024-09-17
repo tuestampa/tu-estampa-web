@@ -12,15 +12,20 @@ export interface ListingProductDto {
   createdAt: Date;
 }
 
+export interface AttributeOption {
+  id: string;
+  value: string;
+  name: string;
+  attributeId: string;
+  attributeName: string;
+  attributeType: "label" | "color";
+}
+
 export interface Attribute {
   id: string;
   name: string;
   type: "label" | "color";
-  options: {
-    id: string;
-    value: string;
-    name: string;
-  }[];
+  options: AttributeOption[];
 }
 
 export interface Variant {
