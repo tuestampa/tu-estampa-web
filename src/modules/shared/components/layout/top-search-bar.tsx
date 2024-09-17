@@ -3,7 +3,6 @@ import { useAuth } from "@/modules/auth/context/auth-context";
 import { Input } from "@/modules/shared/components/ui/input";
 import { IoMdCart } from "react-icons/io";
 import { IoMdNotifications } from "react-icons/io";
-import { FaUserCircle } from "react-icons/fa";
 import {
   DropdownMenu,
   DropdownMenuContent,

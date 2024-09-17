@@ -14,9 +14,9 @@ import { useGoogleLogin } from "@react-oauth/google";
 
 const Login = () => {
   const loginWithGoogle = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
+    onSuccess: async () => {
       // You would send the token to your backend to validate and create a session
-      const token = tokenResponse.access_token;
+      // const token = tokenResponse.access_token;
       // Handle the login logic with the token
     },
     onError: (error) => {

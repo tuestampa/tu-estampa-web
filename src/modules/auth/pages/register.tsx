@@ -15,8 +15,8 @@ import { useGoogleLogin } from "@react-oauth/google";
 
 const Register = () => {
   const registerWithGoogle = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      const token = tokenResponse.access_token;
+    onSuccess: async () => {
+      // const token = tokenResponse.access_token;
       // Handle the registration logic with the token
     },
     onError: (error) => {
