@@ -47,7 +47,8 @@ const ProductsOffers = () => {
             <div className="space-y-5">
               <div
                 className={cn("grid gap-4", {
-                  "grid-cols-3": isGrid,
+                  // Responsive grid layout
+                  "grid-cols-1 sm:grid-cols-2 md:grid-cols-3": isGrid,
                   "grid-cols-1": isList,
                 })}
               >

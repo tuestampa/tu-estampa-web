@@ -9,20 +9,24 @@ import { Link } from "react-router-dom";
 SwiperCore.use([Navigation]);
 
 const swiperBreakpoints = {
+  320: {
+    slidesPerView: 1,
+    spaceBetween: 10,
+  },
   640: {
-    slidesPerView: 1, //
+    slidesPerView: 1,
     spaceBetween: 20,
   },
   768: {
-    slidesPerView: 2, //
+    slidesPerView: 2,
     spaceBetween: 30,
   },
   1024: {
-    slidesPerView: 3, //
+    slidesPerView: 3,
     spaceBetween: 40,
   },
   1280: {
-    slidesPerView: 4, //
+    slidesPerView: 4,
     spaceBetween: 50,
   },
 };
@@ -33,36 +37,39 @@ export interface CategorySliderProps {
 
 const CategorySlider = ({ categories }: CategorySliderProps) => {
   return (
-    <div className="bg-black w-full h-full text-white p-5 relative py-16">
-      <div className="container">
+    <div className="bg-black w-full text-white p-5 py-16">
+      <div className="container mx-auto">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="font-bold text-2xl mb-5">Categorías destacadas</h2>
-          <Button className="top-0 right-5 bg-white text-black py-2 px-4">
+          <h2 className="font-bold text-lg md:text-2xl mb-5">
+            Categorías destacadas
+          </h2>
+          <Button className="bg-white text-black py-2 px-4 text-sm md:text-base">
             Ver Todos
           </Button>
         </div>
 
         <Swiper
           spaceBetween={10}
-          slidesPerView={4}
+          slidesPerView={1}
           breakpoints={swiperBreakpoints}
           navigation={true}
           modules={[Navigation]}
+          className="mySwiper"
         >
           {categories.map((category) => (
             <SwiperSlide
               key={category.id}
               className="bg-white rounded-md overflow-hidden"
             >
-              <Link to={`/comprar/${category.id}`}>
-                <span className="block px-3 py-2 text-2xl text-black border-b">
+              <Link to={`/comprar/${category.id}`} className="block">
+                <span className="block px-2 py-1 text-sm md:text-lg text-black border-b">
                   {category.name}
                 </span>
                 <div>
                   <img
                     src={category.image}
                     alt={category.name}
-                    className="aspect-[3/4] object-cover object-center"
+                    className="w-full h-32 md:h-40 lg:h-48 object-cover"
                   />
                 </div>
               </Link>

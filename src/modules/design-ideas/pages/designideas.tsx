@@ -7,11 +7,17 @@ import ImageSteps from "../components/image-steps";
 import CustomCard from "@/modules/home/components/CustomCard";
 import FrequentQuestions from "../components/frequent-questions";
 import SliderPreview from "../components/slider-preview";
-import { useHomeDataQuery } from "@/modules/home/queries/home-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-
+import { useHelpQuery } from "@/modules/helps/queries/help-queries";
+import { useHomeDataQuery } from "@/modules/home/queries/home-queries";
 const DesignIdeas = () => {
   const [homeDataResult] = useHomeDataQuery();
+
+  const [helpQueryResult] = useHelpQuery({
+    criteria: {
+      size: 8,
+    },
+  });
 
   return (
     <>
@@ -20,6 +26,7 @@ const DesignIdeas = () => {
       </QueryMatcher>
 
       <div className="container">
+        <ImageSteps />
         <StepFlow steps={stepsideasData} />
       </div>
       <div className="container flex">
@@ -55,9 +62,23 @@ const DesignIdeas = () => {
           <img src="/src/assets/family.png" alt="" className="w-1/2" />
         </div>
       </div>
-      <div className="container">
-        <FrequentQuestions />
+      <div className="text-center mt-4 mb-4 p-4 text-2xl font-bold">
+        <h2>Preguntas frecuentes de nuestros clientes</h2>
       </div>
+      <QueryMatcher queryResult={helpQueryResult}>
+        {(data) => (
+          <div className="grid grid-cols-4 gap-4">
+            {data.results.length > 0 ? (
+              data.results.map((help) => (
+                <FrequentQuestions key={help.id} name={help.name} />
+              ))
+            ) : (
+              <p>No hay categorías de ayuda disponibles.</p>
+            )}
+          </div>
+        )}
+      </QueryMatcher>
+
       <div className="container">
         <div className="text-center mt-4 mb-4 text-2xl font-bold p-8">
           <h2>Regalos para toda ocación</h2>
