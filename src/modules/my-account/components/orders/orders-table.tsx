@@ -3,12 +3,13 @@ import DataTable, {
 } from "@/modules/shared/components/data-display/data-table/data-table";
 import usePagination from "@/modules/shared/hooks/use-pagination";
 import { getOrdersQuery } from "../../queries/orders-queries";
-import { Order } from "../../dtos/orders";
+import { OrderListingDto } from "../../dtos/orders";
 import OrderStatusBadge from "@/modules/shared/components/ui/status-state-badge";
 import { formatDateddMMyyyy, formatMoney } from "@/modules/shared/lib";
 import CustomAvatar from "@/modules/shared/components/ui/custom-avatar";
+import PaymentStatusBadge from "@/modules/shared/components/ui/payment-status-badge";
 
-const columns: DataTableColumnDef<Order>[] = [
+const columns: DataTableColumnDef<OrderListingDto>[] = [
   { headerName: "Referencia", field: "orderNumber" },
   {
     headerName: "Direccion",
@@ -33,6 +34,10 @@ const columns: DataTableColumnDef<Order>[] = [
     render: (order) => <OrderStatusBadge status={order.status} />,
   },
   {
+    headerName: "Pago",
+    render: (order) => <PaymentStatusBadge status={order.payment.status} />,
+  },
+  {
     headerName: "Costo de Envio",
     render: (order) => formatMoney(order.shippingCost),
   },
@@ -50,6 +55,7 @@ const OrdersTable = () => {
     criteria: {
       page: pagination.page,
       size: pagination.perPage,
+      sorts: [{ field: "createdAt", direction: "desc" }],
     },
     onSuccess: ({ total }) => pagination.setNumberOfItems(total),
   });

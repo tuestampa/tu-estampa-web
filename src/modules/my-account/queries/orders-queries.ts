@@ -11,7 +11,7 @@ export function getOrdersQuery({
   return useQuery({
     queryKey: ["orders", criteria],
     queryFn: async () => {
-      const res = await getOrders();
+      const res = await getOrders({ criteria });
 
       onSuccess?.(res);
 

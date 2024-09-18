@@ -1,4 +1,4 @@
-import { Order } from "@/modules/my-account/dtos/orders";
+import { OrderListingDto } from "@/modules/my-account/dtos/orders";
 import { Badge } from "./badge";
 
 import { cva, type VariantProps } from "class-variance-authority";
@@ -13,7 +13,7 @@ const badgeVariants = cva(
         processing: "border-transparent bg-yellow-500 text-white shadow",
         cancelled: "border-transparent bg-red-700 text-white shadow",
         completed: "border-transparent bg-green-700 text-white shadow",
-      } satisfies Record<Order["status"], string>,
+      } satisfies Record<OrderListingDto["status"], string>,
     },
     defaultVariants: {
       status: "processing",
@@ -30,7 +30,7 @@ const OrderStatusBadge = ({
   className,
   ...props
 }: OrderStatusBadgeProps) => {
-  const getStatusText = (status: Order["status"]): string => {
+  const getStatusText = (status: OrderListingDto["status"]): string => {
     switch (status) {
       case "completed":
         return "Completada";

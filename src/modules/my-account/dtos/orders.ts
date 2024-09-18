@@ -1,4 +1,15 @@
-export interface Order {
+export type PaymentStatus =
+  | "pending"
+  | "approved"
+  | "authorized"
+  | "in_process"
+  | "in_mediation"
+  | "rejected"
+  | "cancelled"
+  | "refunded"
+  | "charged_back";
+
+export interface OrderListingDto {
   id: string;
   orderNumber: string;
   status: "processing" | "cancelled" | "completed";
@@ -7,4 +18,9 @@ export interface Order {
   shippingCost: number;
   total: number;
   createdAt: Date;
+  payment: {
+    id: string;
+    status: PaymentStatus;
+    amount: number;
+  };
 }
