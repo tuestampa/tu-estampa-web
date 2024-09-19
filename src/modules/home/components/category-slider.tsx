@@ -69,7 +69,7 @@ const CategorySlider = ({ categories }: CategorySliderProps) => {
                   <img
                     src={category.image}
                     alt={category.name}
-                    className="w-full h-56 md:h-80 lg:h-80 object-cover"
+                    className="w-full h-32 md:h-40 lg:h-48 object-cover"
                   />
                 </div>
               </Link>

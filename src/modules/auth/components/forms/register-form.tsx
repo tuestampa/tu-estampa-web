@@ -18,16 +18,13 @@ import { useMutation } from "@tanstack/react-query";
 import { register } from "../../api/auth";
 import { v4 } from "uuid";
 import { handleFormError } from "@/modules/shared/util/handle-form-error";
-import { useNavigate } from "react-router-dom"; // <-- Import useNavigate
 
 const RegisterForm = () => {
-  const navigate = useNavigate(); // <-- Initialize useNavigate
-
   const registerMutation = useMutation({
     mutationFn: register,
     onSuccess: () => {
+      //TODO: redirect to login
       alert("Registro exitoso");
-      navigate("/login"); // <-- Redirect to login page on success
     },
     onError: handleFormError((key: any, message) =>
       form.setError(key, { message })
