@@ -7,19 +7,40 @@ import {
 import AuthTitleSection from "../components/ui/auth-title-section";
 import { Button } from "@/modules/shared/components/ui/button";
 import { GitHubLogoIcon } from "@radix-ui/react-icons";
+import { FcGoogle } from "react-icons/fc"; // Importa el ícono de Google
 import { Link } from "react-router-dom";
 import LoginForm from "../components/forms/login-form";
+import { useGoogleLogin } from "@react-oauth/google";
 
 const Login = () => {
+  const loginWithGoogle = useGoogleLogin({
+    onSuccess: async () => {
+      // You would send the token to your backend to validate and create a session
+      // const token = tokenResponse.access_token;
+      // Handle the login logic with the token
+    },
+    onError: (error) => {
+      console.error("Google Login Error:", error);
+    },
+  });
   return (
     <>
       <AuthTitleSection title="Iniciar sesión" />
 
       <Tabs defaultValue="customer">
         <div className="flex flex-col sm:flex-row justify-between mb-3 space-y-2 sm:space-y-0">
-          <Button variant="outline" size="icon" className="mx-auto sm:mx-0">
-            <GitHubLogoIcon className="h-4 w-4" />
-          </Button>
+          <div className="flex space-x-2 mx-auto sm:mx-0">
+            <Button variant="outline" size="icon">
+              <GitHubLogoIcon className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => loginWithGoogle()}
+            >
+              <FcGoogle className="h-4 w-4" />
+            </Button>
+          </div>
 
           <TabsList className="flex mx-auto sm:mx-0">
             <TabsTrigger value="customer">Comprador</TabsTrigger>

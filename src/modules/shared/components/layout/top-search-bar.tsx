@@ -1,9 +1,8 @@
 import logoWithText from "@/assets/logo_with_text.png";
 import { useAuth } from "@/modules/auth/context/auth-context";
 import { Input } from "@/modules/shared/components/ui/input";
-import { IoMdCart, IoMdLogIn } from "react-icons/io";
+import { IoMdCart } from "react-icons/io";
 import { IoMdNotifications } from "react-icons/io";
-import { FaUserCircle } from "react-icons/fa";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/modules/shared/components/ui/dropdown-menu";
 import { Link } from "react-router-dom";
+import { Button } from "../ui/button";
 
 const TopSearchBar = () => {
   const { isAuthenticated, logout } = useAuth();
@@ -36,9 +36,7 @@ const TopSearchBar = () => {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button>
-                  <FaUserCircle className="text-primary text-xl sm:text-2xl" />
-                </button>
+                <Button>Mi Cuenta</Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-40">
                 <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
@@ -56,7 +54,7 @@ const TopSearchBar = () => {
           </>
         ) : (
           <Link to="login">
-            <IoMdLogIn className="text-primary text-xl sm:text-2xl" />
+            <Button>Acceder</Button>
           </Link>
         )}
       </div>

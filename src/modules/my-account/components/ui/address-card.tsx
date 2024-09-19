@@ -33,6 +33,10 @@ const AddressCard: React.FC<AddressCardProps> = ({ className, address }) => {
           </div>
         )}
         <div>
+          <p className="font-semibold">Código postal</p>
+          <p>{address.postalCode}</p>
+        </div>
+        <div>
           <p className="font-semibold">Ciudad</p>
           <p>
             {address.city}, {address.country.name}

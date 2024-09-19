@@ -28,31 +28,53 @@ export const shoppingCartSchema = z.object({
                 invalid_type_error: "Ingresa el número de variante",
               })
               .min(0, "Ingresa el número de variante"),
-            attributeId: z
-              .string({
-                invalid_type_error: "Ingresa un id de atributo válido",
+            stock: z
+              .number({
+                invalid_type_error: "Ingresa un stock válido",
               })
-              .uuid("Ingresa un id de atributo válido"),
-            attributeType: z.enum(["lable", "color"]),
-            value: z
-              .string({ invalid_type_error: "Ingresa un valor válido" })
-              .min(1, "Ingresa un valor válido"),
-            name: z
-              .string({ invalid_type_error: "Ingresa un nombre válido" })
-              .min(1, "Ingresa un nombre válido"),
+              .min(0, "Ingresa un stock válido"),
+            attributesCombination: z
+              .array(
+                z.object({
+                  attributeId: z
+                    .string({
+                      invalid_type_error: "Ingresa un id de atributo válido",
+                    })
+                    .uuid("Ingresa un id de atributo válido"),
+                  attributeType: z.enum(["label", "color"]),
+                  attributeName: z
+                    .string()
+                    .min(1, "Ingreas el nombre del atributo"),
+                  value: z
+                    .string({ invalid_type_error: "Ingresa un valor válido" })
+                    .min(1, "Ingresa un valor válido"),
+                  name: z
+                    .string({ invalid_type_error: "Ingresa un nombre válido" })
+                    .min(1, "Ingresa un nombre válido"),
+                })
+              )
+              .min(1, "Ingresa al menos un atributo"),
           }),
-          options: z
-            .array(
-              z.object({
-                value: z
-                  .string({ invalid_type_error: "Ingresa un valor válido" })
-                  .min(1, "Ingresa un valor válido"),
-                name: z
-                  .string({ invalid_type_error: "Ingresa un nombre válido" })
-                  .min(1, "Ingresa un nombre válido"),
-              })
-            )
-            .min(1, "Selecciona un atributo"),
+          options: z.map(
+            z.string(),
+            z.object({
+              value: z
+                .string({ invalid_type_error: "Ingresa un valor válido" })
+                .min(1, "Ingresa un valor válido"),
+              name: z
+                .string({ invalid_type_error: "Ingresa un nombre válido" })
+                .min(1, "Ingresa un nombre válido"),
+              attributeId: z
+                .string({
+                  invalid_type_error: "Ingresa un id de atributo válido",
+                })
+                .uuid("Ingresa un id de atributo válido"),
+              attributeType: z.enum(["label", "color"]),
+              attributeName: z
+                .string()
+                .min(1, "Ingreas el nombre del atributo"),
+            })
+          ),
         }),
       ])
     ),
@@ -76,6 +98,7 @@ export const shoppingCartSchema = z.object({
       .string({ invalid_type_error: "Selecciona la posición del logo" })
       .uuid("Selecciona la posición del logo"),
   }),
+  shippingCost: z.number().min(0, "Ingresa el costo de envio"),
 });
 
 export type ShoppingCartSchema = z.infer<typeof shoppingCartSchema>;
@@ -96,6 +119,7 @@ export const defaultShoppingCartValues = (
       quantity: 1,
       printingTechnique: "sublimation",
       customization: { logo: null as unknown as File, logoPosition: "" },
+      shippingCost: 0,
     } satisfies ShoppingCartSchema,
     data
   );
