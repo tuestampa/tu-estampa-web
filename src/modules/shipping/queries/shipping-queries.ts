@@ -44,13 +44,24 @@ export function usePickupQuotationQuery(params: QuotePickupCostSchema) {
   ] as const;
 }
 
-export function useShippingsQuery({ criteria }: ConfigWithCriteria = {}) {
+export function useShippingsQuery({
+  criteria,
+  onSuccess,
+}: ConfigWithCriteria<{
+  onSuccess?: (response: Awaited<ReturnType<typeof getShippings>>) => void;
+}> = {}) {
   const key = ["shippings", criteria] as const;
 
   return [
     useQuery({
       queryKey: key,
-      queryFn: () => getShippings({ criteria }),
+      queryFn: async () => {
+        const res = await getShippings({ criteria });
+
+        onSuccess?.(res);
+
+        return res;
+      },
     }),
     key,
   ] as const;

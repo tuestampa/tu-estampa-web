@@ -47,10 +47,50 @@ export interface PickupResponse {
   };
 }
 
-export interface Shipping {
+export type ShippingStatus =
+  | "pending"
+  | "prepared"
+  | "imposible-to-prepare"
+  | "ready-to-collect"
+  | "in-distribution"
+  | "delivered"
+  | "canceled"
+  | "damaged"
+  | "imposible-to-deliver"
+  | "rejected";
+
+const statusMap: Record<ShippingStatus, string> = {
+  pending: "Pendiente",
+  prepared: "Preparados",
+  "imposible-to-prepare": "Imposibles de Preparar",
+  "ready-to-collect": "Listo para Colectar",
+  "in-distribution": "En Distribución",
+  delivered: "Entregado",
+  canceled: "Cancelado",
+  damaged: "Siniestrado",
+  "imposible-to-deliver": "Imposible de Entrega",
+  rejected: "Rechazados",
+} as const;
+
+export function mapShippingStatusToText(status: ShippingStatus): string {
+  return statusMap[status] ?? "---";
+}
+
+export type Shipping = {
   id: string;
-  status: "pending" | "cancelled" | "shipping" | "completed";
+  status: ShippingStatus;
   shippingCost: number;
   customerId: string;
-  type: "pickup" | "shipping";
-}
+  createdAt: string;
+} & (
+  | { type: "pickup"; address: null }
+  | {
+      type: "shipping";
+      address: {
+        lineOne: string;
+        lineTwo?: string;
+        city: string;
+        postalCode: string;
+      };
+    }
+);
