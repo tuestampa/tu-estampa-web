@@ -12,6 +12,7 @@ import {
 } from "../zod-schemas/shipping-zod-schemas";
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 import { PaginatedResult } from "@/modules/shared/dtos/paginated-result";
+import { apiAsset } from "@/modules/shared/util/url";
 
 export async function getShippingMethods(): Promise<ShippingMethod[]> {
   const { data } = await axios.get<OkResponse<ShippingMethod[]>>(
@@ -56,5 +57,11 @@ export async function getShippings({
     params: criteria,
   });
 
-  return data;
+  return {
+    ...data,
+    results: data.results.map((shipping) => ({
+      ...shipping,
+      tag: shipping.tag ? apiAsset(shipping.tag) : null,
+    })),
+  };
 }

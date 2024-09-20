@@ -82,8 +82,9 @@ export type Shipping = {
   shippingCost: number;
   customerId: string;
   createdAt: string;
+  tag: string | null;
 } & (
-  | { type: "pickup"; address: null }
+  | { type: "pickup"; address: null; carrier: null }
   | {
       type: "shipping";
       address: {
@@ -92,5 +93,8 @@ export type Shipping = {
         city: string;
         postalCode: string;
       };
+      carrier: string;
     }
 );
+
+export type ShippingShipping = Extract<Shipping, { type: "shipping" }>;

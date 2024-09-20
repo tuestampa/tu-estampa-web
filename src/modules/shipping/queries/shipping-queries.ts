@@ -62,6 +62,7 @@ export function useShippingsQuery({
 
         return res;
       },
+      refetchOnWindowFocus: false,
     }),
     key,
   ] as const;
