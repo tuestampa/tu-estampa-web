@@ -98,3 +98,38 @@ export type Shipping = {
 );
 
 export type ShippingShipping = Extract<Shipping, { type: "shipping" }>;
+
+export interface ShippingDetails {
+  id: string;
+  status: ShippingStatus;
+  shippingCost: number;
+  shippingInfo: {
+    lineOne: string;
+    lineTwo: string | null;
+    city: string;
+    postalCode: string;
+    carrierId: string;
+    carrierName: string;
+  };
+  packages: {
+    productId: string;
+    productName: string;
+    productImage: string;
+    weightInGrams: number;
+    dimensions: {
+      widthInCentimeters: number;
+      heightInCentimeters: number;
+      lengthInCentimeters: number;
+    };
+    quantity: number;
+  }[];
+  order: {
+    id: string;
+    orderNumber: string;
+    subTotal: number;
+    shippingCost: number;
+    total: number;
+    createdAt: string;
+  };
+  tracking: { date: string; message: string; code: string }[];
+}

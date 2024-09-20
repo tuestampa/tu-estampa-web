@@ -4,6 +4,7 @@ import {
   QuoteShippingCostSchema,
 } from "../zod-schemas/shipping-zod-schemas";
 import {
+  getOneShipping,
   getPickupQuotation,
   getShippingQuotations,
   getShippings,
@@ -66,4 +67,23 @@ export function useShippingsQuery({
     }),
     key,
   ] as const;
+}
+
+export function useShippingDetailsQuery(id: string) {
+  const key = ["shippings", id] as const;
+
+  return [
+    useQuery({
+      queryKey: key,
+      queryFn: () =>
+        getOneShipping(id).catch((error) => {
+          if (error.response?.status === 404) {
+            return null;
+          }
+
+          throw error;
+        }),
+      refetchOnWindowFocus: false,
+    }),
+  ];
 }

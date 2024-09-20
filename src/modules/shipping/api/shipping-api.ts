@@ -2,6 +2,7 @@ import axios from "@/modules/shared/components/axios";
 import {
   PickupResponse,
   Shipping,
+  ShippingDetails,
   ShippingMethod,
   ShippingResponse,
 } from "../dtos/shipping-dtos";
@@ -64,4 +65,12 @@ export async function getShippings({
       tag: shipping.tag ? apiAsset(shipping.tag) : null,
     })),
   };
+}
+
+export async function getOneShipping(id: string): Promise<ShippingDetails> {
+  const { data } = await axios.get<OkResponse<ShippingDetails>>(
+    `/v1/shippings/${id}`
+  );
+
+  return data.data;
 }

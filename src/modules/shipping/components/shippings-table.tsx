@@ -13,6 +13,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/modules/shared/components/ui/tooltip";
+import ShippingDetailsDrawer from "./shipping-details-drawer";
+import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
+import { useState } from "react";
 
 const columns: DataTableColumnDef<ShippingShipping>[] = [
   {
@@ -60,7 +63,6 @@ const columns: DataTableColumnDef<ShippingShipping>[] = [
       ),
   },
 ];
-
 const ShippingsTable = () => {
   const pagination = usePagination();
 
@@ -75,13 +77,31 @@ const ShippingsTable = () => {
       onSuccess: ({ total }) => pagination.setNumberOfItems(total),
     });
 
+  const { isOpen, close, open } = useDisclosure();
+  const [selectedShipping, setSelectedShipping] =
+    useState<ShippingShipping | null>(null);
+
   return (
-    <DataTable
-      items={(shippings?.results as ShippingShipping[]) ?? []}
-      columns={columns}
-      isLoading={shippingsIsLoading}
-      pagination={pagination}
-    />
+    <>
+      <DataTable
+        items={(shippings?.results as ShippingShipping[]) ?? []}
+        columns={columns}
+        isLoading={shippingsIsLoading}
+        pagination={pagination}
+        onRowClick={(item) => {
+          setSelectedShipping(item);
+          open();
+        }}
+      />
+
+      {selectedShipping && (
+        <ShippingDetailsDrawer
+          open={isOpen}
+          onClose={close}
+          shippingId={selectedShipping.id}
+        />
+      )}
+    </>
   );
 };
 
