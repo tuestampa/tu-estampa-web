@@ -94,7 +94,7 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                 </DrawerCard>
 
                 <DrawerCard>
-                  <DrawerCard.Title>Productos</DrawerCard.Title>
+                  <DrawerCard.Title>Resumen</DrawerCard.Title>
 
                   {order.items.map((item) => (
                     <div
