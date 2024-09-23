@@ -65,6 +65,7 @@ const Checkout = () => {
   const navigate = useNavigate();
   const [paymentMethodsQueryResult] = usePaymentMethods();
   const shoppingCart = useShoppingCartStore((state) => state.shoppingCart);
+  const resetShoppingCart = useShoppingCartStore((state) => state.reset);
   const initiated = useShoppingCartStore((state) => state.initiated);
   const updateShippingCost = useShoppingCartStore(
     (state) => state.updateShippingCost
@@ -84,9 +85,7 @@ const Checkout = () => {
       // TODO: HANDLE ERROR
     },
     onSuccess: (data) => {
-      console.log(data);
       if (data.mercadoPagoPreference) {
-        console.log("got here");
         window
           .open(
             data.mercadoPagoPreference.initPoint,
@@ -95,8 +94,8 @@ const Checkout = () => {
           )
           ?.focus();
 
-        navigate(`/checkout/${data.orderId}`);
-        // TODO: reinitialize shopping cart
+        navigate(`/mi-cuenta/pedidos`);
+        resetShoppingCart();
       }
     },
   });
