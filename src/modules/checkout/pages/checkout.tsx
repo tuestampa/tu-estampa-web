@@ -94,8 +94,8 @@ const Checkout = () => {
           )
           ?.focus();
 
-        navigate(`/mi-cuenta/pedidos`);
         resetShoppingCart();
+        navigate(`/mi-cuenta/pedidos`);
       }
     },
   });
