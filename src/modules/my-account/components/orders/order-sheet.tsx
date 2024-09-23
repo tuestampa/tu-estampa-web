@@ -90,6 +90,18 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                         ))
                         .exhaustive()}
                     </div>
+
+                    <div className="space-y-1 col-span-2">
+                      <p className="font-semibold">Tienda</p>
+                      <div className="flex items-center space-x-2">
+                        <img
+                          src={order.store.logo}
+                          alt=""
+                          className="w-14 h-14"
+                        />
+                        <p>{order.store.name}</p>
+                      </div>
+                    </div>
                   </div>
                 </DrawerCard>
 

@@ -38,5 +38,10 @@ export async function getOneOrder(orderId: string): Promise<OrderDetails> {
       ...item,
       productImage: apiAsset(item.productImage),
     })),
+    store: {
+      id: data.data.store.id,
+      logo: apiAsset(data.data.store.logo),
+      name: data.data.store.name,
+    },
   };
 }

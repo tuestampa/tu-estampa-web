@@ -64,4 +64,14 @@ export interface OrderDetails {
     id: string;
     type: ShippingMethod["type"];
   };
+  store: {
+    id: string;
+    logo: string;
+    name: string;
+  };
+  customer: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
 }
