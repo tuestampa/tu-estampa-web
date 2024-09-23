@@ -6,13 +6,6 @@ import DataTable, {
 import { ShippingShipping } from "../dtos/shipping-dtos";
 import { formatMoney } from "@/modules/shared/lib";
 import ShippingStatusBadge from "./shipping-status-badge";
-import { FaWpforms } from "react-icons/fa6";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/modules/shared/components/ui/tooltip";
 import ShippingDetailsDrawer from "./shipping-details-drawer";
 import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
 import { useState } from "react";
@@ -43,24 +36,6 @@ const columns: DataTableColumnDef<ShippingShipping>[] = [
   {
     headerName: "Costo de Envio",
     render: (shipping) => formatMoney(shipping.shippingCost),
-  },
-  {
-    headerName: "Etiqueta",
-    render: (shipping) =>
-      shipping.tag ? (
-        <TooltipProvider>
-          <Tooltip delayDuration={150}>
-            <TooltipTrigger asChild>
-              <a href={shipping.tag} target="_blank" download>
-                <FaWpforms className="text-xl" />
-              </a>
-            </TooltipTrigger>
-            <TooltipContent>Descargar etiqueta</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      ) : (
-        <span className="text-xs">Sin etiqueta</span>
-      ),
   },
 ];
 const ShippingsTable = () => {
