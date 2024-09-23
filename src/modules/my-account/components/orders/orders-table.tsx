@@ -10,6 +10,7 @@ import CustomAvatar from "@/modules/shared/components/ui/custom-avatar";
 import PaymentStatusBadge from "@/modules/shared/components/ui/payment-status-badge";
 import OrderSheet from "./order-sheet";
 import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
+import { useState } from "react";
 
 const columns: DataTableColumnDef<OrderListingDto>[] = [
   { headerName: "Referencia", field: "orderNumber" },
@@ -62,6 +63,9 @@ const OrdersTable = () => {
     onSuccess: ({ total }) => pagination.setNumberOfItems(total),
   });
 
+  const [selectedOrder, setSelectedOrder] = useState<OrderListingDto | null>(
+    null
+  );
   const { isOpen, close, open } = useDisclosure(true);
 
   return (
@@ -71,13 +75,19 @@ const OrdersTable = () => {
         columns={columns}
         isLoading={ordersIsLoading}
         pagination={pagination}
-        onRowClick={open}
+        onRowClick={(order) => {
+          setSelectedOrder(order);
+          open();
+        }}
       />
 
-      <OrderSheet
-        open={isOpen}
-        onOpenChange={(shouldOpen) => (shouldOpen ? open() : close())}
-      />
+      {selectedOrder && (
+        <OrderSheet
+          open={isOpen}
+          onOpenChange={(shouldOpen) => (shouldOpen ? open() : close())}
+          orderId={selectedOrder.id}
+        />
+      )}
     </>
   );
 };

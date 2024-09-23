@@ -1,3 +1,5 @@
+import { ShippingMethod } from "@/modules/shipping/dtos/shipping-dtos";
+
 export type PaymentStatus =
   | "pending"
   | "approved"
@@ -9,10 +11,12 @@ export type PaymentStatus =
   | "refunded"
   | "charged_back";
 
+export type OrderStatus = "processing" | "cancelled" | "completed";
+
 export interface OrderListingDto {
   id: string;
   orderNumber: string;
-  status: "processing" | "cancelled" | "completed";
+  status: OrderStatus;
   address: { id: string; name: string } | null;
   store: { id: string; name: string; logo: string };
   shippingCost: number;
@@ -22,5 +26,42 @@ export interface OrderListingDto {
     id: string;
     status: PaymentStatus;
     amount: number;
+  };
+}
+
+export type PaymentMethodType = "mercado_pago";
+
+export interface OrderDetails {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  shippingCost: number;
+  subTotal: number;
+  total: number;
+  createdAt: string;
+  payment: {
+    id: string;
+    amount: number;
+    status: PaymentStatus;
+    type: PaymentMethodType;
+  };
+  billingInfo: {
+    email: string;
+    firstName: string;
+    lastName: string;
+    city: string;
+    phoneNumber: string;
+  };
+  items: {
+    itemNumber: number;
+    quantity: number;
+    productId: string;
+    productName: string;
+    productImage: string;
+    productPrice: number;
+  }[];
+  shipping: {
+    id: string;
+    type: ShippingMethod["type"];
   };
 }

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getOrders } from "../api/orders";
+import { getOneOrder, getOrders } from "../api/orders";
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 
 export function getOrdersQuery({
@@ -18,4 +18,16 @@ export function getOrdersQuery({
       return res;
     },
   });
+}
+
+export function useOneOrderQuery(orderId: string) {
+  const key = ["orders", orderId] as const;
+
+  return [
+    useQuery({
+      queryKey: key,
+      queryFn: () => getOneOrder(orderId),
+    }),
+    key,
+  ] as const;
 }

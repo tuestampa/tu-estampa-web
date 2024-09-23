@@ -11,86 +11,123 @@ import {
 import OrderStatusBadge from "@/modules/shared/components/ui/status-state-badge";
 import { formatDowMonthYear, formatMoney } from "@/modules/shared/lib";
 import { Link } from "react-router-dom";
+import { useOneOrderQuery } from "../../queries/orders-queries";
+import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
+import { match } from "ts-pattern";
 
 export interface OrderSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  orderId: string;
 }
 
-const OrderSheet = ({ open, onOpenChange }: OrderSheetProps) => {
+const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
+  const [oneOrderQueryResult] = useOneOrderQuery(orderId);
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-[500px] sm:max-w-none overflow-y-auto overflow-x-hidden">
-        <SheetHeader>
-          <SheetTitle className="text-base text-center">
-            Orden #0000000001
-          </SheetTitle>
-          <SheetDescription className="text-center">
-            <span className="block">
-              {formatDowMonthYear("2024-09-23 12:00:00")}
-            </span>
-            <span className="block">{formatMoney(5514.2)}</span>
-          </SheetDescription>
-        </SheetHeader>
+        <QueryMatcher queryResult={oneOrderQueryResult}>
+          {(order) => (
+            <>
+              <SheetHeader>
+                <SheetTitle className="text-base text-center">
+                  Orden #{order.orderNumber}
+                </SheetTitle>
+                <SheetDescription className="text-center">
+                  <span className="block">
+                    {formatDowMonthYear(order.createdAt)}
+                  </span>
+                  <span className="block">{formatMoney(order.total)}</span>
+                </SheetDescription>
+              </SheetHeader>
 
-        <Separator className="my-4" />
+              <Separator className="my-4" />
 
-        <div>
-          <DrawerCard>
-            <DrawerCard.Title>Detalles</DrawerCard.Title>
+              <div>
+                <DrawerCard>
+                  <DrawerCard.Title>Detalles</DrawerCard.Title>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <p className="font-semibold">Estado</p>
-                <OrderStatusBadge status="completed" />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <p className="font-semibold">Estado</p>
+                      <OrderStatusBadge status={order.status} />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="font-semibold">Estado del pago</p>
+                      <PaymentStatusBadge status={order.payment.status} />
+                    </div>
+
+                    <div className="space-y-1 col-span-2">
+                      <p className="font-semibold">Dirección de facturación</p>
+                      {/* TODO: SHOW REAL BILLING ADDRES */}
+                      <p>
+                        Los guayos II calle las hortencias, Capital Federal -
+                        1109
+                      </p>
+                    </div>
+
+                    <div className="space-y-1">
+                      <p className="font-semibold">Método de pago</p>
+                      {match(order.payment.type)
+                        .with("mercado_pago", () => <p>Mercado pago</p>)
+                        .exhaustive()}
+                    </div>
+
+                    <div className="space-y-1">
+                      <p className="font-semibold">Envio</p>
+                      {match(order.shipping)
+                        .with({ type: "pickup" }, () => <p>Retira en tienda</p>)
+                        .with({ type: "shipping" }, () => (
+                          <p>
+                            <Link
+                              to={`/mi-cuenta/mis-envios?${order.shipping.id}`}
+                              className="text-primary"
+                            >
+                              Ir al envio
+                            </Link>
+                          </p>
+                        ))
+                        .exhaustive()}
+                    </div>
+                  </div>
+                </DrawerCard>
+
+                <DrawerCard>
+                  <DrawerCard.Title>Productos</DrawerCard.Title>
+
+                  {order.items.map((item) => (
+                    <div
+                      key={item.itemNumber}
+                      className="grid grid-cols-[minmax(0,_1fr)_100px_75px]"
+                    >
+                      <span className="block truncate">{item.productName}</span>
+                      <span className="block truncate">
+                        {item.quantity} u. &times;{" "}
+                        {formatMoney(item.productPrice)}
+                      </span>
+                      <span className="text-right">
+                        {formatMoney(item.productPrice * item.quantity)}
+                      </span>
+                    </div>
+                  ))}
+                  <Separator className="my-4" />
+                  <div className="space-y-1">
+                    <p className="text-right">
+                      Subtotal {formatMoney(order.subTotal)}
+                    </p>
+                    <p className="text-right">
+                      Costode envío {formatMoney(order.shippingCost)}
+                    </p>
+                    <p className="text-right">
+                      Total {formatMoney(order.total)}
+                    </p>
+                  </div>
+                </DrawerCard>
               </div>
-              <div className="space-y-1">
-                <p className="font-semibold">Estado del pago</p>
-                <PaymentStatusBadge status="approved" />
-              </div>
-
-              <div className="space-y-1 col-span-2">
-                <p className="font-semibold">Dirección de facturación</p>
-                <p>
-                  Los guayos II calle las hortencias, Capital Federal - 1109
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <p className="font-semibold">Método de pago</p>
-                <p>Mercado pago</p>
-              </div>
-
-              <div className="space-y-1">
-                <p className="font-semibold">Envio</p>
-                <p>
-                  <Link
-                    to={`/mi-cuenta/mis-envios?${"asdfasdf-asdf-asdf-asdf"}`}
-                    className="text-primary"
-                  >
-                    Ir al envio
-                  </Link>
-                </p>
-              </div>
-            </div>
-          </DrawerCard>
-
-          <DrawerCard>
-            <DrawerCard.Title>Productos</DrawerCard.Title>
-
-            <div className="grid grid-cols-[25px_minmax(0,_1fr)_75px]">
-              <span>3</span>
-              <span className="block truncate">El producto</span>
-              <span className="text-right">$55545.40</span>
-            </div>
-            <Separator className="my-4" />
-            <div className="space-y-1">
-              <p className="text-right">Subtotal $4121.55</p>
-              <p className="text-right">Costode envío $4121.55</p>
-              <p className="text-right">Total $4121.55</p>
-            </div>
-          </DrawerCard>
-        </div>
+            </>
+          )}
+        </QueryMatcher>
       </SheetContent>
     </Sheet>
   );
