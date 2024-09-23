@@ -42,6 +42,7 @@ const ShippingDetailsDrawer = ({
                   </DrawerTitle>
                   <DrawerDescription className="text-center text-xs space-y-1">
                     <span className="block">
+                      {/* TODO: SHOW REAL DATE */}
                       Miércoles 18, septiembre, 17:13hs
                     </span>
                     <span className="block">

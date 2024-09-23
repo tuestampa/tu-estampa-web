@@ -8,6 +8,8 @@ import OrderStatusBadge from "@/modules/shared/components/ui/status-state-badge"
 import { formatDateddMMyyyy, formatMoney } from "@/modules/shared/lib";
 import CustomAvatar from "@/modules/shared/components/ui/custom-avatar";
 import PaymentStatusBadge from "@/modules/shared/components/ui/payment-status-badge";
+import OrderSheet from "./order-sheet";
+import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
 
 const columns: DataTableColumnDef<OrderListingDto>[] = [
   { headerName: "Referencia", field: "orderNumber" },
@@ -60,13 +62,23 @@ const OrdersTable = () => {
     onSuccess: ({ total }) => pagination.setNumberOfItems(total),
   });
 
+  const { isOpen, close, open } = useDisclosure(true);
+
   return (
-    <DataTable
-      items={orders?.results ?? []}
-      columns={columns}
-      isLoading={ordersIsLoading}
-      pagination={pagination}
-    />
+    <>
+      <DataTable
+        items={orders?.results ?? []}
+        columns={columns}
+        isLoading={ordersIsLoading}
+        pagination={pagination}
+        onRowClick={open}
+      />
+
+      <OrderSheet
+        open={isOpen}
+        onOpenChange={(shouldOpen) => (shouldOpen ? open() : close())}
+      />
+    </>
   );
 };
 
