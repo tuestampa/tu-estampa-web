@@ -24,6 +24,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/modules/shared/components/ui/button";
 import { IoMdCart } from "react-icons/io";
+import { toast } from "@/modules/shared/components/ui/use-toast";
 
 const techniques = [
   {
@@ -87,7 +88,19 @@ const ProductDetails = () => {
 
     if (!isValid) {
       e.preventDefault();
-      // TODO: HANDLE ERROR
+
+      const needsVariant: boolean =
+        // @ts-ignore
+        !!form.formState.errors.product?.variant?.attributesCombination
+          ?.message;
+
+      if (needsVariant) {
+        toast({
+          title: "Error",
+          description:
+            "Selecciona los atributos (talla, color, etc) del producto.",
+        });
+      }
     }
   };
 
