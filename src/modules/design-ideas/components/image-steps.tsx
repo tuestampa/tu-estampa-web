@@ -4,7 +4,7 @@ import step3 from "@/assets/3.svg";
 
 const ImageSteps = () => {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 justify-items-center mt-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 justify-items-center">
       <div className="flex justify-center items-center">
         <img
           src={step1}

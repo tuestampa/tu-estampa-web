@@ -24,7 +24,10 @@ const Home = () => {
           <BannerAdSlider bannerAds={bannerAds} />
 
           {/* Instrucciones*/}
-          <div className="container">
+          <div className="container py-12 pt-16">
+            <h2 className="text-2xl font-semibold text-center mb-14">
+              ¿Cómo conseguir tus propios productos personalizados?
+            </h2>
             <ImageSteps />
             <StepFlow steps={stepsData} />
           </div>
