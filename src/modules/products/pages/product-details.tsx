@@ -50,6 +50,8 @@ const ProductDetails = () => {
 
   const productDetailsQueryResult = getProductDetailsQuery(id!, {
     onSuccess: (data) => {
+      form.setValue("storeId", data.storeId);
+
       if (data.type === "simple") {
         form.setValue("product", {
           id: data.id,

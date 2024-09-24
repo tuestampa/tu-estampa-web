@@ -32,7 +32,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IoMdCart } from "react-icons/io";
 import { useShoppingCartStore } from "@/modules/shopping-cart/stores/shopping-cart-store";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { checkout } from "../api/checkout-api";
 import { calculateTotal, formatMoney } from "@/modules/shared/lib";
@@ -62,8 +62,10 @@ const shippingOptions = [
 ] as const;
 
 const Checkout = () => {
+  const navigate = useNavigate();
   const [paymentMethodsQueryResult] = usePaymentMethods();
   const shoppingCart = useShoppingCartStore((state) => state.shoppingCart);
+  const resetShoppingCart = useShoppingCartStore((state) => state.reset);
   const initiated = useShoppingCartStore((state) => state.initiated);
   const updateShippingCost = useShoppingCartStore(
     (state) => state.updateShippingCost
@@ -82,9 +84,18 @@ const Checkout = () => {
     onError: () => {
       // TODO: HANDLE ERROR
     },
-    onSuccess: (_, variables) => {
-      if (variables.checkout.payment.type === "mercado_pago") {
-        window.location.href = "https://www.mercadopago.com.ar/";
+    onSuccess: (data) => {
+      if (data.mercadoPagoPreference) {
+        window
+          .open(
+            data.mercadoPagoPreference.initPoint,
+            "_blank",
+            "noopener,noreferrer"
+          )
+          ?.focus();
+
+        resetShoppingCart();
+        navigate(`/mi-cuenta/pedidos`);
       }
     },
   });
@@ -281,6 +292,13 @@ const Checkout = () => {
                       onSelect={(quotation) => {
                         form.setValue("shipping.carrier", quotation.carrier.id);
                         updateShippingCost(quotation.value);
+                      }}
+                      quotationsParams={{
+                        // TODO: PASS REAL DATA
+                        postalCode: "1109",
+                        provinceId: "C",
+                        productIds: [shoppingCart.product.id],
+                        storeId: shoppingCart.storeId,
                       }}
                     />
                   )}

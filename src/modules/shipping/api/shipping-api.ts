@@ -1,6 +1,8 @@
 import axios from "@/modules/shared/components/axios";
 import {
   PickupResponse,
+  Shipping,
+  ShippingDetails,
   ShippingMethod,
   ShippingResponse,
 } from "../dtos/shipping-dtos";
@@ -9,6 +11,9 @@ import {
   QuotePickupCostSchema,
   QuoteShippingCostSchema,
 } from "../zod-schemas/shipping-zod-schemas";
+import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
+import { PaginatedResult } from "@/modules/shared/dtos/paginated-result";
+import { apiAsset } from "@/modules/shared/util/url";
 
 export async function getShippingMethods(): Promise<ShippingMethod[]> {
   const { data } = await axios.get<OkResponse<ShippingMethod[]>>(
@@ -41,6 +46,30 @@ export async function getPickupQuotation(params: QuotePickupCostSchema) {
         type: "pickup" satisfies PickupResponse["type"],
       },
     }
+  );
+
+  return data.data;
+}
+
+export async function getShippings({
+  criteria,
+}: ConfigWithCriteria = {}): Promise<PaginatedResult<Shipping>> {
+  const { data } = await axios.get<PaginatedResult<Shipping>>("/v1/shippings", {
+    params: criteria,
+  });
+
+  return {
+    ...data,
+    results: data.results.map((shipping) => ({
+      ...shipping,
+      tag: shipping.tag ? apiAsset(shipping.tag) : null,
+    })),
+  };
+}
+
+export async function getOneShipping(id: string): Promise<ShippingDetails> {
+  const { data } = await axios.get<OkResponse<ShippingDetails>>(
+    `/v1/shippings/${id}`
   );
 
   return data.data;

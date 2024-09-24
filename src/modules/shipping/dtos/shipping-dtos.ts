@@ -46,3 +46,90 @@ export interface PickupResponse {
     city: { id: string; name: string };
   };
 }
+
+export type ShippingStatus =
+  | "pending"
+  | "prepared"
+  | "imposible-to-prepare"
+  | "ready-to-collect"
+  | "in-distribution"
+  | "delivered"
+  | "canceled"
+  | "damaged"
+  | "imposible-to-deliver"
+  | "rejected";
+
+const statusMap: Record<ShippingStatus, string> = {
+  pending: "Pendiente",
+  prepared: "Preparados",
+  "imposible-to-prepare": "Imposibles de Preparar",
+  "ready-to-collect": "Listo para Colectar",
+  "in-distribution": "En Distribución",
+  delivered: "Entregado",
+  canceled: "Cancelado",
+  damaged: "Siniestrado",
+  "imposible-to-deliver": "Imposible de Entrega",
+  rejected: "Rechazados",
+} as const;
+
+export function mapShippingStatusToText(status: ShippingStatus): string {
+  return statusMap[status] ?? "---";
+}
+
+export type Shipping = {
+  id: string;
+  status: ShippingStatus;
+  shippingCost: number;
+  customerId: string;
+  createdAt: string;
+  tag: string | null;
+} & (
+  | { type: "pickup"; address: null; carrier: null }
+  | {
+      type: "shipping";
+      address: {
+        lineOne: string;
+        lineTwo?: string;
+        city: string;
+        postalCode: string;
+      };
+      carrier: string;
+    }
+);
+
+export type ShippingShipping = Extract<Shipping, { type: "shipping" }>;
+
+export interface ShippingDetails {
+  id: string;
+  status: ShippingStatus;
+  shippingCost: number;
+  shippingInfo: {
+    lineOne: string;
+    lineTwo: string | null;
+    city: string;
+    postalCode: string;
+    carrierId: string;
+    carrierName: string;
+  };
+  packages: {
+    productId: string;
+    productName: string;
+    productImage: string;
+    weightInGrams: number;
+    dimensions: {
+      widthInCentimeters: number;
+      heightInCentimeters: number;
+      lengthInCentimeters: number;
+    };
+    quantity: number;
+  }[];
+  order: {
+    id: string;
+    orderNumber: string;
+    subTotal: number;
+    shippingCost: number;
+    total: number;
+    createdAt: string;
+  };
+  tracking: { date: string; message: string; code: string }[];
+}

@@ -9,6 +9,7 @@ import StepFlow from "../components/StepFlow";
 import { useHomeDataQuery } from "../queries/home-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import ProductCard from "@/modules/products/components/ui/product-card-v2";
+import { Link } from "react-router-dom";
 import ImageSteps from "@/modules/design-ideas/components/image-steps";
 
 const Home = () => {
@@ -23,7 +24,10 @@ const Home = () => {
           <BannerAdSlider bannerAds={bannerAds} />
 
           {/* Instrucciones*/}
-          <div className="container">
+          <div className="container py-12 pt-16">
+            <h2 className="text-2xl font-semibold text-center mb-14">
+              ¿Cómo conseguir tus propios productos personalizados?
+            </h2>
             <ImageSteps />
             <StepFlow steps={stepsData} />
           </div>
@@ -58,7 +62,9 @@ const Home = () => {
                 </p>
               </div>
               <div className="mt-4 md:mt-0">
-                <Button>Ver Todos</Button>
+                <Link to="/tiendas">
+                  <Button type="button">Ver Todos</Button>
+                </Link>
               </div>
             </div>
           </div>

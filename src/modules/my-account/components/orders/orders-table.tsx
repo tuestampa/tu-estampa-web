@@ -3,18 +3,22 @@ import DataTable, {
 } from "@/modules/shared/components/data-display/data-table/data-table";
 import usePagination from "@/modules/shared/hooks/use-pagination";
 import { getOrdersQuery } from "../../queries/orders-queries";
-import { Order } from "../../dtos/orders";
+import { OrderListingDto } from "../../dtos/orders";
 import OrderStatusBadge from "@/modules/shared/components/ui/status-state-badge";
 import { formatDateddMMyyyy, formatMoney } from "@/modules/shared/lib";
 import CustomAvatar from "@/modules/shared/components/ui/custom-avatar";
+import PaymentStatusBadge from "@/modules/shared/components/ui/payment-status-badge";
+import OrderSheet from "./order-sheet";
+import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
+import { useState } from "react";
 
-const columns: DataTableColumnDef<Order>[] = [
+const columns: DataTableColumnDef<OrderListingDto>[] = [
   { headerName: "Referencia", field: "orderNumber" },
-  {
-    headerName: "Direccion",
-    render: (order) =>
-      order.address ? order.address.name : "Retira en tienda",
-  },
+  // {
+  //   headerName: "Direccion",
+  //   render: (order) =>
+  //     order.address ? order.address.name : "Retira en tienda",
+  // },
   {
     headerName: "Tienda",
     render: (order) => (
@@ -31,6 +35,10 @@ const columns: DataTableColumnDef<Order>[] = [
   {
     headerName: "Estado",
     render: (order) => <OrderStatusBadge status={order.status} />,
+  },
+  {
+    headerName: "Pago",
+    render: (order) => <PaymentStatusBadge status={order.payment.status} />,
   },
   {
     headerName: "Costo de Envio",
@@ -50,17 +58,37 @@ const OrdersTable = () => {
     criteria: {
       page: pagination.page,
       size: pagination.perPage,
+      sorts: [{ field: "createdAt", direction: "desc" }],
     },
     onSuccess: ({ total }) => pagination.setNumberOfItems(total),
   });
 
+  const [selectedOrder, setSelectedOrder] = useState<OrderListingDto | null>(
+    null
+  );
+  const { isOpen, close, open } = useDisclosure(true);
+
   return (
-    <DataTable
-      items={orders?.results ?? []}
-      columns={columns}
-      isLoading={ordersIsLoading}
-      pagination={pagination}
-    />
+    <>
+      <DataTable
+        items={orders?.results ?? []}
+        columns={columns}
+        isLoading={ordersIsLoading}
+        pagination={pagination}
+        onRowClick={(order) => {
+          setSelectedOrder(order);
+          open();
+        }}
+      />
+
+      {selectedOrder && (
+        <OrderSheet
+          open={isOpen}
+          onOpenChange={(shouldOpen) => (shouldOpen ? open() : close())}
+          orderId={selectedOrder.id}
+        />
+      )}
+    </>
   );
 };
 
