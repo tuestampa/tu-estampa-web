@@ -14,11 +14,11 @@ import { useState } from "react";
 
 const columns: DataTableColumnDef<OrderListingDto>[] = [
   { headerName: "Referencia", field: "orderNumber" },
-  {
-    headerName: "Direccion",
-    render: (order) =>
-      order.address ? order.address.name : "Retira en tienda",
-  },
+  // {
+  //   headerName: "Direccion",
+  //   render: (order) =>
+  //     order.address ? order.address.name : "Retira en tienda",
+  // },
   {
     headerName: "Tienda",
     render: (order) => (
