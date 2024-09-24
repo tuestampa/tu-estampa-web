@@ -12,16 +12,16 @@ const AddressCard: React.FC<AddressCardProps> = ({ className, address }) => {
   return (
     <div
       className={cn(
-        "flex flex-col min-h-56 bg-white rounded-md border shadow-md text-gray-500 p-4",
+        "flex flex-col min-h-56 bg-white rounded-md border shadow-md text-gray-500 p-4 sm:p-6",
         className
       )}
     >
-      <h3 className="flex items-center font-bold text-2xl mb-4">
-        <IoLocationOutline className="flex-shrink-0 mr-1" />
+      <h3 className="flex items-center font-bold text-lg sm:text-xl md:text-2xl mb-3 sm:mb-4">
+        <IoLocationOutline className="flex-shrink-0 mr-1 sm:mr-2" />
         {address.name}
       </h3>
 
-      <div className="text-sm space-y-3">
+      <div className="text-sm sm:text-base space-y-2 sm:space-y-3 md:space-y-4">
         <div>
           <p className="font-semibold">Dirección</p>
           <p>{address.lineOne}</p>
@@ -43,10 +43,15 @@ const AddressCard: React.FC<AddressCardProps> = ({ className, address }) => {
           </p>
         </div>
       </div>
-      <div className="flex items-center justify-end cursor-pointer text-primary mt-auto">
-        <Button type="button" variant="ghost">
-          <IoPencilSharp className="mr-1" />
-          Editar
+
+      <div className="flex items-center justify-end mt-auto pt-3 sm:pt-4">
+        <Button
+          type="button"
+          variant="ghost"
+          className="text-primary flex items-center"
+        >
+          <IoPencilSharp className="mr-1 sm:mr-2" />
+          <span className="text-xs sm:text-sm">Editar</span>
         </Button>
       </div>
     </div>

@@ -35,7 +35,7 @@ const ProfilePasswordForm = () => {
     ),
     onSuccess: () => {
       toast({
-        title: "Contraseña actualizado.",
+        title: "Contraseña actualizada.",
         description: "Se actualizó la contraseña correctamente!",
       });
       form.reset(defaultProfilePasswordValues());
@@ -49,12 +49,12 @@ const ProfilePasswordForm = () => {
   return (
     <Form {...form}>
       <form onSubmit={handleSubmit}>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormField
             control={form.control}
             name="password"
             render={({ field }) => (
-              <FormItem className="col-span-2">
+              <FormItem className="col-span-1 sm:col-span-2">
                 <FormLabel>Contraseña actual</FormLabel>
                 <FormControl>
                   <Input
@@ -102,7 +102,7 @@ const ProfilePasswordForm = () => {
             )}
           />
 
-          <div className="col-span-2 flex justify-end">
+          <div className="col-span-1 sm:col-span-2 flex justify-end">
             <Button type="submit" isLoading={updatePasswordMutation.isPending}>
               Guardar
             </Button>

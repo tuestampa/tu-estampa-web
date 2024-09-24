@@ -68,136 +68,134 @@ const AddressesCreate = () => {
   }
 
   return (
-    <>
-      <div>
-        <SectionTitle>Añadir nueva direccion</SectionTitle>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nombre de la dirección</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="name"
-                        placeholder="Ej: Casa de mi madre..."
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="postalCode"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Código Postal</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Ingrese el código postal..."
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="lineOne"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Direccion</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="address"
-                        placeholder="Ingrese la direccion..."
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="lineTwo"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Calle</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Ingrese el nombre de la calle..."
-                        {...field}
-                        value={field.value === null ? "" : field.value}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="countryId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Pais</FormLabel>
-                    <FormControl>
-                      <Select
-                        defaultValue={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Seleccione el pais" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="e4d06d1f-6cb7-4f4b-b2b4-94ae0164bc17">
-                            Argentina
-                          </SelectItem>
-                          <SelectItem value="e4d06d1f-6cb7-4f4b-b2b4-94ae0164bc18">
-                            Venezuela
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="city"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Ingrese Ciudad</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="address"
-                        placeholder="Ingrese la ciudad..."
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+    <div>
+      <SectionTitle>Añadir nueva direccion</SectionTitle>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nombre de la dirección</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="name"
+                      placeholder="Ej: Casa de mi madre..."
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="postalCode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Código Postal</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder="Ingrese el código postal..."
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="lineOne"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Direccion</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="address"
+                      placeholder="Ingrese la direccion..."
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="lineTwo"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Calle</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Ingrese el nombre de la calle..."
+                      {...field}
+                      value={field.value === null ? "" : field.value}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="countryId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Pais</FormLabel>
+                  <FormControl>
+                    <Select
+                      defaultValue={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Seleccione el pais" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="e4d06d1f-6cb7-4f4b-b2b4-94ae0164bc17">
+                          Argentina
+                        </SelectItem>
+                        <SelectItem value="e4d06d1f-6cb7-4f4b-b2b4-94ae0164bc18">
+                          Venezuela
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="city"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Ingrese Ciudad</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="address"
+                      placeholder="Ingrese la ciudad..."
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
-            <div className="flex justify-end">
-              <Button type="submit" disabled={createAddressMutation.isPending}>
-                Añadir Direccion
-              </Button>
-            </div>
-          </form>
-        </Form>
-      </div>
-    </>
+          <div className="flex justify-end">
+            <Button type="submit" disabled={createAddressMutation.isPending}>
+              Añadir Direccion
+            </Button>
+          </div>
+        </form>
+      </Form>
+    </div>
   );
 };
 

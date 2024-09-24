@@ -119,9 +119,9 @@ const Checkout = () => {
   }
 
   return (
-    <div className="container flex items-start space-x-3">
+    <div className="container flex flex-col md:flex-row items-start space-y-4 md:space-y-0 md:space-x-3">
       <Form {...form}>
-        <form className="w-1/2" onSubmit={handleSubmit}>
+        <form className="w-full md:w-1/2" onSubmit={handleSubmit}>
           <Card>
             <CardHeader className="py-0 pt-6">
               <SectionTitle variant="black">Datos de contacto</SectionTitle>
@@ -159,7 +159,7 @@ const Checkout = () => {
               </SectionTitle>
             </CardHeader>
 
-            <CardContent className="grid grid-cols-2 gap-3">
+            <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <FormField
                 control={form.control}
                 name="firstName"
@@ -243,7 +243,7 @@ const Checkout = () => {
                         className="grid grid-cols-2"
                       >
                         {shippingOptions.map((option) => (
-                          <div key={option.type} className="w-full">
+                          <div key={option.type} className="w-full md:w-auto">
                             <RadioGroupItem
                               value={option.type}
                               id={option.type}
@@ -368,7 +368,7 @@ const Checkout = () => {
         </form>
       </Form>
 
-      <Card className="w-1/2">
+      <Card className="w-full md:w-1/2">
         <CardHeader>
           <SectionTitle variant="black">Tu pedido</SectionTitle>
         </CardHeader>
@@ -406,7 +406,7 @@ const Checkout = () => {
             <img
               src={shoppingCart.product.image}
               alt=""
-              className="border rounded-md shadow"
+              className="w-full md:w-auto border rounded-md shadow"
             />
           </div>
 
@@ -425,7 +425,7 @@ const Checkout = () => {
             </div>
           </div>
 
-          <div className="mt-3 flex justify-between text-xl">
+          <div className="mt-3 flex flex-col md:flex-row justify-between text-xl">
             <p>Total</p>
             <p>
               {formatMoney(

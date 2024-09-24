@@ -58,7 +58,7 @@ const ProfileDataForm = () => {
   return (
     <Form {...form}>
       <form onSubmit={handleSubmit}>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormField
             control={form.control}
             name="firstName"
@@ -110,7 +110,7 @@ const ProfileDataForm = () => {
             />
           </div>
 
-          <div className="col-span-2 flex justify-end">
+          <div className="col-span-1 sm:col-span-2 flex justify-end">
             <Button type="submit">Guardar</Button>
           </div>
         </div>

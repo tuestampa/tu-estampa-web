@@ -8,6 +8,14 @@ import { FeaturedStoreDto } from "../dtos/home.dtos";
 SwiperCore.use([Navigation]);
 
 const swiperBreakpoints = {
+  160: {
+    slidesPerView: 1,
+    spaceBetween: 5,
+  },
+  320: {
+    slidesPerView: 1,
+    spaceBetween: 10,
+  },
   640: {
     slidesPerView: 1,
     spaceBetween: 20,

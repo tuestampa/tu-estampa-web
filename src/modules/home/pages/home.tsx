@@ -10,6 +10,7 @@ import { useHomeDataQuery } from "../queries/home-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import ProductCard from "@/modules/products/components/ui/product-card-v2";
 import { Link } from "react-router-dom";
+import ImageSteps from "@/modules/design-ideas/components/image-steps";
 
 const Home = () => {
   // TODO: show loading skeleton
@@ -24,6 +25,7 @@ const Home = () => {
 
           {/* Instrucciones*/}
           <div className="container">
+            <ImageSteps />
             <StepFlow steps={stepsData} />
           </div>
 
