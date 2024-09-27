@@ -35,6 +35,18 @@ export function formatDateddMMyyyy(date: Parameters<typeof formatDate>[0]) {
   return formatDate(date, "dd/MM/yyyy");
 }
 
+export function formatDowMonthYear(date: string | number | Date) {
+  return (
+    format(date, "EEEE") +
+    " " +
+    format(date, "dd") +
+    " " +
+    format(date, "MMMM") +
+    "de " +
+    format(date, "yyyy")
+  );
+}
+
 export const THREE_MB_SIZE = 1024 * 1024 * 3; // 3MB
 
 export const FORM_ACCEPTED_IMAGE_TYPES = [

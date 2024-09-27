@@ -58,6 +58,7 @@ export type ProductDetail = {
   isFavorite: boolean;
   categories: { id: string; name: string }[];
   discount: Discount | null;
+  storeId: string;
 } & (
   | {
       readonly type: "simple";

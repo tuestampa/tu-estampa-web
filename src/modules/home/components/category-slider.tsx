@@ -5,6 +5,7 @@ import { Navigation } from "swiper/modules";
 import { Button } from "@/modules/shared/components/ui/button";
 import { CategoryDto } from "../dtos/home.dtos";
 import { Link } from "react-router-dom";
+import { slugify } from "@/modules/shared/lib";
 
 SwiperCore.use([Navigation]);
 
@@ -61,7 +62,10 @@ const CategorySlider = ({ categories }: CategorySliderProps) => {
               key={category.id}
               className="bg-white rounded-md overflow-hidden"
             >
-              <Link to={`/comprar/${category.id}`} className="block">
+              <Link
+                to={`/comprar/${slugify(category.name)}/${category.id}`}
+                className="block"
+              >
                 <span className="block px-2 py-1 text-sm md:text-lg text-black border-b">
                   {category.name}
                 </span>
@@ -69,7 +73,7 @@ const CategorySlider = ({ categories }: CategorySliderProps) => {
                   <img
                     src={category.image}
                     alt={category.name}
-                    className="w-full h-56 md:h-80 lg:h-80 object-cover"
+                    className="aspect-[3/4] object-cover"
                   />
                 </div>
               </Link>

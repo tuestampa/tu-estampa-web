@@ -9,6 +9,7 @@ export interface ShoppingCartState {
   initiated: boolean;
   init: (data: ShoppingCartSchema) => void;
   updateShippingCost: (shippingCost: number) => void;
+  reset: () => void;
 }
 
 export const useShoppingCartStore = create<ShoppingCartState>((set) => ({
@@ -17,4 +18,6 @@ export const useShoppingCartStore = create<ShoppingCartState>((set) => ({
   init: (data) => set({ shoppingCart: data, initiated: true }),
   updateShippingCost: (shippingCost) =>
     set((state) => ({ shoppingCart: { ...state.shoppingCart, shippingCost } })),
+  reset: () =>
+    set({ shoppingCart: defaultShoppingCartValues(), initiated: false }),
 }));

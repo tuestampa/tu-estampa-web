@@ -5,9 +5,6 @@ import step3 from "@/assets/3.svg";
 const ImageSteps = () => {
   return (
     <>
-      <div className="text-center text-2xl font-bold mb-10 mt-10">
-        <p>Como conseguir tus propios productos personalizados</p>
-      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 justify-items-center mt-4">
         <div className="flex justify-center items-center">
           <img

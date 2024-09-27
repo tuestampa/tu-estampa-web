@@ -2,7 +2,6 @@ import logoWithText from "@/assets/logo_with_text.png";
 import { useAuth } from "@/modules/auth/context/auth-context";
 import { Input } from "@/modules/shared/components/ui/input";
 import { IoMdCart } from "react-icons/io";
-import { IoMdNotifications } from "react-icons/io";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,10 +14,10 @@ import { Link } from "react-router-dom";
 import { Button } from "../ui/button";
 
 const TopSearchBar = () => {
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout, user } = useAuth();
 
   return (
-    <div className="flex items-center h-16 px-4 sm:px-6 lg:px-8">
+    <div className="flex items-center h-16">
       <Link to="/" className="flex-shrink-0">
         <img src={logoWithText} alt="Tu estampa" className="h-8 sm:h-10" />
       </Link>
@@ -28,15 +27,19 @@ const TopSearchBar = () => {
         placeholder="¿Qué estás buscando?"
       />
 
-      <div className="ml-auto flex items-center space-x-2">
+      <div className="ml-auto flex items-center space-x-3">
         {isAuthenticated ? (
           <>
-            <IoMdCart className="text-primary text-xl sm:text-2xl" />
-            <IoMdNotifications className="text-primary text-xl sm:text-2xl" />
+            <Link to="/checkout">
+              <IoMdCart className="text-primary text-xl sm:text-2xl" />
+            </Link>
+            {/* <IoMdNotifications className="text-primary text-xl sm:text-2xl" /> */}
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button>Mi Cuenta</Button>
+                <Button type="button" size="sm">
+                  {user ? `${user.firstName} ${user.lastName}` : "Mi cuenta"}
+                </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-40">
                 <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
