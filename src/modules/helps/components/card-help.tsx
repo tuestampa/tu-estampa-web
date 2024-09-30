@@ -1,4 +1,5 @@
 import React from "react";
+import { FaChevronRight } from "react-icons/fa";
 
 interface CardHelpProps {
   name: string;
@@ -16,7 +17,7 @@ const CardHelp: React.FC<CardHelpProps> = ({
   return (
     <div
       onClick={onClick}
-      className="bg-white sm:p-6 rounded-lg shadow-lg flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-4 cursor-pointer border-2 border-gray-200"
+      className="bg-white p-2 sm:p-4 rounded-lg shadow-lg cursor-pointer border-2 border-gray-200 hover:border-primary transition-colors duration-300 flex justify-between items-center"
     >
       <img
         src={icon}
@@ -27,6 +28,7 @@ const CardHelp: React.FC<CardHelpProps> = ({
         <h2 className="text-lg font-semibold text-gray-800">{name}</h2>
         <p className="text-gray-600 text-sm mt-1">{description}</p>
       </div>
+      <FaChevronRight className="text-gray-400" />
     </div>
   );
 };
