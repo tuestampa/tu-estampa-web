@@ -16,7 +16,7 @@ import {
 import { NavLink } from "react-router-dom";
 import { useDisclosure } from "../../../shared/hooks/use-disclosure";
 import { useAuth } from "@/modules/auth/context/auth-context";
-import { FaRegCreditCard, FaRegUser, FaShippingFast } from "react-icons/fa";
+import { FaRegUser, FaShippingFast } from "react-icons/fa";
 
 const links = [
   { uri: "/mi-cuenta/perfil", text: "Perfil", icon: <FaRegUser /> },
@@ -40,11 +40,6 @@ const links = [
     uri: "/mi-cuenta/preguntas",
     text: "Preguntas",
     icon: <FaRegCircleQuestion />,
-  },
-  {
-    uri: "/mi-cuenta/metodos-de-pago",
-    text: "Métodos de pago",
-    icon: <FaRegCreditCard />,
   },
 ];
 
