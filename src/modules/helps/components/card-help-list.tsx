@@ -11,7 +11,7 @@ const CardHelpList: React.FC<CardHelpListProps> = ({ name, onClick }) => {
       onClick={onClick}
       className="bg-white p-2 sm:p-4 rounded-lg shadow-lg cursor-pointer border-2 border-gray-200 hover:border-primary transition-colors duration-300 flex justify-between items-center"
     >
-      <h2 className="text-sm sm:text-lg font-semibold text-gray-400">{name}</h2>
+      <p className="text-sm sm:text-lg font-semibold text-gray-400">{name}</p>
       <FaChevronRight className="text-gray-400" />
     </div>
   );
