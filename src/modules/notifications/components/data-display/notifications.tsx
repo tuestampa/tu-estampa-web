@@ -80,6 +80,7 @@ const Notification = ({ notification }: { notification: NotificationDto }) => {
 };
 
 const Notifications = () => {
+  // TODO: infinite scroll
   const [notificationsResult] = useNotifications({
     criteria: {
       sorts: [
