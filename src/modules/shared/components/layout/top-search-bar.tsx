@@ -12,7 +12,7 @@ import {
 } from "@/modules/shared/components/ui/dropdown-menu";
 import { Link } from "react-router-dom";
 import { Button } from "../ui/button";
-import Notifications from "../data-display/notifications";
+import Notifications from "../../../notifications/components/data-display/notifications";
 
 const TopSearchBar = () => {
   const { isAuthenticated, logout, user } = useAuth();

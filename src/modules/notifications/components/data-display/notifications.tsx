@@ -1,0 +1,117 @@
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "../../../shared/components/ui/popover";
+import { useNotifications } from "../../queries/notification-queries";
+import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
+import {
+  Notification as NotificationDto,
+  NotificationType,
+} from "../../dtos/notifications-dto";
+import { match } from "ts-pattern";
+import { CiMoneyCheck1 } from "react-icons/ci";
+import { cn, formatDistanceEs } from "@/modules/shared/lib";
+import { LuClipboardList } from "react-icons/lu";
+import { FaShippingFast } from "react-icons/fa";
+import { Link } from "react-router-dom";
+import CircularSpinner from "@/modules/shared/components/ui/circular-spinner";
+import { MdNotifications, MdNotificationsActive } from "react-icons/md";
+
+const NotificationIcon = ({ type }: { type: NotificationType }) =>
+  match(type)
+    .with("payment-approved", () => (
+      <CiMoneyCheck1 className="text-2xl text-primary/60 leading-none mr-2" />
+    ))
+    .with("shipping-tracking-change", () => (
+      <FaShippingFast className="text-2xl text-primary/60 leading-none mr-2" />
+    ))
+    .with("order-placed", () => (
+      <LuClipboardList className="text-2xl text-primary/60 leading-none mr-2" />
+    ))
+    .with("order-status-change", () => (
+      <LuClipboardList className="text-2xl text-primary/60 leading-none mr-2" />
+    ))
+    .exhaustive();
+
+const Notification = ({ notification }: { notification: NotificationDto }) => {
+  const to = match(notification)
+    .with(
+      { type: "order-placed" },
+      (notification) =>
+        `/mi-cuenta/pedidos?orderNumber=${notification.content!.orderNumber}`
+    )
+    .with(
+      { type: "order-status-change" },
+      (notification) =>
+        `/mi-cuenta/pedidos?orderNumber=${notification.content!.orderNumber}`
+    )
+    .with(
+      { type: "payment-approved" },
+      (notification) =>
+        `/mi-cuenta/pedidos?orderNumber=${notification.content!.orderNumber}`
+    )
+    .with(
+      { type: "shipping-tracking-change" },
+      (notification) =>
+        `/mi-cuenta/envios?shippingId=${notification.content!.shippingId}`
+    )
+    .exhaustive();
+
+  return (
+    <Link
+      to={to}
+      className={cn(
+        "flex items-start p-2 border-b last-of-type:border-b-0",
+        !notification.isRead && "bg-primary/10"
+      )}
+    >
+      <NotificationIcon type={notification.type} />
+      <div className="">
+        <span className="block leading-none text-sm font-semibold mb-2">
+          {notification.title}
+        </span>
+        <span className="block leading-none text-xs text-gray-500">
+          {formatDistanceEs(notification.createdAt)}
+        </span>
+      </div>
+    </Link>
+  );
+};
+
+const Notifications = () => {
+  const [notificationsResult] = useNotifications({
+    criteria: {
+      sorts: [
+        { field: "isRead", direction: "asc" },
+        { field: "createdAt", direction: "desc" },
+      ],
+    },
+  });
+
+  return (
+    <QueryMatcher
+      queryResult={notificationsResult}
+      loadingFallback={<CircularSpinner className="text-2xl" />}
+    >
+      {({ results: notifications }) => (
+        <Popover>
+          <PopoverTrigger className="relative">
+            {notifications.some((noti) => noti.isRead) ? (
+              <MdNotificationsActive className="text-primary text-xl sm:text-2xl" />
+            ) : (
+              <MdNotifications className="text-primary text-xl sm:text-2xl" />
+            )}
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-72 p-0 overflow-hidden">
+            {notifications.map((notification) => (
+              <Notification key={notification.id} notification={notification} />
+            ))}
+          </PopoverContent>
+        </Popover>
+      )}
+    </QueryMatcher>
+  );
+};
+
+export default Notifications;
