@@ -12,6 +12,7 @@ import {
 } from "@/modules/shared/components/ui/dropdown-menu";
 import { Link } from "react-router-dom";
 import { Button } from "../ui/button";
+import Notifications from "../data-display/notifications";
 
 const TopSearchBar = () => {
   const { isAuthenticated, logout, user } = useAuth();
@@ -33,7 +34,7 @@ const TopSearchBar = () => {
             <Link to="/checkout">
               <IoMdCart className="text-primary text-xl sm:text-2xl" />
             </Link>
-            {/* <IoMdNotifications className="text-primary text-xl sm:text-2xl" /> */}
+            <Notifications />
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
