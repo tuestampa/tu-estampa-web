@@ -17,6 +17,10 @@ import { FaShippingFast } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import CircularSpinner from "@/modules/shared/components/ui/circular-spinner";
 import { MdNotifications, MdNotificationsActive } from "react-icons/md";
+import { useEffect } from "react";
+import { env } from "@/modules/shared/config/env";
+import { useAuth } from "@/modules/auth/context/auth-context";
+import { useToast } from "@/modules/shared/components/ui/use-toast";
 
 const NotificationIcon = ({ type }: { type: NotificationType }) =>
   match(type)
@@ -80,15 +84,45 @@ const Notification = ({ notification }: { notification: NotificationDto }) => {
 };
 
 const Notifications = () => {
+  const { user } = useAuth();
+  const userId = user!.id;
+  const { toast } = useToast();
+
   // TODO: infinite scroll
-  const [notificationsResult] = useNotifications({
+  // TODO: mark as read
+  const [notificationsResult, { invalidateQuery }] = useNotifications({
     criteria: {
-      sorts: [
-        { field: "isRead", direction: "asc" },
-        { field: "createdAt", direction: "desc" },
-      ],
+      sorts: [{ field: "createdAt", direction: "desc" }],
     },
   });
+
+  useEffect(() => {
+    const eventSource = new EventSource(
+      `${env.VITE_WEB_API_URL}/sse/notifications`
+    );
+
+    const handler = (event: MessageEvent) => {
+      const data: {
+        title: string;
+        type: NotificationType;
+        data: Record<string, any>;
+      } = JSON.parse(event.data);
+
+      invalidateQuery();
+
+      toast({
+        title: data.title,
+        className: "bg-primary text-white",
+      });
+    };
+
+    eventSource.addEventListener(userId, handler);
+
+    () => {
+      eventSource.close();
+      eventSource.removeEventListener(userId, handler);
+    };
+  }, [userId]);
 
   return (
     <QueryMatcher
@@ -105,6 +139,9 @@ const Notifications = () => {
             )}
           </PopoverTrigger>
           <PopoverContent align="end" className="w-72 p-0 overflow-hidden">
+            {notifications.length === 0 && (
+              <div className="p-2 text-center">No tienes notificaciones</div>
+            )}
             {notifications.map((notification) => (
               <Notification key={notification.id} notification={notification} />
             ))}

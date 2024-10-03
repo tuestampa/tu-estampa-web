@@ -6,7 +6,6 @@ import { PaginatedResult } from "@/modules/shared/dtos/paginated-result";
 export async function getNotifications({
   criteria,
 }: ConfigWithCriteria = {}): Promise<PaginatedResult<Notification>> {
-  await new Promise((res) => setTimeout(res, 2000));
   const { data } = await axios.get<PaginatedResult<Notification>>(
     "/v1/notifications",
     { params: criteria }
