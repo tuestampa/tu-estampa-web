@@ -13,10 +13,10 @@ import { useParams, useSearchParams } from "react-router-dom";
 
 const Products = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
-  const { categoryId } = useParams();
+  const { categoryId, search } = useParams();
   const [searchParams] = useSearchParams();
 
-  const search = searchParams.get("search");
+  // const search = searchParams.get("search");
   const searchFilters: Filter[] = search
     ? [{ field: "search", operator: "contains", value: search }]
     : [];

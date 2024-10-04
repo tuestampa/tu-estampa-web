@@ -9,7 +9,7 @@ import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 
 export function useProductsQuery({ criteria }: ConfigWithCriteria) {
   const key = ["products", criteria] as const;
-
+  console.log(criteria?.filters);
   return [
     useQuery({
       queryKey: key,
