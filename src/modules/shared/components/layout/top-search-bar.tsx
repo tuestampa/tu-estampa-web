@@ -62,11 +62,6 @@ const TopSearchBar = () => {
           </Link>
         )}
       </div>
-
-      <Input
-        className="block sm:hidden w-full mt-2"
-        placeholder="¿Qué estás buscando?"
-      />
     </div>
   );
 };
