@@ -18,13 +18,13 @@ const TopSearchBar = () => {
   const { isAuthenticated, logout, user } = useAuth();
 
   return (
-    <div className="flex items-center h-16">
+    <div className="flex items-center flex-wrap lg:flex-nowrap pt-2">
       <Link to="/" className="flex-shrink-0">
         <img src={logoWithText} alt="Tu estampa" className="h-8 sm:h-10" />
       </Link>
 
       <Input
-        className="hidden sm:block sm:w-64 md:w-[400px] lg:w-[600px] mx-auto"
+        className="order-1 lg:order-none w-full mt-3 lg:mx-3 lg:mt-0"
         placeholder="¿Qué estás buscando?"
       />
 
