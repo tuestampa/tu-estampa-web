@@ -61,7 +61,7 @@ const Notification = ({ notification }: { notification: NotificationDto }) => {
     .with(
       { type: "shipping-tracking-change" },
       (notification) =>
-        `/mi-cuenta/envios?shippingId=${notification.content!.shippingId}`
+        `/mi-cuenta/envios?id=${notification.content!.shippingId}`
     )
     .exhaustive();
 
@@ -92,7 +92,6 @@ const Notifications = () => {
   const { toast } = useToast();
 
   // TODO: infinite scroll
-  // TODO: mark as read
   const [notificationsResult, { invalidateQuery }] = useNotifications({
     criteria: {
       sorts: [{ field: "createdAt", direction: "desc" }],

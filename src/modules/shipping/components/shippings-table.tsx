@@ -9,6 +9,8 @@ import ShippingStatusBadge from "./shipping-status-badge";
 import ShippingDetailsDrawer from "./shipping-details-drawer";
 import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Filter } from "@/modules/shared/util/criteria";
 
 const columns: DataTableColumnDef<ShippingShipping>[] = [
   {
@@ -40,6 +42,18 @@ const columns: DataTableColumnDef<ShippingShipping>[] = [
 ];
 const ShippingsTable = () => {
   const pagination = usePagination();
+  const [searchParams] = useSearchParams();
+  const shippingId = searchParams.get("id");
+
+  const shippingIdFilter: Filter[] = shippingId
+    ? [
+        {
+          field: "id",
+          operator: "=",
+          value: shippingId,
+        },
+      ]
+    : [];
 
   const [{ data: shippings, isLoading: shippingsIsLoading }] =
     useShippingsQuery({
@@ -47,7 +61,10 @@ const ShippingsTable = () => {
         page: pagination.page,
         size: pagination.perPage,
         sorts: [{ field: "createdAt", direction: "desc" }],
-        filters: [{ field: "type", operator: "=", value: "shipping" }],
+        filters: [
+          { field: "type", operator: "=", value: "shipping" },
+          ...shippingIdFilter,
+        ],
       },
       onSuccess: ({ total }) => pagination.setNumberOfItems(total),
     });
