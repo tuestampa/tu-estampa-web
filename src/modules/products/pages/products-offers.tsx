@@ -39,7 +39,7 @@ const ProductsOffers = () => {
         />
 
         {/* FILTERS COLUMN */}
-        <ProductFilters className="row-start-3 mt-4 text-center lg:row-auto lg:mt-0 lg:text-left" />
+        <ProductFilters className="row-start-3 mt-4 lg:row-auto lg:mt-0" />
 
         {/* CONTENT COLUMNS */}
         <QueryMatcher queryResult={productsQueryResult}>

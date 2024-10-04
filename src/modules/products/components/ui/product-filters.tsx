@@ -23,18 +23,20 @@ const ProductFilters = ({
         <span className="font-semibold">Filtros</span>
       </div>
 
-      <QueryMatcher queryResult={productFiltersQueryResult}>
-        {(filters) =>
-          filters.map((filter) => (
-            <Filter
-              key={filter.label}
-              title={filter.label}
-              options={filter.options}
-              onOptionClick={(option) => onFilterClicked?.(option)}
-            />
-          ))
-        }
-      </QueryMatcher>
+      <div className="grid gap-y-5 gap-x-3 grid-cols-2 md:grid-cols-3 lg:grid-cols-1">
+        <QueryMatcher queryResult={productFiltersQueryResult}>
+          {(filters) =>
+            filters.map((filter) => (
+              <Filter
+                key={filter.label}
+                title={filter.label}
+                options={filter.options}
+                onOptionClick={(option) => onFilterClicked?.(option)}
+              />
+            ))
+          }
+        </QueryMatcher>
+      </div>
     </div>
   );
 };

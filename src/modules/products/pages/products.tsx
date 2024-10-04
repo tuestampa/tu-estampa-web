@@ -61,7 +61,7 @@ const Products = () => {
         {/* FILTERS COLUMN */}
         <ProductFilters
           onFilterClicked={handleFilterClick}
-          className="row-start-3 mt-4 text-center lg:row-auto lg:mt-0 lg:text-left"
+          className="row-start-3 mt-4 lg:row-auto lg:mt-0"
         />
 
         {/* CONTENT COLUMNS */}
