@@ -97,26 +97,25 @@ const Notifications = () => {
   });
 
   useEffect(() => {
-    // const eventSource = new EventSource(
-    //   `${env.VITE_WEB_API_URL}/sse/notifications`
-    // );
-    // const handler = (event: MessageEvent) => {
-    //   const data: {
-    //     title: string;
-    //     type: NotificationType;
-    //     data: Record<string, any>;
-    //   } = JSON.parse(event.data);
-    //   invalidateQuery();
-    //   toast({
-    //     title: data.title,
-    //     className: "bg-primary text-white",
-    //   });
-    // };
-    // eventSource.addEventListener(userId, handler);
-    // () => {
-    //   eventSource.close();
-    //   eventSource.removeEventListener(userId, handler);
-    // };
+    const eventSource = new EventSource(
+      `${env.VITE_WEB_API_URL}/sse/notifications`
+    );
+    const handler = (event: MessageEvent) => {
+      const data: {
+        title: string;
+        type: NotificationType;
+        data: Record<string, any>;
+      } = JSON.parse(event.data);
+      invalidateQuery();
+      toast({
+        title: data.title,
+      });
+    };
+    eventSource.addEventListener(userId, handler);
+    () => {
+      eventSource.close();
+      eventSource.removeEventListener(userId, handler);
+    };
   }, [userId]);
 
   return (
