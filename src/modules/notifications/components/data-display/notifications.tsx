@@ -22,6 +22,8 @@ import { env } from "@/modules/shared/config/env";
 import { useAuth } from "@/modules/auth/context/auth-context";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
 import { ReloadIcon } from "@radix-ui/react-icons";
+import { useMutation } from "@tanstack/react-query";
+import { markNotificationsAsRead } from "../../api/notifications-api";
 
 const NotificationIcon = ({ type }: { type: NotificationType }) =>
   match(type)
@@ -119,6 +121,11 @@ const Notifications = () => {
     };
   }, [userId]);
 
+  const markNotificationsAsReadMutation = useMutation({
+    mutationFn: markNotificationsAsRead,
+    onSuccess: invalidateQuery,
+  });
+
   return (
     <QueryMatcher
       queryResult={notificationsResult}
@@ -130,9 +137,19 @@ const Notifications = () => {
       )}
     >
       {({ results: notifications }) => (
-        <Popover>
+        <Popover
+          onOpenChange={(open) => {
+            if (!open || markNotificationsAsReadMutation.isPending) {
+              return;
+            }
+
+            markNotificationsAsReadMutation.mutate(
+              notifications.filter((n) => !n.isRead).map((n) => n.id)
+            );
+          }}
+        >
           <PopoverTrigger className="relative">
-            {notifications.some((noti) => noti.isRead) ? (
+            {notifications.some((noti) => !noti.isRead) ? (
               <MdNotificationsActive className="text-primary text-xl sm:text-2xl" />
             ) : (
               <MdNotifications className="text-primary text-xl sm:text-2xl" />

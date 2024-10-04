@@ -14,7 +14,6 @@ export function useNotifications({ criteria }: ConfigWithCriteria = {}) {
     useQuery({
       queryKey: key,
       queryFn: () => getNotifications({ criteria }),
-      refetchOnWindowFocus: false,
     }),
     { key, invalidateQuery },
   ] as const;

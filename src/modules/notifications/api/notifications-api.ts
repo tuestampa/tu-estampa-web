@@ -13,3 +13,9 @@ export async function getNotifications({
 
   return data;
 }
+
+export async function markNotificationsAsRead(ids: string[]): Promise<void> {
+  await axios.post("/v1/notifications/mark-as-read", {
+    ids,
+  });
+}
