@@ -42,7 +42,7 @@ const Products = () => {
 
   return (
     <div className="container">
-      <div className="grid grid-cols-[290px_1fr]">
+      <div className="grid grid-cols-[290px_minmax(0,_1fr)]">
         {/* RESULTS COUNT COLUMN */}
         <div className="flex items-center">
           <p className="text-xs text-gray-600">
