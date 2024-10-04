@@ -7,16 +7,29 @@ import QueryMatcher from "@/modules/shared/components/data-display/query-matcher
 import { cn } from "@/modules/shared/lib";
 import Pagination from "@/modules/shared/components/data-display/pagination";
 import { useCallback, useState } from "react";
-import { StrictCriteria } from "@/modules/shared/util/criteria";
+import { Filter, StrictCriteria } from "@/modules/shared/util/criteria";
 import { ProductFilterOption } from "../dtos/product-dtos";
+import { useParams, useSearchParams } from "react-router-dom";
 
 const Products = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
+  const { categoryId } = useParams();
+  const [searchParams] = useSearchParams();
+
+  const search = searchParams.get("search");
+  const searchFilters: Filter[] = search
+    ? [{ field: "search", operator: "contains", value: search }]
+    : [];
+
+  const categoryFilters: Filter[] = categoryId
+    ? [{ field: "category.id", operator: "=", value: categoryId }]
+    : [];
+
   const [criteria, setCriteria] = useState<StrictCriteria>({
     size: 12,
     page: 1,
     sorts: [{ field: "createdAt", direction: "desc" }],
-    filters: [],
+    filters: [...searchFilters, ...categoryFilters],
   });
 
   const setCurrentPage = useCallback((page: number) => {
