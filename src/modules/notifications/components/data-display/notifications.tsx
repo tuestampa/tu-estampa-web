@@ -21,6 +21,7 @@ import { useEffect } from "react";
 import { env } from "@/modules/shared/config/env";
 import { useAuth } from "@/modules/auth/context/auth-context";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
+import { ReloadIcon } from "@radix-ui/react-icons";
 
 const NotificationIcon = ({ type }: { type: NotificationType }) =>
   match(type)
@@ -122,6 +123,11 @@ const Notifications = () => {
     <QueryMatcher
       queryResult={notificationsResult}
       loadingFallback={<CircularSpinner className="text-2xl" />}
+      errorFallback={({ refetch }) => (
+        <button type="button" onClick={refetch}>
+          <ReloadIcon className="h-5 w-5 text-primary" />
+        </button>
+      )}
     >
       {({ results: notifications }) => (
         <Popover>
