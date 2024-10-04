@@ -36,7 +36,13 @@ const footerMenus = [
 
 const FooterMenu = ({ className, ...props }: FooterMenuProps) => {
   return (
-    <div className={cn("flex py-10", className)} {...props}>
+    <div
+      className={cn(
+        "py-10 grid gap-y-4 gap-x-3 sm:grid-cols-2 lg:grid-cols-4",
+        className
+      )}
+      {...props}
+    >
       {footerMenus.map((menu) => (
         <FooterMenuLinkList
           key={menu.title}
