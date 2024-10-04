@@ -36,18 +36,24 @@ const Home = () => {
           <CategorySlider categories={categories} />
 
           {/* Banner y Categorias*/}
-          <div
-            style={{
-              backgroundImage:
-                "linear-gradient(90deg, #8725E8 50%, rgba(255,255,255,1) 50%)",
-            }}
-          >
-            <div className="container flex flex-col lg:flex-row">
+          <div className="lg:bg-banner-and-categories">
+            <div className="container hidden lg:flex flex-col lg:flex-row">
               <CustomCard
                 title="Convierte tus ideas en productos premium y comienza a vender en minutos."
                 parraph="Personaliza más de 300 productos."
                 text="Tus clientes sólo tienen que hacer sus pedidos en nuestra tienda. Nosotros procesamos y enviamos los productos bajo tu marca."
               />
+              <CustomCategorites />
+            </div>
+
+            <div className="container lg:hidden bg-primary">
+              <CustomCard
+                title="Convierte tus ideas en productos premium y comienza a vender en minutos."
+                parraph="Personaliza más de 300 productos."
+                text="Tus clientes sólo tienen que hacer sus pedidos en nuestra tienda. Nosotros procesamos y enviamos los productos bajo tu marca."
+              />
+            </div>
+            <div className="container lg:hidden">
               <CustomCategorites />
             </div>
           </div>
