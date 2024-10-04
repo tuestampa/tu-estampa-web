@@ -24,7 +24,7 @@ const TopSearchBar = () => {
       </Link>
 
       <Input
-        className="order-1 lg:order-none w-full mt-3 lg:mx-3 lg:mt-0"
+        className="order-1 lg:order-none w-full max-w-[600px] mt-3 lg:mt-0 lg:mx-auto"
         placeholder="¿Qué estás buscando?"
       />
 
