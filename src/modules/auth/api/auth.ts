@@ -39,3 +39,8 @@ export async function registerStore(
 ): Promise<void> {
   await originalAxios.post(`${env.VITE_STORES_API_URL}/v1/auth/register`, data);
 }
+
+export async function verifyEmail(data: { token: string }) {
+  // await new Promise((res) => setTimeout(res, 2000));
+  await axios.post("/v1/auth/verify-email", data);
+}

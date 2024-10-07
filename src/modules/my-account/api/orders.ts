@@ -37,6 +37,7 @@ export async function getOneOrder(orderId: string): Promise<OrderDetails> {
     items: data.data.items.map((item) => ({
       ...item,
       productImage: apiAsset(item.productImage),
+      logo: apiAsset(item.logo),
     })),
     store: {
       id: data.data.store.id,

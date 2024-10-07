@@ -14,6 +14,13 @@ import { Link } from "react-router-dom";
 import { useOneOrderQuery } from "../../queries/orders-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { match } from "ts-pattern";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/modules/shared/components/ui/tooltip";
+import { CiImageOn } from "react-icons/ci";
 
 export interface OrderSheetProps {
   open: boolean;
@@ -111,8 +118,24 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                   {order.items.map((item) => (
                     <div
                       key={item.itemNumber}
-                      className="grid grid-cols-[minmax(0,_1fr)_100px_75px]"
+                      className="grid grid-cols-[25px_minmax(0,_1fr)_100px_75px]"
                     >
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <a
+                              href={item.logo}
+                              target="_blank"
+                              className="cursor-pointer"
+                            >
+                              <CiImageOn className="text-xl" />
+                            </a>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Ver logo</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
                       <span className="block truncate">{item.productName}</span>
                       <span className="block truncate">
                         {item.quantity} u. &times;{" "}
