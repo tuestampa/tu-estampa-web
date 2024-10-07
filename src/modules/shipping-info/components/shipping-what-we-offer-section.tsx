@@ -28,17 +28,17 @@ const offerWidgetsInfo = [
 
 const ShippingWhatWeOfferSection = () => {
   return (
-    <div className="bg-primary text-white py-8 sm:py-12 md:py-16">
-      <div className="container px-4 sm:px-6 md:px-8">
-        <h3 className="text-2xl sm:text-3xl font-semibold mb-2 sm:mb-3">
+    <section className="bg-primary text-white py-8 sm:py-12 md:py-16 lg:py-20">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <h3 className="text-2xl sm:text-3xl lg:text-4xl font-semibold mb-2 sm:mb-3 lg:mb-4">
           ¿Qué ofrecemos?
         </h3>
-        <p className="text-sm sm:text-base md:text-lg mb-6 sm:mb-8 md:mb-10">
+        <p className="text-sm sm:text-base lg:text-lg mb-6 sm:mb-8 lg:mb-12 max-w-3xl">
           Te aportamos toda la información y las herramientas tecnológicas que
           necesitas para que tu operación sea más inteligente y escale al
           próximo nivel.
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 md:gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
           {offerWidgetsInfo.map((info) => (
             <ShippingInfoOfferWidget
               key={info.title}
@@ -50,7 +50,7 @@ const ShippingWhatWeOfferSection = () => {
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 
