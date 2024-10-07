@@ -28,12 +28,14 @@ import Orders from "../my-account/pages/orders/orders";
 import StoreProducts from "../products/pages/store-products";
 import Stores from "../stores/pages/stores";
 import PostPayment from "../checkout/pages/post-payment";
+import VerifyEmail from "../auth/pages/verify-email";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
     <>
       <Route path="/" element={<AppLayout />}>
         <Route path="" element={<Home />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/envios" element={<ShippingInfo />} />
         <Route path="/ofertas" element={<ProductsOffers />} />
         <Route path="/comprar" element={<Products />} />
