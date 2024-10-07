@@ -24,6 +24,7 @@ import { useToast } from "@/modules/shared/components/ui/use-toast";
 import { ReloadIcon } from "@radix-ui/react-icons";
 import { useMutation } from "@tanstack/react-query";
 import { markNotificationsAsRead } from "../../api/notifications-api";
+import { ScrollArea } from "@/modules/shared/components/ui/scroll-area";
 
 const NotificationIcon = ({ type }: { type: NotificationType }) =>
   match(type)
@@ -154,13 +155,22 @@ const Notifications = () => {
               <MdNotifications className="text-primary text-xl sm:text-2xl" />
             )}
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-72 p-0 overflow-hidden">
-            {notifications.length === 0 && (
-              <div className="p-2 text-center">No tienes notificaciones</div>
-            )}
-            {notifications.map((notification) => (
-              <Notification key={notification.id} notification={notification} />
-            ))}
+          <PopoverContent
+            align="end"
+            // className="w-72 p-0 overflow-hidden"
+            asChild
+          >
+            <ScrollArea className="h-72 w-72 p-0 overflow-hidden rounded-md border">
+              {notifications.length === 0 && (
+                <div className="p-2 text-center">No tienes notificaciones</div>
+              )}
+              {notifications.map((notification) => (
+                <Notification
+                  key={notification.id}
+                  notification={notification}
+                />
+              ))}
+            </ScrollArea>
           </PopoverContent>
         </Popover>
       )}
