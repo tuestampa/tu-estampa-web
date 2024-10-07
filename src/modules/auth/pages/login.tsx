@@ -11,6 +11,12 @@ import { FcGoogle } from "react-icons/fc"; // Importa el ícono de Google
 import { Link } from "react-router-dom";
 import LoginForm from "../components/forms/login-form";
 import { useGoogleLogin } from "@react-oauth/google";
+import { env } from "@/modules/shared/config/env";
+
+const GoToStoresLogin = () => {
+  window.location.href = env.VITE_STORES_SITE_LOGIN_URL;
+  return null;
+};
 
 const Login = () => {
   const loginWithGoogle = useGoogleLogin({
@@ -52,7 +58,8 @@ const Login = () => {
         </TabsContent>
 
         <TabsContent value="store">
-          <h2>The stores form</h2>
+          {/* <h2>The stores form</h2> */}
+          <GoToStoresLogin />
         </TabsContent>
       </Tabs>
 
