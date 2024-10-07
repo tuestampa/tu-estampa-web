@@ -81,6 +81,10 @@ module.exports = {
       spacing: {
         sidebar: "290px",
       },
+      backgroundImage: {
+        "banner-and-categories":
+          "linear-gradient(90deg, #8725E8 50%, rgba(255,255,255,1) 50%)",
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],

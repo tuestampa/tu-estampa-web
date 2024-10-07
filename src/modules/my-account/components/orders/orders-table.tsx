@@ -11,6 +11,7 @@ import PaymentStatusBadge from "@/modules/shared/components/ui/payment-status-ba
 import OrderSheet from "./order-sheet";
 import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 const columns: DataTableColumnDef<OrderListingDto>[] = [
   { headerName: "Referencia", field: "orderNumber" },
@@ -53,11 +54,22 @@ const columns: DataTableColumnDef<OrderListingDto>[] = [
 
 const OrdersTable = () => {
   const pagination = usePagination();
+  const [searchParams] = useSearchParams();
+  const orderNumber = searchParams.get("orderNumber");
 
   const { data: orders, isLoading: ordersIsLoading } = getOrdersQuery({
     criteria: {
       page: pagination.page,
       size: pagination.perPage,
+      filters: orderNumber
+        ? [
+            {
+              field: "orderNumber",
+              operator: "=",
+              value: orderNumber,
+            },
+          ]
+        : [],
       sorts: [{ field: "createdAt", direction: "desc" }],
     },
     onSuccess: ({ total }) => pagination.setNumberOfItems(total),

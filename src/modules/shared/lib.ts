@@ -1,6 +1,7 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { format } from "date-fns";
+import { format, formatDistance } from "date-fns";
+import { es } from "date-fns/locale";
 import { PaginatedResult } from "./dtos/paginated-result";
 import { Criteria } from "./util/criteria";
 
@@ -37,14 +38,18 @@ export function formatDateddMMyyyy(date: Parameters<typeof formatDate>[0]) {
 
 export function formatDowMonthYear(date: string | number | Date) {
   return (
-    format(date, "EEEE") +
+    format(date, "EEEE", { locale: es }) +
     " " +
     format(date, "dd") +
     " " +
-    format(date, "MMMM") +
+    format(date, "MMMM", { locale: es }) +
     "de " +
     format(date, "yyyy")
   );
+}
+
+export function formatDistanceEs(date: string | number | Date) {
+  return formatDistance(date, new Date(), { addSuffix: true, locale: es });
 }
 
 export const THREE_MB_SIZE = 1024 * 1024 * 3; // 3MB

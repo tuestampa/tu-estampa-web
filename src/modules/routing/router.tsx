@@ -21,7 +21,6 @@ import AddressesCreate from "../my-account/pages/addresses/addresses-create";
 import Help from "../helps/pages/help";
 import Conversations from "../my-account/pages/conversations/conversations";
 import Favorites from "../my-account/pages/favorites/favorites";
-import PaymentMethods from "../my-account/pages/payment-methods/payments-methods";
 import Shipping from "../my-account/pages/shipping/shipping";
 import ProductDetails from "../products/pages/product-details";
 import Checkout from "../checkout/pages/checkout";
@@ -75,7 +74,6 @@ export const router = createBrowserRouter(
           <Route path="preguntas" element={<Conversations />} />
           <Route path="mis-envios" element={<Shipping />} />
           <Route path="favoritos" element={<Favorites />} />
-          <Route path="metodos-de-pago" element={<PaymentMethods />} />
         </Route>
 
         <Route path="" element={<AuthLayout />}>

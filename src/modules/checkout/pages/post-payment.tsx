@@ -46,7 +46,9 @@ const PostPayment = () => {
           ))
           .exhaustive()}
 
-        <Link to={`/orders/${parsedQuerySchema.data.orderNumber}`}>
+        <Link
+          to={`/mi-cuenta/pedidos?orderNumber=${parsedQuerySchema.data.orderNumber}`}
+        >
           <Button type="button" variant="link">
             Ir al pedido
           </Button>

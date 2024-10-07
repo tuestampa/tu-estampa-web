@@ -10,22 +10,58 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/modules/shared/components/ui/dropdown-menu";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
+import Notifications from "../../../notifications/components/data-display/notifications";
+import { useState } from "react";
+import { useToast } from "../ui/use-toast";
+
+const TopSearchBarInput = () => {
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [search, setSearch] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (search.length < 2) {
+      toast({
+        title: "Búsqueda",
+        description: "Ingresa al menos 2 caracteres",
+      });
+      return;
+    }
+
+    setSearch("");
+
+    navigate(`/comprar?search=${encodeURIComponent(search)}`);
+  };
+
+  return (
+    <form
+      className="order-1 lg:order-none w-full max-w-[600px] mt-3 lg:mt-0 lg:mx-auto"
+      onSubmit={handleSubmit}
+    >
+      <Input
+        placeholder="¿Qué estás buscando?"
+        required
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+    </form>
+  );
+};
 
 const TopSearchBar = () => {
   const { isAuthenticated, logout, user } = useAuth();
 
   return (
-    <div className="flex items-center h-16">
+    <div className="flex items-center flex-wrap lg:flex-nowrap pt-2">
       <Link to="/" className="flex-shrink-0">
         <img src={logoWithText} alt="Tu estampa" className="h-8 sm:h-10" />
       </Link>
 
-      <Input
-        className="hidden sm:block sm:w-64 md:w-[400px] lg:w-[600px] mx-auto"
-        placeholder="¿Qué estás buscando?"
-      />
+      <TopSearchBarInput />
 
       <div className="ml-auto flex items-center space-x-3">
         {isAuthenticated ? (
@@ -33,7 +69,7 @@ const TopSearchBar = () => {
             <Link to="/checkout">
               <IoMdCart className="text-primary text-xl sm:text-2xl" />
             </Link>
-            {/* <IoMdNotifications className="text-primary text-xl sm:text-2xl" /> */}
+            <Notifications />
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -61,11 +97,6 @@ const TopSearchBar = () => {
           </Link>
         )}
       </div>
-
-      <Input
-        className="block sm:hidden w-full mt-2"
-        placeholder="¿Qué estás buscando?"
-      />
     </div>
   );
 };

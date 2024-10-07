@@ -22,9 +22,9 @@ const ProductsOffers = () => {
 
   return (
     <div className="container">
-      <div className="grid grid-cols-[290px_1fr]">
+      <div className="grid grid-cols-1 lg:grid-cols-[290px_minmax(0,_1fr)]">
         {/* RESULTS COUNT COLUMN */}
-        <div className="flex items-center">
+        <div className="hidden lg:flex lg:items-center">
           <p className="text-xs text-gray-600">
             {productsQueryResult.data?.total} resultados
           </p>
@@ -39,7 +39,7 @@ const ProductsOffers = () => {
         />
 
         {/* FILTERS COLUMN */}
-        <ProductFilters />
+        <ProductFilters className="row-start-3 mt-4 lg:row-auto lg:mt-0" />
 
         {/* CONTENT COLUMNS */}
         <QueryMatcher queryResult={productsQueryResult}>
