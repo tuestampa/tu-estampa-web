@@ -1,15 +1,13 @@
-import StepFlow from "@/modules/home/components/StepFlow";
 import BannerAdSlider from "@/modules/home/components/banner-ad-slider";
-import { stepsideasData } from "@/modules/home/data/steepsdata";
 import Advertisements from "../components/advertisements";
 import Imagepreview from "../components/image-preview";
-import ImageSteps from "../components/image-steps";
 import CustomCard from "@/modules/home/components/CustomCard";
 import FrequentQuestions from "../components/frequent-questions";
 import SliderPreview from "../components/slider-preview";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { useHelpQuery } from "@/modules/helps/queries/help-queries";
 import { useHomeDataQuery } from "@/modules/home/queries/home-queries";
+import CombinedSteps from "@/modules/home/components/steeps";
 const DesignIdeas = () => {
   const [homeDataResult] = useHomeDataQuery();
 
@@ -26,10 +24,9 @@ const DesignIdeas = () => {
       </QueryMatcher>
 
       <div className="container">
-        <ImageSteps />
-        <StepFlow steps={stepsideasData} />
+        <CombinedSteps />
       </div>
-      <div className="container flex">
+      <div className="container mx-auto px-4 flex flex-col md:flex-row">
         <Advertisements />
         <Imagepreview />
       </div>
@@ -40,26 +37,32 @@ const DesignIdeas = () => {
         <h2 className=" text-2xl text-center font-bold mt-10 mb-10 p-6">
           ¡Atrévete a personalizar regalos y sorprende a tus seres queridos!
         </h2>
-        <ImageSteps />
+        <CombinedSteps />
       </div>
-      <div className="container">
-        <StepFlow steps={stepsideasData} />
-      </div>
+
       <div
         className=""
         style={{
           backgroundImage:
-            "linear-gradient(90deg, #8725E8 50%, rgba(255,255,255,1) 50%)",
+            "linear-gradient(90deg, #8725E8 60%, rgba(255,255,255,1) 100%)",
         }}
       >
-        <div className="container flex flex-col lg:flex-row">
-          <CustomCard
-            title="Crea tus Regalos personalizados"
-            parraph="Crea tus propios regalos originales personalizados para ti, tu familia o para vender online"
-            text=""
-            showButtons={false}
-          />
-          <img src="/src/assets/family.png" alt="" className="w-1/2" />
+        <div className="container mx-auto px-4 flex flex-col lg:flex-row items-center justify-between">
+          <div className="w-full lg:w-1/2 mb-8 lg:mb-0">
+            <CustomCard
+              title="Crea tus Regalos personalizados"
+              parraph="Crea tus propios regalos originales personalizados para ti, tu familia o para vender online"
+              text=""
+              showButtons={false}
+            />
+          </div>
+          <div className="w-full lg:w-1/2">
+            <img
+              src="/src/assets/family.png"
+              alt="Familia"
+              className="w-full h-auto object-cover rounded-lg shadow-lg"
+            />
+          </div>
         </div>
       </div>
       <div className="text-center mt-4 mb-4 p-4 text-2xl font-bold">
