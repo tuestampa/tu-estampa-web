@@ -27,7 +27,7 @@ axios.interceptors.response.use(
     ) {
       window.location.href = `${env.VITE_WEB_SITE_URL}/email-no-verificado`;
     }
-    return error;
+    return Promise.reject(error);
   }
 );
 

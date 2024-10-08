@@ -5,7 +5,7 @@ import FooterMenu from "./footer-menu";
 
 const AppLayout = () => {
   return (
-    <div className="inter-400">
+    <div className="inter-400 antialiased">
       <div className="container">
         <TopSearchBar />
 
