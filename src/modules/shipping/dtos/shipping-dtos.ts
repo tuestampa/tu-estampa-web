@@ -29,6 +29,9 @@ export interface ShippingQuotationDto {
   collectionValue: number;
   crossdockValue: number;
   distributionValue: number;
+  fee: number;
+  feePercentage: number;
+  valueWithFee: number;
 }
 
 export interface ShippingResponse {
