@@ -34,7 +34,7 @@ const RegisterForm = () => {
           password: variables.password,
         })
       );
-      navigate("/login");
+      navigate("/email-no-verificado");
     },
     onError: handleFormError((key: any, message) =>
       form.setError(key, { message })
