@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
 import { AxiosError } from "axios";
 import { IoWarningOutline } from "react-icons/io5";
+import { useAuth } from "../context/auth-context";
 
 const querySchema = z.object({
   token: z.string().min(1),
@@ -18,6 +19,7 @@ const VerifyEmail = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { login, user } = useAuth();
 
   const parsedQuerySchema = querySchema.safeParse({
     token: searchParams.get("token"),
@@ -29,7 +31,8 @@ const VerifyEmail = () => {
 
   const verifyEmailMutation = useMutation({
     mutationFn: verifyEmail,
-    onSuccess: () => {
+    onSuccess: (data) => {
+      login({ user: user!, token: data.token });
       setTimeout(() => navigate("/mi-cuenta/perfil"), 500);
       toast({
         title: "Verificación de correo",
