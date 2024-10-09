@@ -1,6 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { format, formatDistance } from "date-fns";
+import { format, formatDistance, parse } from "date-fns";
 import { es } from "date-fns/locale";
 import { PaginatedResult } from "./dtos/paginated-result";
 import { Criteria } from "./util/criteria";
@@ -30,6 +30,13 @@ export function formatDate(
   defaultFormat: string = "dd/MM/yyyy HH:mm:ss"
 ) {
   return format(date, defaultFormat);
+}
+
+export function parseDateFromDatetimeFormat(
+  dateString: string,
+  referenceDate: string | number | Date = new Date()
+) {
+  return parse(dateString, "dd/MM/yyyy HH:mm:ss", referenceDate);
 }
 
 export function formatDateddMMyyyy(date: Parameters<typeof formatDate>[0]) {
