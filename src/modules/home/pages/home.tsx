@@ -11,6 +11,7 @@ import QueryMatcher from "@/modules/shared/components/data-display/query-matcher
 import ProductCard from "@/modules/products/components/ui/product-card-v2";
 import { Link } from "react-router-dom";
 import ImageSteps from "@/modules/design-ideas/components/image-steps";
+import HotOffersSlider from "../components/hot-offers-slider";
 
 const Home = () => {
   // TODO: show loading skeleton
@@ -88,23 +89,8 @@ const Home = () => {
                 </p>
                 <Button className="bg-white text-black">Ver Todas</Button>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {productDiscounts.map((product) => (
-                  <ProductCard key={product.id} to={`/producto/${product.id}`}>
-                    <ProductCard.Image
-                      image={product.image}
-                      alt={product.name}
-                    />
-                    <ProductCard.Content>
-                      <ProductCard.Name>{product.name}</ProductCard.Name>
-                      <ProductCard.Price
-                        price={product.price}
-                        discountPrice={product.discountPrice}
-                      />
-                    </ProductCard.Content>
-                  </ProductCard>
-                ))}
-              </div>
+
+              <HotOffersSlider productDiscounts={productDiscounts} />
             </div>
           </div>
         </>
