@@ -8,7 +8,6 @@ import { stepsData } from "../data/steepsdata";
 import StepFlow from "../components/StepFlow";
 import { useHomeDataQuery } from "../queries/home-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-import ProductCard from "@/modules/products/components/ui/product-card-v2";
 import { Link } from "react-router-dom";
 import ImageSteps from "@/modules/design-ideas/components/image-steps";
 import HotOffersSlider from "../components/hot-offers-slider";
