@@ -103,7 +103,7 @@ export const EmailNotVerified = () => {
         Se ha envíado un link de verificación.
       </div>
       <div className="text-center text-gray-800">
-        Haz click en el link para completar el proceso.
+        Haz click en el link enviado para completar el proceso.
       </div>
       <div className="text-center mt-4">
         {resendVerificationEmailMutation.error ? (
