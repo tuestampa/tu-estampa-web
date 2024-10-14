@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { cn } from "@/modules/shared/lib";
+import { cn, formatMoney } from "@/modules/shared/lib";
 import { ListingProductDto } from "../../dtos/product-dtos";
 import ProductFavoriteButton from "./product-favorite-button";
 import { UseProductsQuery } from "../../queries/product-queries";
@@ -52,12 +52,12 @@ const ProductCard = ({
           >
             {product.discountPrice && <span className="mr-1">Antes</span>}
             <span className={cn(product.discountPrice && "line-through")}>
-              ${product.price}
+              {formatMoney(product.price)}
             </span>
           </span>
           {product.discountPrice && (
             <span className="text-xl font-semibold text-primary">
-              Ahora ${product.discountPrice}
+              Ahora {formatMoney(product.discountPrice)}
             </span>
           )}
         </div>
