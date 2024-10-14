@@ -291,7 +291,7 @@ const Checkout = () => {
                     <CheckoutShippingQuotationPicker
                       onSelect={(quotation) => {
                         form.setValue("shipping.carrier", quotation.carrier.id);
-                        updateShippingCost(quotation.value);
+                        updateShippingCost(quotation.valueWithFee);
                       }}
                       quotationsParams={{
                         // TODO: PASS REAL DATA
