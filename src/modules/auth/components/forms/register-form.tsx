@@ -15,19 +15,26 @@ import {
   FormItem,
 } from "@/modules/shared/components/ui/form";
 import { useMutation } from "@tanstack/react-query";
-import { register } from "../../api/auth";
+import { login as loginToApi, register } from "../../api/auth";
 import { v4 } from "uuid";
 import { handleFormError } from "@/modules/shared/util/handle-form-error";
-import { useNavigate } from "react-router-dom"; // <-- Import useNavigate
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/auth-context";
 
 const RegisterForm = () => {
-  const navigate = useNavigate(); // <-- Initialize useNavigate
+  const navigate = useNavigate();
+  const { login } = useAuth();
 
   const registerMutation = useMutation({
     mutationFn: register,
-    onSuccess: () => {
-      alert("Registro exitoso");
-      navigate("/login"); // <-- Redirect to login page on success
+    onSuccess: async (_, variables) => {
+      login(
+        await loginToApi({
+          email: variables.email,
+          password: variables.password,
+        })
+      );
+      navigate("/email-no-verificado");
     },
     onError: handleFormError((key: any, message) =>
       form.setError(key, { message })

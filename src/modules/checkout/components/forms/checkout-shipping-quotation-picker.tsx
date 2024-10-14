@@ -68,7 +68,7 @@ const CheckoutShippingQuotationPicker = ({
           {(data) => (
             <div className="space-y-3">
               {data.quotations
-                .sort((a, b) => a.value - b.value)
+                .sort((a, b) => a.valueWithFee - b.valueWithFee)
                 .map((quotation, i) => (
                   <DialogClose key={i} asChild>
                     <div
@@ -96,7 +96,7 @@ const CheckoutShippingQuotationPicker = ({
                         {quotation.deliveryHours} horas hábiles
                       </p>
                       <p className="leading-none font-semibold text-right text-xl">
-                        {formatMoney(quotation.value)}
+                        {formatMoney(quotation.valueWithFee)}
                       </p>
                     </div>
                   </DialogClose>

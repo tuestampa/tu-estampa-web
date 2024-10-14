@@ -21,7 +21,6 @@ import AddressesCreate from "../my-account/pages/addresses/addresses-create";
 import Help from "../helps/pages/help";
 import Conversations from "../my-account/pages/conversations/conversations";
 import Favorites from "../my-account/pages/favorites/favorites";
-import PaymentMethods from "../my-account/pages/payment-methods/payments-methods";
 import Shipping from "../my-account/pages/shipping/shipping";
 import ProductDetails from "../products/pages/product-details";
 import Checkout from "../checkout/pages/checkout";
@@ -29,12 +28,16 @@ import Orders from "../my-account/pages/orders/orders";
 import StoreProducts from "../products/pages/store-products";
 import Stores from "../stores/pages/stores";
 import PostPayment from "../checkout/pages/post-payment";
+import VerifyEmail from "../auth/pages/verify-email";
+import EmailNotVerified from "../auth/pages/email-not-verified";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
     <>
       <Route path="/" element={<AppLayout />}>
         <Route path="" element={<Home />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/email-no-verificado" element={<EmailNotVerified />} />
         <Route path="/envios" element={<ShippingInfo />} />
         <Route path="/ofertas" element={<ProductsOffers />} />
         <Route path="/comprar" element={<Products />} />
@@ -75,7 +78,6 @@ export const router = createBrowserRouter(
           <Route path="preguntas" element={<Conversations />} />
           <Route path="mis-envios" element={<Shipping />} />
           <Route path="favoritos" element={<Favorites />} />
-          <Route path="metodos-de-pago" element={<PaymentMethods />} />
         </Route>
 
         <Route path="" element={<AuthLayout />}>

@@ -59,6 +59,7 @@ export interface OrderDetails {
     productName: string;
     productImage: string;
     productPrice: number;
+    logo: string;
   }[];
   shipping: {
     id: string;

@@ -18,4 +18,17 @@ axios.interceptors.request.use((request) => {
   return request;
 });
 
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (
+      error?.response?.status === 403 &&
+      error?.response?.data?.errorCode === "EMAIL_NOT_VERIFIED"
+    ) {
+      window.location.href = `${env.VITE_WEB_SITE_URL}/email-no-verificado`;
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default axios;

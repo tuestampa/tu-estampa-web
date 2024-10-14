@@ -6,9 +6,10 @@ import BannerAdSlider from "../components/banner-ad-slider";
 import FeaturedStoresSlider from "../components/featured-stores-slider";
 import { useHomeDataQuery } from "../queries/home-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-import ProductCard from "@/modules/products/components/ui/product-card-v2";
 import { Link } from "react-router-dom";
 import CombinedSteps from "../components/steeps";
+import ImageSteps from "@/modules/design-ideas/components/image-steps";
+import HotOffersSlider from "../components/hot-offers-slider";
 
 const Home = () => {
   // TODO: show loading skeleton
@@ -33,18 +34,24 @@ const Home = () => {
           <CategorySlider categories={categories} />
 
           {/* Banner y Categorias*/}
-          <div
-            style={{
-              backgroundImage:
-                "linear-gradient(90deg, #8725E8 60%, rgba(255,255,255,1) 100%)",
-            }}
-          >
-            <div className="container flex flex-col lg:flex-row">
+          <div className="lg:bg-banner-and-categories">
+            <div className="container hidden lg:flex flex-col lg:flex-row">
               <CustomCard
                 title="Convierte tus ideas en productos premium y comienza a vender en minutos."
                 parraph="Personaliza más de 300 productos."
                 text="Tus clientes sólo tienen que hacer sus pedidos en nuestra tienda. Nosotros procesamos y enviamos los productos bajo tu marca."
               />
+              <CustomCategorites />
+            </div>
+
+            <div className="container lg:hidden bg-primary">
+              <CustomCard
+                title="Convierte tus ideas en productos premium y comienza a vender en minutos."
+                parraph="Personaliza más de 300 productos."
+                text="Tus clientes sólo tienen que hacer sus pedidos en nuestra tienda. Nosotros procesamos y enviamos los productos bajo tu marca."
+              />
+            </div>
+            <div className="container lg:hidden">
               <CustomCategorites />
             </div>
           </div>
@@ -79,23 +86,8 @@ const Home = () => {
                 </p>
                 <Button className="bg-white text-black">Ver Todas</Button>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {productDiscounts.map((product) => (
-                  <ProductCard key={product.id} to={`/producto/${product.id}`}>
-                    <ProductCard.Image
-                      image={product.image}
-                      alt={product.name}
-                    />
-                    <ProductCard.Content>
-                      <ProductCard.Name>{product.name}</ProductCard.Name>
-                      <ProductCard.Price
-                        price={product.price}
-                        discountPrice={product.discountPrice}
-                      />
-                    </ProductCard.Content>
-                  </ProductCard>
-                ))}
-              </div>
+
+              <HotOffersSlider productDiscounts={productDiscounts} />
             </div>
           </div>
         </>

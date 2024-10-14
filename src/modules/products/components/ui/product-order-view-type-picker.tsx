@@ -31,12 +31,12 @@ const ProductOrderViewTypePicker = ({
   isList,
 }: ProductOrderViewTypePickerProps) => {
   return (
-    <div className="flex flex-col md:flex-row items-center justify-between py-4 space-y-3 md:space-y-0">
+    <div className="flex items-center justify-between py-4">
       <div className="flex items-center space-x-2">
         <span className="text-sm font-semibold">Ordenar por</span>
 
         <Select defaultValue="relevance">
-          <SelectTrigger className="w-36 h-8 md:h-7">
+          <SelectTrigger className="w-36 h-8">
             <SelectValue placeholder="Orden" />
           </SelectTrigger>
           <SelectContent>

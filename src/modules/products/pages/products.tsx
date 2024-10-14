@@ -6,12 +6,18 @@ import { useProductsQuery } from "../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { cn } from "@/modules/shared/lib";
 import Pagination from "@/modules/shared/components/data-display/pagination";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { StrictCriteria } from "@/modules/shared/util/criteria";
 import { ProductFilterOption } from "../dtos/product-dtos";
+import { useParams, useSearchParams } from "react-router-dom";
 
 const Products = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
+  const { categoryId } = useParams();
+  const [searchParams] = useSearchParams();
+
+  const search = searchParams.get("search");
+
   const [criteria, setCriteria] = useState<StrictCriteria>({
     size: 12,
     page: 1,
@@ -40,11 +46,30 @@ const Products = () => {
     criteria,
   });
 
+  useEffect(() => {
+    if (search) {
+      setCriteria((criteria) => ({
+        ...criteria,
+        filters: [{ field: "search", operator: "contains", value: search }],
+      }));
+    } else if (categoryId) {
+      setCriteria((criteria) => ({
+        ...criteria,
+        filters: [{ field: "category.id", operator: "=", value: categoryId }],
+      }));
+    } else {
+      setCriteria((criteria) => ({
+        ...criteria,
+        filters: [],
+      }));
+    }
+  }, [search, categoryId]);
+
   return (
     <div className="container">
-      <div className="grid grid-cols-[290px_1fr]">
+      <div className="grid grid-cols-1 lg:grid-cols-[290px_minmax(0,_1fr)]">
         {/* RESULTS COUNT COLUMN */}
-        <div className="flex items-center">
+        <div className="hidden lg:flex lg:items-center">
           <p className="text-xs text-gray-600">
             {productsQueryResult.data?.total} resultados
           </p>
@@ -59,7 +84,10 @@ const Products = () => {
         />
 
         {/* FILTERS COLUMN */}
-        <ProductFilters onFilterClicked={handleFilterClick} />
+        <ProductFilters
+          onFilterClicked={handleFilterClick}
+          className="row-start-3 mt-4 lg:row-auto lg:mt-0"
+        />
 
         {/* CONTENT COLUMNS */}
         <QueryMatcher queryResult={productsQueryResult}>
