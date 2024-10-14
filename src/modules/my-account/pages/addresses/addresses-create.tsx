@@ -12,7 +12,7 @@ import { Button } from "@/modules/shared/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { v4 } from "uuid";
 import {
   Select,
@@ -33,6 +33,9 @@ const AddressesCreate = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const redirectTo = location.state?.redirectTo ?? "/mi-cuenta/direcciones";
 
   const form = useForm<AddressFormSchema>({
     resolver: zodResolver(addressFormSchema),
@@ -56,7 +59,7 @@ const AddressesCreate = () => {
       });
       queryClient.invalidateQueries({ queryKey: ["address"] });
 
-      navigate("/mi-cuenta/direcciones");
+      navigate(redirectTo);
     },
     onError: handleFormError((key: any, message) =>
       form.setError(key, { message })

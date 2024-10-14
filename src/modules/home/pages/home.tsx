@@ -8,7 +8,6 @@ import { useHomeDataQuery } from "../queries/home-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { Link } from "react-router-dom";
 import CombinedSteps from "../components/steeps";
-import ImageSteps from "@/modules/design-ideas/components/image-steps";
 import HotOffersSlider from "../components/hot-offers-slider";
 
 const Home = () => {
