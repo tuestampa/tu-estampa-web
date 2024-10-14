@@ -4,11 +4,10 @@ import CustomCategorites from "../components/CustomCategorites";
 import CategorySlider from "../components/category-slider";
 import BannerAdSlider from "../components/banner-ad-slider";
 import FeaturedStoresSlider from "../components/featured-stores-slider";
-import { stepsData } from "../data/steepsdata";
-import StepFlow from "../components/StepFlow";
 import { useHomeDataQuery } from "../queries/home-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { Link } from "react-router-dom";
+import CombinedSteps from "../components/steeps";
 import ImageSteps from "@/modules/design-ideas/components/image-steps";
 import HotOffersSlider from "../components/hot-offers-slider";
 
@@ -28,8 +27,7 @@ const Home = () => {
             <h2 className="text-2xl font-semibold text-center mb-14">
               ¿Cómo conseguir tus propios productos personalizados?
             </h2>
-            <ImageSteps />
-            <StepFlow steps={stepsData} />
+            <CombinedSteps />
           </div>
 
           {/* Slider Categorias*/}
