@@ -32,6 +32,7 @@ import { useHelpCategoriesQuery } from "../queries/help-categories-queries";
 import { useHelpQuery } from "../queries/help-queries";
 import CardHelpList from "../components/card-help-list";
 import CardHelpListDetailt from "../components/card-help-list-detailt";
+import peoplelaptop from "../../../assets/peoplelaptop.png";
 
 export interface HelpCenterFormProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {}
@@ -89,7 +90,7 @@ const HelpCenterForm = ({ className, ...props }: HelpCenterFormProps) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="flex justify-center">
           <img
-            src="/src/assets/peoplelaptop.png"
+            src={peoplelaptop}
             alt="Centro de Ayuda"
             width={500}
             height={400}
