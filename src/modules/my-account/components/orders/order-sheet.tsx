@@ -152,7 +152,7 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                       Subtotal {formatMoney(order.subTotal)}
                     </p>
                     <p className="text-right">
-                      Costode envío {formatMoney(order.shippingCost)}
+                      Costo de envío {formatMoney(order.shippingCost)}
                     </p>
                     <p className="text-right">
                       Total {formatMoney(order.total)}
