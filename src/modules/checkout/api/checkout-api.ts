@@ -37,15 +37,24 @@ export async function checkout({
   if (checkout.shipping.type === "shipping") {
     formData.set(
       "shipping[address][lineOne]",
-      "Los guayos II  Manzana f5 casa 6"
+      checkout.shipping.addressLineOne
     );
-    formData.set("shipping[address][lineTwo]", "Calle Las hortencias");
-    formData.set("shipping[address][city]", "C");
-    formData.set("shipping[address][postalCode]", "1109");
+    if (checkout.shipping.addressLineTwo) {
+      formData.set(
+        "shipping[address][lineTwo]",
+        checkout.shipping.addressLineTwo
+      );
+    }
+    formData.set("shipping[address][city]", checkout.shipping.addressCityId);
+    formData.set(
+      "shipping[address][postalCode]",
+      checkout.shipping.addressPostalCode
+    );
     formData.set(
       "shipping[address][countryId]",
       "13204b6c-1b8d-496f-a665-c7a0495173b9"
     );
+
     formData.set("shipping[carrier][id]", checkout.shipping.carrier);
     formData.set("shipping[carrier][name]", checkout.shipping.carrier);
   }

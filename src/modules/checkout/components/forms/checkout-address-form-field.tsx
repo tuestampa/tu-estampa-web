@@ -36,7 +36,19 @@ const CheckoutAddressFormField = ({ form }: CheckoutAddressFormFieldProps) => {
               {({ results: addresses }) => (
                 <AddressSelect
                   defaultValue={field.value}
-                  onValueChange={field.onChange}
+                  onValueChange={(addressId) => {
+                    const address = addresses.find((a) => a.id === addressId)!;
+
+                    form.setValue("shipping.addressLineOne", address.lineOne);
+                    form.setValue("shipping.addressLineTwo", address.lineTwo);
+                    form.setValue("shipping.addressCityId", address.city.id);
+                    form.setValue(
+                      "shipping.addressPostalCode",
+                      address.postalCode
+                    );
+
+                    field.onChange(addressId);
+                  }}
                 >
                   <AddressSelect.SelectTrigger
                     address={addresses.find((a) => a.id === field.value)}
