@@ -3,9 +3,14 @@ import { z } from "zod";
 export const quoteShippingCostSchema = z.object({
   postalCode: z.string().min(4, "Ingresa un código postal válido"),
   provinceId: z.string().min(1, "Ingresa la provincia"),
-  productIds: z
-    .array(z.string().uuid("Ingresa un id válido"))
-    .min(1, "Ingrese los productos"),
+  items: z
+    .array(
+      z.object({
+        productId: z.string().uuid("Ingresa un id válido"),
+        quantity: z.number().min(1),
+      })
+    )
+    .min(1, "Ingrese los items"),
   storeId: z.string().uuid("Ingresa un id válido"),
 });
 

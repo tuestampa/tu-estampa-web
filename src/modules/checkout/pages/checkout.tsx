@@ -32,7 +32,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IoMdCart } from "react-icons/io";
 import { useShoppingCartStore } from "@/modules/shopping-cart/stores/shopping-cart-store";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { checkout } from "../api/checkout-api";
 import { calculateTotal, formatMoney } from "@/modules/shared/lib";
@@ -63,6 +63,7 @@ const shippingOptions = [
 
 const Checkout = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [paymentMethodsQueryResult] = usePaymentMethods();
   const shoppingCart = useShoppingCartStore((state) => state.shoppingCart);
   const resetShoppingCart = useShoppingCartStore((state) => state.reset);
@@ -276,9 +277,14 @@ const Checkout = () => {
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Button type="button" variant="outline" size="icon">
-                            <PlusIcon className="h-4 w-4" />
-                          </Button>
+                          <Link
+                            to="/mi-cuenta/direcciones/crear-direccion"
+                            state={{ redirectTo: location.pathname }}
+                          >
+                            <Button type="button" variant="outline" size="icon">
+                              <PlusIcon className="h-4 w-4" />
+                            </Button>
+                          </Link>
                         </TooltipTrigger>
                         <TooltipContent>
                           <p>Nueva dirección</p>
@@ -294,10 +300,16 @@ const Checkout = () => {
                         updateShippingCost(quotation.valueWithFee);
                       }}
                       quotationsParams={{
-                        // TODO: PASS REAL DATA
-                        postalCode: "1109",
-                        provinceId: "C",
-                        productIds: [shoppingCart.product.id],
+                        postalCode: form.getValues(
+                          "shipping.addressPostalCode"
+                        ),
+                        provinceId: form.getValues("shipping.addressCityId"),
+                        items: [
+                          {
+                            productId: shoppingCart.product.id,
+                            quantity: shoppingCart.quantity,
+                          },
+                        ],
                         storeId: shoppingCart.storeId,
                       }}
                     />
@@ -305,7 +317,9 @@ const Checkout = () => {
                 </div>
               )}
 
-              {shippingType === "pickup" && <CheckoutPickupQuotation />}
+              {shippingType === "pickup" && (
+                <CheckoutPickupQuotation storeId={shoppingCart.storeId} />
+              )}
             </CardContent>
 
             {/* SECCIÓN MÉTODO DE PAGO */}

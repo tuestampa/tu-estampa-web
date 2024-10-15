@@ -66,7 +66,7 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                     </div>
 
                     <div className="space-y-1 col-span-2">
-                      <p className="font-semibold">Dirección de facturación</p>
+                      <p className="font-semibold">Dirección</p>
                       {/* TODO: SHOW REAL BILLING ADDRES */}
                       <p>
                         Los guayos II calle las hortencias, Capital Federal -
@@ -152,7 +152,7 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                       Subtotal {formatMoney(order.subTotal)}
                     </p>
                     <p className="text-right">
-                      Costode envío {formatMoney(order.shippingCost)}
+                      Costo de envío {formatMoney(order.shippingCost)}
                     </p>
                     <p className="text-right">
                       Total {formatMoney(order.total)}

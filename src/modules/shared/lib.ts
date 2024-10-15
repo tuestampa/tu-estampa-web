@@ -50,7 +50,7 @@ export function formatDowMonthYear(date: string | number | Date) {
     format(date, "dd") +
     " " +
     format(date, "MMMM", { locale: es }) +
-    "de " +
+    " de " +
     format(date, "yyyy")
   );
 }

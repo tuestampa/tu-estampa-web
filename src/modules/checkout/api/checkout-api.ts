@@ -13,8 +13,7 @@ export async function checkout({
   const formData = new FormData();
 
   // ORDER
-  // TODO: ADD STORE ID
-  formData.set("order[storeId]", "c106855d-1e06-4f65-83aa-752c90fb892c");
+  formData.set("order[storeId]", shoppingCart.storeId);
   formData.set("order[items][0][quantity]", String(shoppingCart.quantity));
   formData.set("order[items][0][productId]", shoppingCart.product.id);
   formData.set(
@@ -37,15 +36,24 @@ export async function checkout({
   if (checkout.shipping.type === "shipping") {
     formData.set(
       "shipping[address][lineOne]",
-      "Los guayos II  Manzana f5 casa 6"
+      checkout.shipping.addressLineOne
     );
-    formData.set("shipping[address][lineTwo]", "Calle Las hortencias");
-    formData.set("shipping[address][city]", "C");
-    formData.set("shipping[address][postalCode]", "1109");
+    if (checkout.shipping.addressLineTwo) {
+      formData.set(
+        "shipping[address][lineTwo]",
+        checkout.shipping.addressLineTwo
+      );
+    }
+    formData.set("shipping[address][city]", checkout.shipping.addressCityId);
+    formData.set(
+      "shipping[address][postalCode]",
+      checkout.shipping.addressPostalCode
+    );
     formData.set(
       "shipping[address][countryId]",
       "13204b6c-1b8d-496f-a665-c7a0495173b9"
     );
+
     formData.set("shipping[carrier][id]", checkout.shipping.carrier);
     formData.set("shipping[carrier][name]", checkout.shipping.carrier);
   }

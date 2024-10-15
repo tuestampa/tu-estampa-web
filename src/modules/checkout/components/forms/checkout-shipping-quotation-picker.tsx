@@ -67,40 +67,46 @@ const CheckoutShippingQuotationPicker = ({
         >
           {(data) => (
             <div className="space-y-3">
-              {data.quotations
-                .sort((a, b) => a.valueWithFee - b.valueWithFee)
-                .map((quotation, i) => (
-                  <DialogClose key={i} asChild>
-                    <div
-                      className={[
-                        "p-4 h-20",
-                        "grid grid-cols-[40px_repeat(3,_minmax(0,_1fr))] items-center",
-                        "border border-r-8 hover:border-r-gray-300 shadow hover:shadow-md rounded-md text-sm",
-                        "transition",
-                      ].join(" ")}
-                      role="button"
-                      onClick={() => onSelect?.(quotation)}
-                    >
-                      {/* <span> */}
-                      <FaShippingFast className="text-xl text-gray-500" />
-                      {/* </span> */}
-                      <div className="space-y-1">
-                        <p className="font-semibold leading-none">
-                          {quotation.carrier.name}
+              {data.quotations.length === 0 ? (
+                <p className="text-lg italic text-center py-6">
+                  No se encontrarón empresas de envío para la dirección
+                  seleccionada, escoge una diferente o selecciona "Retirar en
+                  tienda"
+                </p>
+              ) : (
+                [...data.quotations]
+                  .sort((a, b) => a.valueWithFee - b.valueWithFee)
+                  .map((quotation, i) => (
+                    <DialogClose key={i} asChild>
+                      <div
+                        className={[
+                          "p-4 h-20",
+                          "grid grid-cols-[40px_repeat(3,_minmax(0,_1fr))] items-center",
+                          "border border-r-8 hover:border-r-gray-300 shadow hover:shadow-md rounded-md text-sm",
+                          "transition",
+                        ].join(" ")}
+                        role="button"
+                        onClick={() => onSelect?.(quotation)}
+                      >
+                        <FaShippingFast className="text-xl text-gray-500" />
+                        <div className="space-y-1">
+                          <p className="font-semibold leading-none">
+                            {quotation.carrier.name}
+                          </p>
+                          {i === 0 && (
+                            <Badge variant="success">Mejor precio</Badge>
+                          )}
+                        </div>
+                        <p className="leading-none">
+                          {quotation.deliveryHours} horas hábiles
                         </p>
-                        {i === 0 && (
-                          <Badge variant="success">Mejor precio</Badge>
-                        )}
+                        <p className="leading-none font-semibold text-right text-xl">
+                          {formatMoney(quotation.valueWithFee)}
+                        </p>
                       </div>
-                      <p className="leading-none">
-                        {quotation.deliveryHours} horas hábiles
-                      </p>
-                      <p className="leading-none font-semibold text-right text-xl">
-                        {formatMoney(quotation.valueWithFee)}
-                      </p>
-                    </div>
-                  </DialogClose>
-                ))}
+                    </DialogClose>
+                  ))
+              )}
             </div>
           )}
         </QueryMatcher>

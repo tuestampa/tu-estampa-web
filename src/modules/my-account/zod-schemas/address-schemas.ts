@@ -13,8 +13,7 @@ export const addressFormSchema = z.object({
     .max(100, "El máximo de caracteres es 100")
     .nullable()
     .default(null),
-  countryId: z.string().uuid("Ingrese un id de pais válido"),
-  city: z.string().min(1, "Ingrese una ciudad"),
+  cityId: z.string().min(1, "Ingrese una ciudad"),
   postalCode: z.string().min(1, "Ingrese un codigo postal"),
 });
 export type AddressFormSchema = z.infer<typeof addressFormSchema>;
