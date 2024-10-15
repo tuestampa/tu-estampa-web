@@ -13,8 +13,7 @@ export async function checkout({
   const formData = new FormData();
 
   // ORDER
-  // TODO: ADD STORE ID
-  formData.set("order[storeId]", "c106855d-1e06-4f65-83aa-752c90fb892c");
+  formData.set("order[storeId]", shoppingCart.storeId);
   formData.set("order[items][0][quantity]", String(shoppingCart.quantity));
   formData.set("order[items][0][productId]", shoppingCart.product.id);
   formData.set(

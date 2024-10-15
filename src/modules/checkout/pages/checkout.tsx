@@ -300,9 +300,10 @@ const Checkout = () => {
                         updateShippingCost(quotation.valueWithFee);
                       }}
                       quotationsParams={{
-                        // TODO: PASS REAL DATA
-                        postalCode: "1109",
-                        provinceId: "C",
+                        postalCode: form.getValues(
+                          "shipping.addressPostalCode"
+                        ),
+                        provinceId: form.getValues("shipping.addressCityId"),
                         productIds: [shoppingCart.product.id],
                         storeId: shoppingCart.storeId,
                       }}
