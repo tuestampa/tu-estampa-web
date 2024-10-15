@@ -9,7 +9,7 @@ import DrawerCard from "@/modules/shared/components/ui/drawer-card";
 import { Separator } from "@/modules/shared/components/ui/separator";
 import { useShippingDetailsQuery } from "../queries/shipping-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-import { formatMoney } from "@/modules/shared/lib";
+import { formatDowMonthYear, formatMoney } from "@/modules/shared/lib";
 import { format } from "date-fns";
 
 export interface ShippingDetailsDrawerProps {
@@ -42,8 +42,7 @@ const ShippingDetailsDrawer = ({
                   </DrawerTitle>
                   <DrawerDescription className="text-center text-xs space-y-1">
                     <span className="block">
-                      {/* TODO: SHOW REAL DATE */}
-                      Miércoles 18, septiembre, 17:13hs
+                      {formatDowMonthYear(shipping.order.createdAt)}
                     </span>
                     <span className="block">
                       {formatMoney(shipping.order.total)}
