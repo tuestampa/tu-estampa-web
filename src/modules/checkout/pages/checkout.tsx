@@ -312,7 +312,9 @@ const Checkout = () => {
                 </div>
               )}
 
-              {shippingType === "pickup" && <CheckoutPickupQuotation />}
+              {shippingType === "pickup" && (
+                <CheckoutPickupQuotation storeId={shoppingCart.storeId} />
+              )}
             </CardContent>
 
             {/* SECCIÓN MÉTODO DE PAGO */}

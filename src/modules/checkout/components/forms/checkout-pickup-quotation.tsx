@@ -12,10 +12,13 @@ import {
 } from "@/modules/shared/components/ui/dialog";
 import { usePickupQuotationQuery } from "@/modules/shipping/queries/shipping-queries";
 
-const CheckoutPickupQuotation = () => {
-  //TODO: REPLACE FOR REAL STORE ID
+export interface CheckoutPickupQuotationProps {
+  storeId: string;
+}
+
+const CheckoutPickupQuotation = ({ storeId }: CheckoutPickupQuotationProps) => {
   const [pickupQuotationQueryResult] = usePickupQuotationQuery({
-    storeId: "1777210c-c436-4c1f-87e1-1c4afa8556cf",
+    storeId,
   });
 
   return (
