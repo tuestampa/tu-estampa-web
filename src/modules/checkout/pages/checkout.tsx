@@ -304,7 +304,12 @@ const Checkout = () => {
                           "shipping.addressPostalCode"
                         ),
                         provinceId: form.getValues("shipping.addressCityId"),
-                        productIds: [shoppingCart.product.id],
+                        items: [
+                          {
+                            productId: shoppingCart.product.id,
+                            quantity: shoppingCart.quantity,
+                          },
+                        ],
                         storeId: shoppingCart.storeId,
                       }}
                     />
