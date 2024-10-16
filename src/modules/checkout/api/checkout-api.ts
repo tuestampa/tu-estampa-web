@@ -26,6 +26,7 @@ export async function checkout({
   formData.set("order[billingInfo][lastName]", checkout.lastName);
   formData.set("order[billingInfo][dni]", checkout.dni);
   formData.set("order[billingInfo][phoneNumber]", checkout.phoneNumber);
+  // TODO: pass real city
   formData.set("order[billingInfo][city]", "C");
 
   // PAYMENT
