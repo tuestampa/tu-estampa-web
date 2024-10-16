@@ -71,6 +71,8 @@ const Checkout = () => {
   const updateShippingCost = useShoppingCartStore(
     (state) => state.updateShippingCost
   );
+  const finalPrice =
+    shoppingCart.product.discountPrice ?? shoppingCart.product.price;
 
   const form = useForm<CheckoutFormSchema>({
     resolver: zodResolver(checkoutFormSchema),
@@ -390,7 +392,10 @@ const Checkout = () => {
           <div className="grid grid-cols-2 gap-3 pb-3 border-b">
             <div className="space-y-2">
               <p className="font-semibold">{shoppingCart.product.name}</p>
-              <p>{shoppingCart.quantity} unidades</p>
+              <p>
+                {shoppingCart.quantity} unidades &times;{" "}
+                {formatMoney(finalPrice)}
+              </p>
               {shoppingCart.product.type === "variable" &&
                 shoppingCart.product.variant.attributesCombination.map(
                   (attributeOption) => (
@@ -427,11 +432,7 @@ const Checkout = () => {
           <div className="mt-3 pb-3 space-y-3 border-b">
             <div className="flex justify-between">
               <p>Subtotal</p>
-              <p>
-                {formatMoney(
-                  shoppingCart.quantity * shoppingCart.product.price
-                )}
-              </p>
+              <p>{formatMoney(shoppingCart.quantity * finalPrice)}</p>
             </div>
             <div className="flex justify-between">
               <p>Costo de envío</p>
@@ -445,7 +446,7 @@ const Checkout = () => {
               {formatMoney(
                 calculateTotal({
                   quantity: shoppingCart.quantity,
-                  price: shoppingCart.product.price,
+                  price: finalPrice,
                   shippingPrice: shoppingCart.shippingCost,
                 })
               )}

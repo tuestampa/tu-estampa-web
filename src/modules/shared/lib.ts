@@ -4,6 +4,8 @@ import { format, formatDistance, parse } from "date-fns";
 import { es } from "date-fns/locale";
 import { PaginatedResult } from "./dtos/paginated-result";
 import { Criteria } from "./util/criteria";
+import { Discount } from "../products/dtos/product-dtos";
+import { match, P } from "ts-pattern";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -100,4 +102,22 @@ export function formatMoney(value: number | string) {
   const finalValue = typeof value === "string" ? Number(value) : value;
 
   return `$ ${finalValue.toFixed(2)}`;
+}
+
+export function getProductDiscountPrice(
+  discount: Discount | null,
+  quantity: number
+) {
+  return match(discount)
+    .returnType<number | null>()
+    .with(null, () => null)
+    .with({ type: "fixed", price: P.select() }, (price) => price)
+    .with({ type: "quantity", thresholds: P.select() }, (thresholds) => {
+      const matchedTreshold = [...thresholds]
+        .sort((a, b) => b.quantity - a.quantity)
+        .find((t) => quantity >= t.quantity);
+
+      return !matchedTreshold ? null : matchedTreshold.price;
+    })
+    .exhaustive();
 }

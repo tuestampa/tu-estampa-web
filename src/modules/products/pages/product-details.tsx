@@ -25,6 +25,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/modules/shared/components/ui/button";
 import { IoMdCart } from "react-icons/io";
 import { toast } from "@/modules/shared/components/ui/use-toast";
+import { getProductDiscountPrice } from "@/modules/shared/lib";
 
 const techniques = [
   {
@@ -59,7 +60,10 @@ const ProductDetails = () => {
           name: data.name,
           image: data.images[0],
           price: data.price,
-          discountPrice: 0,
+          discountPrice: getProductDiscountPrice(
+            data.discount,
+            form.getValues("quantity")
+          ),
           type: "simple",
         });
       } else {
@@ -68,7 +72,10 @@ const ProductDetails = () => {
           name: data.name,
           image: data.images[0],
           price: data.price,
-          discountPrice: 0,
+          discountPrice: getProductDiscountPrice(
+            data.discount,
+            form.getValues("quantity")
+          ),
           type: "variable",
           options: new Map(),
           variant: {} as unknown as any,
@@ -99,10 +106,13 @@ const ProductDetails = () => {
           title: "Error",
           description:
             "Selecciona los atributos (talla, color, etc) del producto.",
+          className: "bg-red-500 text-white",
         });
       }
     }
   };
+
+  const quantity = form.watch("quantity");
 
   return (
     <>
@@ -241,7 +251,7 @@ const ProductDetails = () => {
                   <div className="space-y-2">
                     <ProductDetailsPrice
                       product={product}
-                      quantity={form.watch("quantity")}
+                      quantity={quantity}
                     />
                   </div>
 
@@ -258,7 +268,17 @@ const ProductDetails = () => {
                         render={({ field }) => (
                           <QuantityInput
                             value={field.value}
-                            onValueChange={field.onChange}
+                            onValueChange={(quantity) => {
+                              field.onChange(quantity);
+
+                              form.setValue(
+                                "product.discountPrice",
+                                getProductDiscountPrice(
+                                  product.discount,
+                                  quantity
+                                )
+                              );
+                            }}
                           />
                         )}
                       />
