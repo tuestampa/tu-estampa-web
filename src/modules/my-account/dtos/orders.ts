@@ -60,6 +60,13 @@ export interface OrderDetails {
     productImage: string;
     productPrice: number;
     logo: string;
+    variantAttributes: {
+      attributeId: string;
+      attributeName: string;
+      attributeType: "label" | "color";
+      optionName: string;
+      optionValue: string;
+    }[];
   }[];
   shipping: {
     id: string;

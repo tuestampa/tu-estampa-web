@@ -9,7 +9,7 @@ import {
   SheetTitle,
 } from "@/modules/shared/components/ui/sheet";
 import OrderStatusBadge from "@/modules/shared/components/ui/status-state-badge";
-import { formatDowMonthYear, formatMoney } from "@/modules/shared/lib";
+import { cn, formatDowMonthYear, formatMoney } from "@/modules/shared/lib";
 import { Link } from "react-router-dom";
 import { useOneOrderQuery } from "../../queries/orders-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
@@ -136,7 +136,34 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
-                      <span className="block truncate">{item.productName}</span>
+                      <div className="block truncate">
+                        <p>{item.productName}</p>
+                        {item.variantAttributes.map((attribute) => (
+                          <p
+                            key={attribute.attributeId}
+                            className="text-gray-600 flex items-center gap-2"
+                          >
+                            {attribute.attributeName}:{" "}
+                            <span
+                              title={attribute.optionName}
+                              className={cn({
+                                "w-4 h-4 inline-block rounded-sm":
+                                  attribute.attributeType === "color",
+                              })}
+                              style={{
+                                backgroundColor:
+                                  attribute.attributeType === "color"
+                                    ? attribute.optionValue
+                                    : undefined,
+                              }}
+                            >
+                              {attribute.attributeType === "color"
+                                ? null
+                                : attribute.optionValue}
+                            </span>
+                          </p>
+                        ))}
+                      </div>
                       <span className="block truncate">
                         {item.quantity} u. &times;{" "}
                         {formatMoney(item.productPrice)}
