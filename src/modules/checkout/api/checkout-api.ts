@@ -16,6 +16,13 @@ export async function checkout({
   formData.set("order[storeId]", shoppingCart.storeId);
   formData.set("order[items][0][quantity]", String(shoppingCart.quantity));
   formData.set("order[items][0][productId]", shoppingCart.product.id);
+  formData.set("order[items][0][type]", shoppingCart.product.type);
+  if (shoppingCart.product.type === "variable") {
+    formData.set(
+      "order[items][0][variantIndex]",
+      shoppingCart.product.variant.index.toString()
+    );
+  }
   formData.set(
     "order[items][0][logoPositionId]",
     shoppingCart.customization.logoPosition
