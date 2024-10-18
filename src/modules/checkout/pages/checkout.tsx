@@ -47,6 +47,9 @@ import {
   TooltipTrigger,
 } from "@/modules/shared/components/ui/tooltip";
 import { PlusIcon } from "@radix-ui/react-icons";
+import { get } from "lodash";
+import { toast } from "@/modules/shared/components/ui/use-toast";
+import { AxiosError } from "axios";
 
 const shippingOptions = [
   {
@@ -84,8 +87,22 @@ const Checkout = () => {
 
   const checkoutMutation = useMutation({
     mutationFn: checkout,
-    onError: () => {
-      // TODO: HANDLE ERROR
+    onError: (error) => {
+      if (
+        error instanceof AxiosError &&
+        error.response?.status === 400 &&
+        error.response?.data.errors
+      ) {
+        Object.values(
+          error.response.data.errors as Record<string, string[]>
+        ).forEach((fieldErrors) =>
+          toast({
+            title: "Finalizar Compra",
+            description: fieldErrors[0],
+            className: "bg-red-500 text-white",
+          })
+        );
+      }
     },
     onSuccess: (data) => {
       if (data.mercadoPagoPreference) {
@@ -103,9 +120,22 @@ const Checkout = () => {
     },
   });
 
-  const handleSubmit = form.handleSubmit((values) => {
-    checkoutMutation.mutate({ shoppingCart, checkout: values });
-  });
+  const handleSubmit = form.handleSubmit(
+    (values) => {
+      checkoutMutation.mutate({ shoppingCart, checkout: values });
+    },
+    (errors) => {
+      const shippingCarrierError = get(errors, "shipping.carrier.message");
+
+      if (shippingCarrierError) {
+        toast({
+          title: "Finalizar compra",
+          description: shippingCarrierError,
+          className: "bg-red-500 text-white",
+        });
+      }
+    }
+  );
 
   if (!initiated) {
     return (

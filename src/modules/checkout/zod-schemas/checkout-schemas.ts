@@ -29,7 +29,7 @@ export const checkoutFormSchema = z.object({
       addressLineTwo: z.string().min(1, "Ingresa la calle").nullable(),
       addressCityId: z.string().min(1, "Ingresa la ciudad"),
       addressPostalCode: z.string().min(1, "Ingresa el código postal"),
-      carrier: z.string().min(1, "Seleccioan la empresa de envios"),
+      carrier: z.string().min(1, "Selecciona la empresa de envios"),
     }),
   ]),
   payment: z.discriminatedUnion("type", [
