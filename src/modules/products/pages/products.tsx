@@ -1,10 +1,12 @@
 import ProductCard from "../components/ui/product-card";
 import { useViewTypeReduce } from "../hooks/use-view-type-reducer";
 import ProductFilters from "../components/ui/product-filters";
-import ProductOrderViewTypePicker from "../components/ui/product-order-view-type-picker";
+import ProductOrderViewTypePicker, {
+  OrderBy,
+} from "../components/ui/product-order-view-type-picker";
 import { useProductsQuery } from "../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-import { cn } from "@/modules/shared/lib";
+import { cn, orderByToSort } from "@/modules/shared/lib";
 import Pagination from "@/modules/shared/components/data-display/pagination";
 import { useCallback, useEffect, useState } from "react";
 import { StrictCriteria } from "@/modules/shared/util/criteria";
@@ -46,6 +48,13 @@ const Products = () => {
     criteria,
   });
 
+  const handleOrderByChange = (orderBy: OrderBy) => {
+    setCriteria((criteria) => ({
+      ...criteria,
+      sorts: [orderByToSort(orderBy)],
+    }));
+  };
+
   useEffect(() => {
     if (search) {
       setCriteria((criteria) => ({
@@ -81,6 +90,7 @@ const Products = () => {
           onListView={viewAsList}
           isGrid={isGrid}
           isList={isList}
+          onOrderByChange={handleOrderByChange}
         />
 
         {/* FILTERS COLUMN */}

@@ -3,9 +3,10 @@ import { twMerge } from "tailwind-merge";
 import { format, formatDistance, parse } from "date-fns";
 import { es } from "date-fns/locale";
 import { PaginatedResult } from "./dtos/paginated-result";
-import { Criteria } from "./util/criteria";
+import { Criteria, Sort } from "./util/criteria";
 import { Discount } from "../products/dtos/product-dtos";
 import { match, P } from "ts-pattern";
+import { OrderBy } from "../products/components/ui/product-order-view-type-picker";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -119,5 +120,14 @@ export function getProductDiscountPrice(
 
       return !matchedTreshold ? null : matchedTreshold.price;
     })
+    .exhaustive();
+}
+
+export function orderByToSort(orderBy: OrderBy) {
+  return match(orderBy)
+    .returnType<Sort>()
+    .with("relevance", () => ({ field: "createdAt", direction: "desc" }))
+    .with("lowerPrice", () => ({ field: "price", direction: "asc" }))
+    .with("greaterPrice", () => ({ field: "price", direction: "desc" }))
     .exhaustive();
 }
