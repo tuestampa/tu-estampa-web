@@ -13,7 +13,7 @@ import { cn, formatDowMonthYear, formatMoney } from "@/modules/shared/lib";
 import { Link } from "react-router-dom";
 import { useOneOrderQuery } from "../../queries/orders-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import {
   Tooltip,
   TooltipContent,
@@ -66,12 +66,36 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                     </div>
 
                     <div className="space-y-1 col-span-2">
-                      <p className="font-semibold">Dirección</p>
-                      {/* TODO: SHOW REAL BILLING ADDRES */}
-                      <p>
-                        Los guayos II calle las hortencias, Capital Federal -
-                        1109
-                      </p>
+                      {match(order.shipping)
+                        .with(
+                          { type: "pickup", pickupAddress: P.select() },
+                          (address) => (
+                            <>
+                              <p className="font-semibold">
+                                Dirección de retiro
+                              </p>
+                              <p>
+                                {address.lineOne} {address.lineTwo},{" "}
+                                {address.city.name} - {address.postalCode}
+                              </p>
+                            </>
+                          )
+                        )
+                        .with(
+                          { type: "shipping", shippingAddress: P.select() },
+                          (address) => (
+                            <>
+                              <p className="font-semibold">
+                                Dirección de envío
+                              </p>
+                              <p>
+                                {address.lineOne} {address.lineTwo},{" "}
+                                {address.city.name} - {address.postalCode}
+                              </p>
+                            </>
+                          )
+                        )
+                        .exhaustive()}
                     </div>
 
                     <div className="space-y-1">

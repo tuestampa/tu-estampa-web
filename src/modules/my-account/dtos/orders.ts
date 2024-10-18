@@ -1,5 +1,3 @@
-import { ShippingMethod } from "@/modules/shipping/dtos/shipping-dtos";
-
 export type PaymentStatus =
   | "pending"
   | "approved"
@@ -70,8 +68,26 @@ export interface OrderDetails {
   }[];
   shipping: {
     id: string;
-    type: ShippingMethod["type"];
-  };
+  } & (
+    | {
+        type: "pickup";
+        pickupAddress: {
+          lineOne: string;
+          lineTwo: string | null;
+          city: { id: string; name: string };
+          postalCode: string;
+        };
+      }
+    | {
+        type: "shipping";
+        shippingAddress: {
+          lineOne: string;
+          lineTwo: string | null;
+          city: { id: string; name: string };
+          postalCode: string;
+        };
+      }
+  );
   store: {
     id: string;
     logo: string;
