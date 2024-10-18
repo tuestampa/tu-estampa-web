@@ -19,6 +19,11 @@ export const shoppingCartSchema = z.object({
       z.discriminatedUnion("type", [
         z.object({
           type: z.literal("simple"),
+          stock: z
+            .number({
+              invalid_type_error: "Ingresa un stock válido",
+            })
+            .min(0, "Ingresa un stock válido"),
         }),
         z.object({
           type: z.literal("variable"),
@@ -116,6 +121,7 @@ export const defaultShoppingCartValues = (
         price: 0,
         discountPrice: 0,
         type: "simple",
+        stock: 0,
       },
       quantity: 1,
       printingTechnique: "sublimation",

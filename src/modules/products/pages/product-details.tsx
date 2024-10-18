@@ -26,6 +26,9 @@ import { Button } from "@/modules/shared/components/ui/button";
 import { IoMdCart } from "react-icons/io";
 import { toast } from "@/modules/shared/components/ui/use-toast";
 import { getProductDiscountPrice } from "@/modules/shared/lib";
+import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
+import { has } from "lodash";
+import { match, P } from "ts-pattern";
 
 const techniques = [
   {
@@ -45,10 +48,14 @@ const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
 const ProductDetails = () => {
   let { id } = useParams();
 
+  const { isOpen, close, open } = useDisclosure();
+
   const form = useForm<ShoppingCartSchema>({
     resolver: zodResolver(shoppingCartSchema),
     defaultValues: defaultShoppingCartValues(),
   });
+
+  const quantity = form.watch("quantity");
 
   const productDetailsQueryResult = getProductDetailsQuery(id!, {
     onSuccess: (data) => {
@@ -65,6 +72,7 @@ const ProductDetails = () => {
             form.getValues("quantity")
           ),
           type: "simple",
+          stock: data.stock,
         });
       } else {
         form.setValue("product", {
@@ -84,35 +92,48 @@ const ProductDetails = () => {
     },
   });
 
-  const handleContinueShopping: React.MouseEventHandler<
-    HTMLButtonElement
-  > = async (e) => {
+  const handleContinueShopping = async () => {
     const isValid = await form.trigger([
       "product",
       "printingTechnique",
-      "customization",
+      "quantity",
     ]);
 
-    if (!isValid) {
-      e.preventDefault();
+    if (isValid) {
+      const stock = match(form.getValues("product"))
+        .returnType<number>()
+        .with({ type: "simple", stock: P.select() }, (stock) => stock)
+        .with(
+          { type: "variable", variant: { stock: P.select() } },
+          (stock) => stock
+        )
+        .exhaustive();
 
-      const needsVariant: boolean =
-        // @ts-ignore
-        !!form.formState.errors.product?.variant?.attributesCombination
-          ?.message;
+      const quantity = form.getValues("quantity");
 
-      if (needsVariant) {
+      if (quantity > stock) {
         toast({
-          title: "Error",
-          description:
-            "Selecciona los atributos (talla, color, etc) del producto.",
+          title: "Continuar con la compra",
+          description: `Solo hay ${stock} unidades en stock, selecciona una cantidad menor.`,
           className: "bg-red-500 text-white",
         });
+      } else {
+        open();
       }
+    } else if (
+      has(
+        form.formState.errors,
+        "product.variant.attributesCombination.message"
+      )
+    ) {
+      toast({
+        title: "Continuar con la compra",
+        description:
+          "Selecciona los atributos (talla, color, etc) del producto.",
+        className: "bg-red-500 text-white",
+      });
     }
   };
-
-  const quantity = form.watch("quantity");
 
   return (
     <>
@@ -284,19 +305,24 @@ const ProductDetails = () => {
                       />
                     </div>
 
+                    <Button
+                      type="button"
+                      size="lg"
+                      className="uppercase h-12"
+                      onClick={handleContinueShopping}
+                    >
+                      <IoMdCart className="mr-2 text-xl" />
+                      Continuar con la compra
+                    </Button>
+
                     <ProductCustomizationModal
                       form={form}
-                      trigger={
-                        <Button
-                          type="button"
-                          size="lg"
-                          className="uppercase h-12"
-                          onClick={handleContinueShopping}
-                        >
-                          <IoMdCart className="mr-2 text-xl" />
-                          Continuar con la compra
-                        </Button>
-                      }
+                      isOpen={isOpen}
+                      onOpenChange={(isOpen) => {
+                        if (!isOpen) {
+                          close();
+                        }
+                      }}
                     />
                   </div>
                 </div>
