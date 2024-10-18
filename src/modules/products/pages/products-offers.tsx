@@ -1,24 +1,43 @@
 import { useViewTypeReduce } from "../hooks/use-view-type-reducer";
 import ProductFilters from "../components/ui/product-filters";
-import ProductOrderViewTypePicker from "../components/ui/product-order-view-type-picker";
-import { cn } from "@/modules/shared/lib";
-import { useState } from "react";
+import ProductOrderViewTypePicker, {
+  OrderBy,
+} from "../components/ui/product-order-view-type-picker";
+import { cn, orderByToSort } from "@/modules/shared/lib";
+import { useCallback, useState } from "react";
 import { useProductsQuery } from "../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import Pagination from "@/modules/shared/components/data-display/pagination";
 import ProductCard from "../components/ui/product-card-v2";
+import { StrictCriteria } from "@/modules/shared/util/criteria";
 
 const ProductsOffers = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
-  const [currentPage, setCurrentPage] = useState(1);
+
+  const [criteria, setCriteria] = useState<StrictCriteria>({
+    size: 12,
+    page: 1,
+    sorts: [{ field: "createdAt", direction: "desc" }],
+    filters: [{ field: "hasDiscount", operator: "=", value: true }],
+  });
+
+  const setCurrentPage = useCallback((page: number) => {
+    setCriteria((criteria) => ({
+      ...criteria,
+      page,
+    }));
+  }, []);
 
   const [productsQueryResult, productsQueryKey] = useProductsQuery({
-    criteria: {
-      size: 12,
-      page: currentPage,
-      filters: [{ field: "hasDiscount", operator: "=", value: true }],
-    },
+    criteria,
   });
+
+  const handleOrderByChange = (orderBy: OrderBy) => {
+    setCriteria((criteria) => ({
+      ...criteria,
+      sorts: [orderByToSort(orderBy)],
+    }));
+  };
 
   return (
     <div className="container">
@@ -36,6 +55,7 @@ const ProductsOffers = () => {
           onListView={viewAsList}
           isGrid={isGrid}
           isList={isList}
+          onOrderByChange={handleOrderByChange}
         />
 
         {/* FILTERS COLUMN */}
@@ -84,7 +104,7 @@ const ProductsOffers = () => {
 
               {!!totalPages && (
                 <Pagination
-                  currentPage={currentPage}
+                  currentPage={criteria.page}
                   onPageChange={setCurrentPage}
                   totalPages={totalPages}
                 />

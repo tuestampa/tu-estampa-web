@@ -1,28 +1,45 @@
-import ProductOrderViewTypePicker from "@/modules/products/components/ui/product-order-view-type-picker";
+import ProductOrderViewTypePicker, {
+  OrderBy,
+} from "@/modules/products/components/ui/product-order-view-type-picker";
 import SectionTitle from "../../components/ui/section-title";
 import ProductCard from "@/modules/products/components/ui/product-card";
 import { useViewTypeReduce } from "@/modules/products/hooks/use-view-type-reducer";
-import { cn } from "@/modules/shared/lib";
+import { cn, orderByToSort } from "@/modules/shared/lib";
 import { useProductsQuery } from "@/modules/products/queries/product-queries";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useAuth } from "@/modules/auth/context/auth-context";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import Pagination from "@/modules/shared/components/data-display/pagination";
+import { StrictCriteria } from "@/modules/shared/util/criteria";
 
 const Favorites = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
   const { user } = useAuth();
-  const [currentPage, setCurrentPage] = useState(1);
+
+  const [criteria, setCriteria] = useState<StrictCriteria>({
+    size: 12,
+    page: 1,
+    sorts: [{ field: "createdAt", direction: "desc" }],
+    filters: [{ field: "favorite.customerId", operator: "=", value: user!.id }],
+  });
+
+  const setCurrentPage = useCallback((page: number) => {
+    setCriteria((criteria) => ({
+      ...criteria,
+      page,
+    }));
+  }, []);
 
   const [productsQueryResult, productsQueryKey] = useProductsQuery({
-    criteria: {
-      size: 12,
-      page: currentPage,
-      filters: [
-        { field: "favorite.customerId", operator: "=", value: user!.id },
-      ],
-    },
+    criteria,
   });
+
+  const handleOrderByChange = (orderBy: OrderBy) => {
+    setCriteria((criteria) => ({
+      ...criteria,
+      sorts: [orderByToSort(orderBy)],
+    }));
+  };
 
   return (
     <div>
@@ -33,6 +50,7 @@ const Favorites = () => {
         onListView={viewAsList}
         isGrid={isGrid}
         isList={isList}
+        onOrderByChange={handleOrderByChange}
       />
 
       <QueryMatcher queryResult={productsQueryResult}>
@@ -56,7 +74,7 @@ const Favorites = () => {
 
             {!!totalPages && (
               <Pagination
-                currentPage={currentPage}
+                currentPage={criteria.page}
                 onPageChange={setCurrentPage}
                 totalPages={totalPages}
               />
