@@ -4,13 +4,16 @@ import { useProductFiltersQuery } from "../../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { ProductFilterOption } from "../../dtos/product-dtos";
 import { cn } from "@/modules/shared/lib";
+import { Filter as CriteriaFilter } from "@/modules/shared/util/criteria";
 
 export interface ProductFiltersProps {
+  criteriaFilters?: CriteriaFilter[];
   onFilterClicked?: (filter: ProductFilterOption) => void;
   className?: string;
 }
 
 const ProductFilters = ({
+  criteriaFilters = [],
   onFilterClicked,
   className,
 }: ProductFiltersProps) => {
@@ -32,6 +35,7 @@ const ProductFilters = ({
                 title={filter.label}
                 options={filter.options}
                 onOptionClick={(option) => onFilterClicked?.(option)}
+                criteriaFilters={criteriaFilters}
               />
             ))
           }

@@ -1,12 +1,21 @@
 import { ProductFilterOption } from "@/modules/products/dtos/product-dtos";
+import { Filter as CriteriaFilter } from "@/modules/shared/util/criteria";
+import { cn } from "../../lib";
 
 export interface FilterProps extends React.ComponentProps<"div"> {
   title: string;
   options: ProductFilterOption[];
   onOptionClick: (options: ProductFilterOption) => void;
+  criteriaFilters?: CriteriaFilter[];
 }
 
-const Filter = ({ title, options, onOptionClick, ...props }: FilterProps) => {
+const Filter = ({
+  title,
+  options,
+  onOptionClick,
+  criteriaFilters = [],
+  ...props
+}: FilterProps) => {
   return (
     <div {...props}>
       <p className="font-semibold mb-3">{title}</p>
@@ -14,7 +23,11 @@ const Filter = ({ title, options, onOptionClick, ...props }: FilterProps) => {
         {options.map((option) => (
           <li
             key={option.label}
-            className="text-sm text-gray-500"
+            className={cn("text-sm text-gray-500", {
+              "text-primary": criteriaFilters.some(
+                (cf) => cf.field === option.field && cf.value === option.value
+              ),
+            })}
             role="button"
             onClick={() => onOptionClick(option)}
           >

@@ -4,7 +4,10 @@ import ProductFilters from "../components/ui/product-filters";
 import ProductOrderViewTypePicker, {
   OrderBy,
 } from "../components/ui/product-order-view-type-picker";
-import { useProductsQuery } from "../queries/product-queries";
+import {
+  useProductFiltersQuery,
+  useProductsQuery,
+} from "../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { cn, orderByToSort } from "@/modules/shared/lib";
 import Pagination from "@/modules/shared/components/data-display/pagination";
@@ -12,11 +15,15 @@ import { useCallback, useEffect, useState } from "react";
 import { StrictCriteria } from "@/modules/shared/util/criteria";
 import { ProductFilterOption } from "../dtos/product-dtos";
 import { useParams, useSearchParams } from "react-router-dom";
+import { Badge } from "@/modules/shared/components/ui/badge";
+import { LuSearchX } from "react-icons/lu";
 
 const Products = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
   const { categoryId } = useParams();
   const [searchParams] = useSearchParams();
+
+  const [productFiltersQueryResult] = useProductFiltersQuery();
 
   const search = searchParams.get("search");
 
@@ -35,13 +42,30 @@ const Products = () => {
   }, []);
 
   const handleFilterClick = useCallback((filter: ProductFilterOption) => {
-    setCriteria((criteria) => ({
-      ...criteria,
-      filters: [
-        ...criteria.filters,
-        { field: filter.field, operator: filter.operator, value: filter.value },
-      ],
-    }));
+    setCriteria((criteria) => {
+      const filters = [...criteria.filters];
+
+      const filterIndex = filters.findIndex((f) => filter.field === f.field);
+
+      const newFilter = {
+        field: filter.field,
+        operator: filter.operator,
+        value: filter.value,
+      };
+
+      if (filterIndex < 0) {
+        filters.push(newFilter);
+      } else {
+        filters.splice(filterIndex, 1, newFilter);
+      }
+
+      const newCriteria: StrictCriteria = {
+        ...criteria,
+        filters,
+      };
+
+      return newCriteria;
+    });
   }, []);
 
   const [productsQueryResult, productsQueryKey] = useProductsQuery({
@@ -95,6 +119,7 @@ const Products = () => {
 
         {/* FILTERS COLUMN */}
         <ProductFilters
+          criteriaFilters={criteria.filters}
           onFilterClicked={handleFilterClick}
           className="row-start-3 mt-4 lg:row-auto lg:mt-0"
         />
@@ -103,21 +128,75 @@ const Products = () => {
         <QueryMatcher queryResult={productsQueryResult}>
           {({ results: products, totalPages }) => (
             <div className="space-y-5">
-              <div
-                className={cn("grid gap-4", {
-                  "grid-cols-1 sm:grid-cols-2 md:grid-cols-3": isGrid,
-                  "grid-cols-1": isList,
-                })}
-              >
-                {products.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    horizontal={isList}
-                    product={product}
-                    productsQueryKey={productsQueryKey}
-                  />
-                ))}
-              </div>
+              {productFiltersQueryResult.data && (
+                <div className="space-x-3">
+                  {criteria.filters
+                    .map((filter, i) => {
+                      const productFilterIndex =
+                        productFiltersQueryResult.data.findIndex((pf) =>
+                          pf.options.some(
+                            (option) => option.field === filter.field
+                          )
+                        );
+
+                      if (productFilterIndex < 0) {
+                        return null;
+                      }
+
+                      const productFilter =
+                        productFiltersQueryResult.data[productFilterIndex];
+
+                      return (
+                        <Badge
+                          key={filter.field}
+                          className="inline-flex items-center gap-2 pr-1"
+                        >
+                          <span>{productFilter.label}</span>
+                          <button
+                            type="submit"
+                            className="text-xl leading-none px-1"
+                            onClick={() => {
+                              setCriteria((criteria) => ({
+                                ...criteria,
+                                filters: criteria.filters.filter(
+                                  (_, j) => j !== i
+                                ),
+                              }));
+                            }}
+                          >
+                            &times;
+                          </button>
+                        </Badge>
+                      );
+                    })
+                    .filter(Boolean)}
+                </div>
+              )}
+
+              {products.length === 0 ? (
+                <div className="flex flex-col items-center text-gray-600 py-12">
+                  <LuSearchX className="text-7xl text-gray-500" />
+                  <p className="text-center">
+                    No se econtraron resultados, intenta cambiando los filtros.
+                  </p>
+                </div>
+              ) : (
+                <div
+                  className={cn("grid gap-4", {
+                    "grid-cols-1 sm:grid-cols-2 md:grid-cols-3": isGrid,
+                    "grid-cols-1": isList,
+                  })}
+                >
+                  {products.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      horizontal={isList}
+                      product={product}
+                      productsQueryKey={productsQueryKey}
+                    />
+                  ))}
+                </div>
+              )}
 
               {!!totalPages && (
                 <Pagination
