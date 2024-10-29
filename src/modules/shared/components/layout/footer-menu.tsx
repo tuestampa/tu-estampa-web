@@ -11,10 +11,10 @@ const footerMenus = [
   {
     title: "Menú",
     items: [
-      { text: "Inicio" },
-      { text: "¿Cómo funciona?" },
-      { text: "¿Quienes somos?" },
-      { text: "Preguntas Frecuentes" },
+      { text: "Inicio", uri: "/" },
+      { text: "¿Cómo funciona?", uri: "/ayuda" },
+      { text: "¿Quienes somos?", uri: "/ayuda" },
+      { text: "Preguntas Frecuentes", uri: "/ayuda" },
     ],
   },
   {
@@ -27,9 +27,9 @@ const footerMenus = [
   {
     title: "Ayuda",
     items: [
-      { text: "Pagos y compras" },
-      { text: "Diseños y perzonalización" },
-      { text: "Envios" },
+      { text: "Pagos y compras", uri: "/ayuda" },
+      { text: "Diseños y perzonalización", uri: "/ayuda" },
+      { text: "Envios", uri: "/ayuda" },
     ],
   },
 ];
