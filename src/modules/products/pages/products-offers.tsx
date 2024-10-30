@@ -10,6 +10,8 @@ import QueryMatcher from "@/modules/shared/components/data-display/query-matcher
 import Pagination from "@/modules/shared/components/data-display/pagination";
 import ProductCard from "../components/ui/product-card-v2";
 import { StrictCriteria } from "@/modules/shared/util/criteria";
+import { ProductFilterOption } from "../dtos/product-dtos";
+import ProductFilterBadgeList from "../components/ui/product-filter-badge-list";
 
 const ProductsOffers = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
@@ -21,6 +23,10 @@ const ProductsOffers = () => {
     filters: [{ field: "hasDiscount", operator: "=", value: true }],
   });
 
+  const [productsQueryResult, productsQueryKey] = useProductsQuery({
+    criteria,
+  });
+
   const setCurrentPage = useCallback((page: number) => {
     setCriteria((criteria) => ({
       ...criteria,
@@ -28,14 +34,44 @@ const ProductsOffers = () => {
     }));
   }, []);
 
-  const [productsQueryResult, productsQueryKey] = useProductsQuery({
-    criteria,
-  });
-
   const handleOrderByChange = (orderBy: OrderBy) => {
     setCriteria((criteria) => ({
       ...criteria,
       sorts: [orderByToSort(orderBy)],
+    }));
+  };
+
+  const handleFilterClick = useCallback((filter: ProductFilterOption) => {
+    setCriteria((criteria) => {
+      const filters = [...criteria.filters];
+
+      const filterIndex = filters.findIndex((f) => filter.field === f.field);
+
+      const newFilter = {
+        field: filter.field,
+        operator: filter.operator,
+        value: filter.value,
+      };
+
+      if (filterIndex < 0) {
+        filters.push(newFilter);
+      } else {
+        filters.splice(filterIndex, 1, newFilter);
+      }
+
+      const newCriteria: StrictCriteria = {
+        ...criteria,
+        filters,
+      };
+
+      return newCriteria;
+    });
+  }, []);
+
+  const handleRemoveFilter = (index: number) => {
+    setCriteria((criteria) => ({
+      ...criteria,
+      filters: criteria.filters.filter((_, i) => i !== index),
     }));
   };
 
@@ -59,12 +95,21 @@ const ProductsOffers = () => {
         />
 
         {/* FILTERS COLUMN */}
-        <ProductFilters className="row-start-3 mt-4 lg:row-auto lg:mt-0" />
+        <ProductFilters
+          criteriaFilters={criteria.filters}
+          onFilterClicked={handleFilterClick}
+          className="row-start-3 mt-4 lg:row-auto lg:mt-0"
+        />
 
         {/* CONTENT COLUMNS */}
         <QueryMatcher queryResult={productsQueryResult}>
           {({ results: products, totalPages }) => (
             <div className="space-y-5">
+              <ProductFilterBadgeList
+                filters={criteria.filters}
+                onRemove={handleRemoveFilter}
+              />
+
               <div
                 className={cn("grid gap-4", {
                   // Responsive grid layout

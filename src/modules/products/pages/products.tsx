@@ -4,10 +4,7 @@ import ProductFilters from "../components/ui/product-filters";
 import ProductOrderViewTypePicker, {
   OrderBy,
 } from "../components/ui/product-order-view-type-picker";
-import {
-  useProductFiltersQuery,
-  useProductsQuery,
-} from "../queries/product-queries";
+import { useProductsQuery } from "../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { cn, orderByToSort } from "@/modules/shared/lib";
 import Pagination from "@/modules/shared/components/data-display/pagination";
@@ -15,15 +12,13 @@ import { useCallback, useEffect, useState } from "react";
 import { StrictCriteria } from "@/modules/shared/util/criteria";
 import { ProductFilterOption } from "../dtos/product-dtos";
 import { useParams, useSearchParams } from "react-router-dom";
-import { Badge } from "@/modules/shared/components/ui/badge";
 import { LuSearchX } from "react-icons/lu";
+import ProductFilterBadgeList from "../components/ui/product-filter-badge-list";
 
 const Products = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
   const { categoryId } = useParams();
   const [searchParams] = useSearchParams();
-
-  const [productFiltersQueryResult] = useProductFiltersQuery();
 
   const search = searchParams.get("search");
 
@@ -32,6 +27,10 @@ const Products = () => {
     page: 1,
     sorts: [{ field: "createdAt", direction: "desc" }],
     filters: [],
+  });
+
+  const [productsQueryResult, productsQueryKey] = useProductsQuery({
+    criteria,
   });
 
   const setCurrentPage = useCallback((page: number) => {
@@ -68,14 +67,17 @@ const Products = () => {
     });
   }, []);
 
-  const [productsQueryResult, productsQueryKey] = useProductsQuery({
-    criteria,
-  });
-
   const handleOrderByChange = (orderBy: OrderBy) => {
     setCriteria((criteria) => ({
       ...criteria,
       sorts: [orderByToSort(orderBy)],
+    }));
+  };
+
+  const handleRemoveFilter = (index: number) => {
+    setCriteria((criteria) => ({
+      ...criteria,
+      filters: criteria.filters.filter((_, i) => i !== index),
     }));
   };
 
@@ -128,50 +130,10 @@ const Products = () => {
         <QueryMatcher queryResult={productsQueryResult}>
           {({ results: products, totalPages }) => (
             <div className="space-y-5">
-              {productFiltersQueryResult.data && (
-                <div className="space-x-3">
-                  {criteria.filters
-                    .map((filter, i) => {
-                      const productFilterIndex =
-                        productFiltersQueryResult.data.findIndex((pf) =>
-                          pf.options.some(
-                            (option) => option.field === filter.field
-                          )
-                        );
-
-                      if (productFilterIndex < 0) {
-                        return null;
-                      }
-
-                      const productFilter =
-                        productFiltersQueryResult.data[productFilterIndex];
-
-                      return (
-                        <Badge
-                          key={filter.field}
-                          className="inline-flex items-center gap-2 pr-1"
-                        >
-                          <span>{productFilter.label}</span>
-                          <button
-                            type="submit"
-                            className="text-xl leading-none px-1"
-                            onClick={() => {
-                              setCriteria((criteria) => ({
-                                ...criteria,
-                                filters: criteria.filters.filter(
-                                  (_, j) => j !== i
-                                ),
-                              }));
-                            }}
-                          >
-                            &times;
-                          </button>
-                        </Badge>
-                      );
-                    })
-                    .filter(Boolean)}
-                </div>
-              )}
+              <ProductFilterBadgeList
+                filters={criteria.filters}
+                onRemove={handleRemoveFilter}
+              />
 
               {products.length === 0 ? (
                 <div className="flex flex-col items-center text-gray-600 py-12">
