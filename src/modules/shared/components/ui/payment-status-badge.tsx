@@ -41,7 +41,7 @@ const PaymentStatusBadge = ({
       case "pending":
         return "Pendiente";
       case "approved":
-        return "Aprovado";
+        return "Aprobado";
       case "authorized":
         return "Autorizado";
       case "in_process":
