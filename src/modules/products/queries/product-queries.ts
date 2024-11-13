@@ -52,6 +52,7 @@ export function getProductDetailsQuery(
 
       return res;
     },
+    refetchOnWindowFocus: false,
   });
 }
 

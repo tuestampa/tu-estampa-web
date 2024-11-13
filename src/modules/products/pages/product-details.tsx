@@ -25,7 +25,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/modules/shared/components/ui/button";
 import { IoMdCart } from "react-icons/io";
 import { toast } from "@/modules/shared/components/ui/use-toast";
-import { getProductDiscountPrice } from "@/modules/shared/lib";
+import {
+  getLowestPriceForQuantity,
+  sortPriceListByQuantity,
+} from "@/modules/shared/lib";
 import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
 import { has } from "lodash";
 import { match, P } from "ts-pattern";
@@ -66,11 +69,8 @@ const ProductDetails = () => {
           id: data.id,
           name: data.name,
           image: data.images[0],
-          price: data.price,
-          discountPrice: getProductDiscountPrice(
-            data.discount,
-            form.getValues("quantity")
-          ),
+          price: data.basePrice.price,
+          discountPrice: null,
           type: "simple",
           stock: data.stock,
         });
@@ -79,11 +79,8 @@ const ProductDetails = () => {
           id: data.id,
           name: data.name,
           image: data.images[0],
-          price: data.price,
-          discountPrice: getProductDiscountPrice(
-            data.discount,
-            form.getValues("quantity")
-          ),
+          price: data.basePrice.price,
+          discountPrice: null,
           type: "variable",
           options: new Map(),
           variant: {} as unknown as any,
@@ -292,12 +289,13 @@ const ProductDetails = () => {
                             onValueChange={(quantity) => {
                               field.onChange(quantity);
 
+                              // FIX DISCOUNT PRICE
                               form.setValue(
                                 "product.discountPrice",
-                                getProductDiscountPrice(
-                                  product.discount,
+                                getLowestPriceForQuantity(
+                                  product.prices,
                                   quantity
-                                )
+                                )?.price ?? null
                               );
                             }}
                           />
@@ -309,7 +307,22 @@ const ProductDetails = () => {
                       type="button"
                       size="lg"
                       className="uppercase h-12"
-                      onClick={handleContinueShopping}
+                      onClick={() => {
+                        const priceWithMinQuantity = sortPriceListByQuantity(
+                          product.prices,
+                          "asc"
+                        )[0];
+
+                        if (quantity < priceWithMinQuantity.quantity) {
+                          return toast({
+                            title: "Continuar con la compra",
+                            description: `La cantidad mínima es ${priceWithMinQuantity.quantity} unidades.`,
+                            className: "bg-red-500 text-white",
+                          });
+                        }
+
+                        handleContinueShopping();
+                      }}
                     >
                       <IoMdCart className="mr-2 text-xl" />
                       Continuar con la compra

@@ -4,7 +4,7 @@ import { format, formatDistance, parse } from "date-fns";
 import { es } from "date-fns/locale";
 import { PaginatedResult } from "./dtos/paginated-result";
 import { Criteria, Sort } from "./util/criteria";
-import { Discount } from "../products/dtos/product-dtos";
+import { Discount, ProductDetail } from "../products/dtos/product-dtos";
 import { match, P } from "ts-pattern";
 import { OrderBy } from "../products/components/ui/product-order-view-type-picker";
 
@@ -102,7 +102,12 @@ export function calculateTotal({
 export function formatMoney(value: number | string) {
   const finalValue = typeof value === "string" ? Number(value) : value;
 
-  return `$ ${finalValue.toFixed(2)}`;
+  const ARGPesos = new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "ARS",
+  });
+
+  return ARGPesos.format(finalValue);
 }
 
 export function getProductDiscountPrice(
@@ -121,6 +126,49 @@ export function getProductDiscountPrice(
       return !matchedTreshold ? null : matchedTreshold.price;
     })
     .exhaustive();
+}
+
+export function sortPriceListByPrice(
+  prices: ProductDetail["prices"],
+  direction: "asc" | "desc" = "asc"
+): ProductDetail["prices"] {
+  return [...prices].sort((a, b) => {
+    return direction === "asc" ? a.price - b.price : b.price - a.price;
+  });
+}
+
+export function sortPriceListByQuantity(
+  prices: ProductDetail["prices"],
+  direction: "asc" | "desc" = "asc"
+): ProductDetail["prices"] {
+  return [...prices].sort((a, b) => {
+    return direction === "asc"
+      ? a.quantity - b.quantity
+      : b.quantity - a.quantity;
+  });
+}
+
+export function sortPriceListByPriceFromLowestToHighest(
+  prices: ProductDetail["prices"]
+) {
+  return sortPriceListByPrice(prices, "asc");
+}
+
+export function sortPriceListByPriceFromHighestToLowest(
+  prices: ProductDetail["prices"]
+) {
+  return sortPriceListByPrice(prices, "desc");
+}
+
+export function getLowestPriceForQuantity(
+  prices: ProductDetail["prices"],
+  quantity: number
+): ProductDetail["prices"][number] | null {
+  const matchedPrice = sortPriceListByPriceFromLowestToHighest(prices).find(
+    (t) => quantity >= t.quantity
+  );
+
+  return matchedPrice ?? null;
 }
 
 export function orderByToSort(orderBy: OrderBy) {

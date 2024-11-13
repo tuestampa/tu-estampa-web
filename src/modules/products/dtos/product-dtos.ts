@@ -55,6 +55,16 @@ export type ProductDetail = {
   images: string[];
   description: string;
   price: number;
+  prices: {
+    quantity: number;
+    manufacturingDays: number;
+    price: number;
+  }[];
+  basePrice: {
+    quantity: number;
+    manufacturingDays: number;
+    price: number;
+  };
   isFavorite: boolean;
   categories: { id: string; name: string }[];
   discount: Discount | null;

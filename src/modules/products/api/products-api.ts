@@ -10,6 +10,7 @@ import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 import { PaginatedResult } from "@/modules/shared/dtos/paginated-result";
 import { OkResponse } from "@/modules/shared/dtos/ok-response";
 import { logoPositions } from "../mock-data/products-mock";
+import { sortPriceListByPriceFromHighestToLowest } from "@/modules/shared/lib";
 
 export async function getProducts({
   criteria,
@@ -44,6 +45,7 @@ export async function getProductDetails(id: string): Promise<ProductDetail> {
   return {
     ...data.data,
     images: data.data.images.map((i) => apiAsset(i)),
+    basePrice: sortPriceListByPriceFromHighestToLowest(data.data.prices)[0],
   };
 }
 
