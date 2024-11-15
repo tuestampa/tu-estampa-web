@@ -32,7 +32,14 @@ const CheckoutShippingQuotationPicker = ({
 }: CheckoutShippingQuotationPickerProps) => {
   const [shippingQuotationsQueryResult] =
     useShippingQuotationsQuery(quotationsParams);
-  // TODO: Handle validation errors
+
+  // FIX: I'm getting quotations for a list of items,
+  // but since we only sell one item a time
+  // I'm gonna get the biggest manufacturing days property
+  const biggestManufacturingDays = [...quotationsParams.items].sort(
+    (a, b) => b.manufacturingDays - a.manufacturingDays
+  )[0].manufacturingDays;
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -40,7 +47,7 @@ const CheckoutShippingQuotationPicker = ({
           Seleccionar empresa de envio
         </button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>Empresas de envio</DialogTitle>
           <DialogDescription>Selecciona una cotización</DialogDescription>
@@ -81,7 +88,7 @@ const CheckoutShippingQuotationPicker = ({
                       <div
                         className={[
                           "p-4 h-20",
-                          "grid grid-cols-[40px_repeat(3,_minmax(0,_1fr))] items-center",
+                          "grid grid-cols-[40px_minmax(0,_1fr)_minmax(0,_2fr)_minmax(0,_1fr)] items-center",
                           "border border-r-8 hover:border-r-gray-300 shadow hover:shadow-md rounded-md text-sm",
                           "transition",
                         ].join(" ")}
@@ -98,6 +105,7 @@ const CheckoutShippingQuotationPicker = ({
                           )}
                         </div>
                         <p className="leading-none">
+                          {biggestManufacturingDays} días de fabricación +{" "}
                           {quotation.deliveryHours} horas hábiles
                         </p>
                         <p className="leading-none font-semibold text-right text-xl">

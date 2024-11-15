@@ -71,6 +71,7 @@ const ProductDetails = () => {
           image: data.images[0],
           price: data.basePrice.price,
           discountPrice: null,
+          manufacturingDays: 0,
           type: "simple",
           stock: data.stock,
         });
@@ -81,6 +82,7 @@ const ProductDetails = () => {
           image: data.images[0],
           price: data.basePrice.price,
           discountPrice: null,
+          manufacturingDays: 0,
           type: "variable",
           options: new Map(),
           variant: {} as unknown as any,
@@ -289,13 +291,24 @@ const ProductDetails = () => {
                             onValueChange={(quantity) => {
                               field.onChange(quantity);
 
-                              // FIX DISCOUNT PRICE
-                              form.setValue(
-                                "product.discountPrice",
+                              const lowestPriceForQuantity =
                                 getLowestPriceForQuantity(
                                   product.prices,
                                   quantity
-                                )?.price ?? null
+                                );
+
+                              if (!lowestPriceForQuantity) {
+                                return;
+                              }
+
+                              form.setValue(
+                                "product.discountPrice",
+                                lowestPriceForQuantity.price
+                              );
+
+                              form.setValue(
+                                "product.manufacturingDays",
+                                lowestPriceForQuantity.manufacturingDays
                               );
                             }}
                           />

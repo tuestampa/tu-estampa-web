@@ -339,6 +339,8 @@ const Checkout = () => {
                         items: [
                           {
                             productId: shoppingCart.product.id,
+                            manufacturingDays:
+                              shoppingCart.product.manufacturingDays,
                             quantity: shoppingCart.quantity,
                           },
                         ],
@@ -451,6 +453,9 @@ const Checkout = () => {
                 className="max-w-48"
               />
               <p>Técnica: Impresión DGT</p>
+              <p>
+                {shoppingCart.product.manufacturingDays} días de fabricación
+              </p>
             </div>
             <img
               src={shoppingCart.product.image}

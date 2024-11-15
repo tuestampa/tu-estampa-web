@@ -8,6 +8,11 @@ export const quoteShippingCostSchema = z.object({
       z.object({
         productId: z.string().uuid("Ingresa un id válido"),
         quantity: z.number().min(1),
+        manufacturingDays: z.coerce
+          .number({
+            invalid_type_error: "Ingresa una cantidad de dias válida",
+          })
+          .min(1, "Los días de fabricación deben ser mayor a cero"),
       })
     )
     .min(1, "Ingrese los items"),

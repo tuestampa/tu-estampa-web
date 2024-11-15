@@ -14,6 +14,11 @@ export const shoppingCartSchema = z.object({
         .number({ invalid_type_error: "Ingresa el precio" })
         .nullable()
         .default(null),
+      manufacturingDays: z.coerce
+        .number({
+          invalid_type_error: "Ingresa una cantidad de dias válida",
+        })
+        .min(1, "Los días de fabricación deben ser mayor a cero"),
     })
     .and(
       z.discriminatedUnion("type", [
@@ -122,6 +127,7 @@ export const defaultShoppingCartValues = (
         discountPrice: 0,
         type: "simple",
         stock: 0,
+        manufacturingDays: 0,
       },
       quantity: 1,
       printingTechnique: "sublimation",
