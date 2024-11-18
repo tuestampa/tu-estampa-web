@@ -174,7 +174,7 @@ const ProductDetails = () => {
                             value={
                               form
                                 .getValues("product.options")
-                                .get(attribute.id)?.id
+                                ?.get(attribute.id)?.id
                             }
                             onValueChange={(optionId) => {
                               const option = attribute.options.find(
