@@ -31,6 +31,7 @@ export interface Attribute {
 export interface Variant {
   stock: number;
   attributesCombination: {
+    id: string;
     attributeId: string;
     value: string;
     name: string;

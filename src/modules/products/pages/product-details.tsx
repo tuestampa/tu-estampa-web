@@ -171,13 +171,17 @@ const ProductDetails = () => {
                           <RadioGroup
                             defaultValue=""
                             className="flex"
+                            value={
+                              form
+                                .getValues("product.options")
+                                .get(attribute.id)?.id
+                            }
                             onValueChange={(optionId) => {
                               const option = attribute.options.find(
                                 (option) => option.id === optionId
                               )!;
 
-                              const options =
-                                form.getValues("product.options") ?? new Map();
+                              const options = form.getValues("product.options");
 
                               options.set(option.attributeId, option);
 
@@ -193,13 +197,19 @@ const ProductDetails = () => {
                                 (variant) =>
                                   optionsArray.every((optionName) =>
                                     variant.attributesCombination.some(
-                                      (attribute) =>
-                                        attribute.name === optionName.name
+                                      (attributeOption) =>
+                                        attributeOption.id === optionName.id
                                     )
                                   )
                               );
 
                               if (variantIndex < 0) {
+                                toast({
+                                  title: "Variación de producto",
+                                  description:
+                                    "Variación no valida, escoge una distinta.",
+                                  className: "bg-red-500 text-white",
+                                });
                                 return;
                               }
 
@@ -216,23 +226,25 @@ const ProductDetails = () => {
                               });
                             }}
                           >
-                            {attribute.options.map((option) => (
-                              <div
-                                key={option.id}
-                                className="flex items-center"
-                              >
-                                <RadioGroupItem
-                                  value={option.id}
-                                  id={option.id}
-                                  className="peer sr-only"
-                                />
-                                <RadioGroupAttributeLabel
-                                  htmlFor={option.id}
-                                  type={attribute.type}
-                                  option={option}
-                                />
-                              </div>
-                            ))}
+                            {attribute.options.map((option) => {
+                              return (
+                                <div
+                                  key={option.id}
+                                  className="flex items-center"
+                                >
+                                  <RadioGroupItem
+                                    value={option.id}
+                                    id={option.id}
+                                    className="peer sr-only"
+                                  />
+                                  <RadioGroupAttributeLabel
+                                    htmlFor={option.id}
+                                    type={attribute.type}
+                                    option={option}
+                                  />
+                                </div>
+                              );
+                            })}
                           </RadioGroup>
                         </div>
                       ))}

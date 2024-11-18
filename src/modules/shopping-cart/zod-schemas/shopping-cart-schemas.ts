@@ -55,6 +55,9 @@ export const shoppingCartSchema = z.object({
                   attributeName: z
                     .string()
                     .min(1, "Ingreas el nombre del atributo"),
+                  id: z
+                    .string({ invalid_type_error: "Ingresa un id válido" })
+                    .uuid(),
                   value: z
                     .string({ invalid_type_error: "Ingresa un valor válido" })
                     .min(1, "Ingresa un valor válido"),
@@ -68,6 +71,9 @@ export const shoppingCartSchema = z.object({
           options: z.map(
             z.string(),
             z.object({
+              id: z
+                .string({ invalid_type_error: "Ingresa un id válido" })
+                .uuid(),
               value: z
                 .string({ invalid_type_error: "Ingresa un valor válido" })
                 .min(1, "Ingresa un valor válido"),
