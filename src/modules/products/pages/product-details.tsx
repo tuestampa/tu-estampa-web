@@ -133,6 +133,7 @@ const ProductDetails = () => {
       });
     }
   };
+  const options = form.watch("product.options");
 
   return (
     <>
@@ -171,25 +172,19 @@ const ProductDetails = () => {
                           <RadioGroup
                             defaultValue=""
                             className="flex"
-                            value={
-                              form
-                                .getValues("product.options")
-                                ?.get(attribute.id)?.id
-                            }
+                            value={options?.get(attribute.id)?.id as string}
                             onValueChange={(optionId) => {
                               const option = attribute.options.find(
                                 (option) => option.id === optionId
                               )!;
 
-                              const options = form.getValues("product.options");
+                              const options = new Map(
+                                form.getValues("product.options")
+                              );
 
                               options.set(option.attributeId, option);
 
                               form.setValue("product.options", options);
-
-                              if (options.size !== product.attributes.length) {
-                                return;
-                              }
 
                               const optionsArray = [...options.values()];
 
@@ -209,7 +204,17 @@ const ProductDetails = () => {
                                   description:
                                     "Variación no valida, escoge una distinta.",
                                   className: "bg-red-500 text-white",
+                                  duration: 500,
                                 });
+
+                                form.setValue(
+                                  "product.variant",
+                                  {} as unknown as any
+                                );
+                                return;
+                              }
+
+                              if (options.size !== product.attributes.length) {
                                 return;
                               }
 
