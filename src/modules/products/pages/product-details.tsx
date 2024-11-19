@@ -171,11 +171,6 @@ const ProductDetails = () => {
                           <RadioGroup
                             defaultValue=""
                             className="flex"
-                            value={
-                              form
-                                .getValues("product.options")
-                                ?.get(attribute.id)?.id
-                            }
                             onValueChange={(optionId) => {
                               const option = attribute.options.find(
                                 (option) => option.id === optionId
@@ -209,6 +204,7 @@ const ProductDetails = () => {
                                   description:
                                     "Variación no valida, escoge una distinta.",
                                   className: "bg-red-500 text-white",
+                                  duration: 500,
                                 });
                                 return;
                               }
