@@ -1,6 +1,8 @@
 import { Filter } from "@/modules/shared/util/criteria";
 import { useProductFiltersQuery } from "../../queries/product-queries";
+import { ScrollArea } from "@/modules/shared/components/ui/scroll-area";
 import { Badge } from "@/modules/shared/components/ui/badge";
+import { TfiWand } from "react-icons/tfi";
 
 interface ProductFilterBadgeListProps {
   filters: Filter[];
@@ -13,44 +15,47 @@ const ProductFilterBadgeList = ({
 }: ProductFilterBadgeListProps) => {
   const [productFiltersQueryResult] = useProductFiltersQuery();
 
+  if (!productFiltersQueryResult.data?.length || !filters.length) {
+    return null;
+  }
+
   return (
-    <div>
-      {productFiltersQueryResult.data && (
-        <div className="space-x-3">
-          {filters
-            .map((filter, i) => {
-              const productFilterIndex =
-                productFiltersQueryResult.data.findIndex((pf) =>
-                  pf.options.some((option) => option.field === filter.field)
-                );
+    <ScrollArea className="w-full max-w-full pb-4">
+      <div className="flex gap-2 px-4 md:px-0">
+        {filters
+          .map((filter, i) => {
+            const productFilterIndex = productFiltersQueryResult.data.findIndex(
+              (pf) => pf.options.some((option) => option.field === filter.field)
+            );
 
-              if (productFilterIndex < 0) {
-                return null;
-              }
+            if (productFilterIndex < 0) {
+              return null;
+            }
 
-              const productFilter =
-                productFiltersQueryResult.data[productFilterIndex];
+            const productFilter =
+              productFiltersQueryResult.data[productFilterIndex];
 
-              return (
-                <Badge
-                  key={filter.field}
-                  className="inline-flex items-center gap-2 pr-1"
+            return (
+              <Badge
+                key={filter.field}
+                variant="secondary"
+                className="whitespace-nowrap"
+              >
+                <span className="mr-1">{productFilter.label}</span>
+                <button
+                  type="button"
+                  className="inline-flex h-4 w-4 items-center justify-center rounded-full hover:bg-muted/50"
+                  onClick={() => onRemove?.(i)}
+                  aria-label={`Remove ${productFilter.label} filter`}
                 >
-                  <span>{productFilter.label}</span>
-                  <button
-                    type="submit"
-                    className="text-xl leading-none px-1"
-                    onClick={() => onRemove?.(i)}
-                  >
-                    &times;
-                  </button>
-                </Badge>
-              );
-            })
-            .filter(Boolean)}
-        </div>
-      )}
-    </div>
+                  <TfiWand className="h-3 w-3" />
+                </button>
+              </Badge>
+            );
+          })
+          .filter(Boolean)}
+      </div>
+    </ScrollArea>
   );
 };
 

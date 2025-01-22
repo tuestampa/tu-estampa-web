@@ -15,49 +15,53 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
   const regularCategories = categories.slice(2, 5);
 
   return (
-    <div className="container mx-auto p-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+    <div className="container mx-auto px-4 py-2 mt-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
         {featuredCategories.map((category) => (
           <Link
             key={category.id}
             to={`/comprar/${slugify(category.name)}/${category.id}`}
             className="block"
           >
-            <div className="bg-main rounded-lg p-8 aspect-[16/9] flex items-center justify-center text-white hover:bg-purple-700 transition-colors">
+            <div className="rounded-lg overflow-hidden aspect-[16/9] relative">
               {category.image ? (
                 <img
                   src={category.image}
                   alt={`Categoría: ${category.name}`}
-                  className="w-full h-full object-cover rounded-lg"
+                  className="w-full h-full object-cover absolute inset-0"
                 />
               ) : (
-                <span className="text-center text-xl">
-                  Imagen de categoria/oferta destacados
-                </span>
+                <div className="w-full h-full bg-main flex items-center justify-center">
+                  <span className="text-center text-lg font-light text-white">
+                    Imagen de categoria/oferta destacados
+                  </span>
+                </div>
               )}
             </div>
           </Link>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         {regularCategories.map((category) => (
           <Link
             key={category.id}
             to={`/comprar/${slugify(category.name)}/${category.id}`}
             className="block"
           >
-            <div className="bg-orange-500 rounded-lg p-6 aspect-[16/9] flex items-center justify-center text-white hover:bg-orange-600 transition-colors">
+            <div className="rounded-lg overflow-hidden aspect-[16/9] relative">
               {category.image ? (
                 <img
                   src={category.image}
                   alt={`Categoría: ${category.name}`}
-                  className="w-full h-full object-cover rounded-lg"
+                  className="w-full h-full object-cover absolute inset-0"
                 />
               ) : (
-                <span className="text-center text-lg">
-                  Imagen de categoria/oferta destacados
-                </span>
+                <div className="w-full h-full bg-orange-500 flex items-center justify-center">
+                  <span className="text-center text-base font-light text-white">
+                    Imagen de categoria/oferta destacados
+                  </span>
+                </div>
               )}
             </div>
           </Link>

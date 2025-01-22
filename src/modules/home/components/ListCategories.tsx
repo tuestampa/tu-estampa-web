@@ -3,48 +3,55 @@
 import { Link } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
-import { HiOutlineShoppingBag } from "react-icons/hi";
-import { AiOutlineHome } from "react-icons/ai";
-import { MdOutlineComputer } from "react-icons/md";
-import { PiPencilSimpleLine } from "react-icons/pi";
-import { BiCoffeeTogo, BiSolidTShirt } from "react-icons/bi";
 
 const categories = [
   {
     id: 1,
-    name: "Indumentaria",
-    icon: BiSolidTShirt,
-    slug: "indumentaria",
+    name: "Remeras",
+    image: "/src/assets/REMERAS.jpg",
+    slug: "remeras",
   },
   {
     id: 2,
-    name: "Accesorios",
-    icon: HiOutlineShoppingBag,
-    slug: "accesorios",
+    name: "Buzos",
+    image: "/src/assets/BUZOS.jpg",
+    slug: "buzos",
   },
   {
     id: 3,
-    name: "Deco hogar",
-    icon: AiOutlineHome,
-    slug: "deco-hogar",
+    name: "Gorras",
+    image: "/src/assets/GORRAS.jpg",
+    slug: "gorras",
   },
   {
     id: 4,
-    name: "Electrónica",
-    icon: MdOutlineComputer,
-    slug: "electronica",
+    name: "Cuadernos",
+    image: "/src/assets/CUADERNOS.jpg",
+    slug: "cuadernos",
   },
   {
     id: 5,
-    name: "Escolares",
-    icon: PiPencilSimpleLine,
-    slug: "escolares",
+    name: "Lapiceras",
+    image: "/src/assets/LAPICERAS.jpg",
+    slug: "lapiceras",
   },
   {
     id: 6,
-    name: "Tazas y mugs",
-    icon: BiCoffeeTogo,
-    slug: "tazas-y-mugs",
+    name: "Tazas",
+    image: "/src/assets/TAZAS.jpg",
+    slug: "tazas",
+  },
+  {
+    id: 7,
+    name: "Mochilas",
+    image: "/src/assets/MOCHILAS.jpg",
+    slug: "mochilas",
+  },
+  {
+    id: 8,
+    name: "Paraguas",
+    image: "/src/assets/PARAGUAS.jpg",
+    slug: "paraguas",
   },
 ];
 
@@ -83,11 +90,17 @@ const CategoryList = () => {
                 to={`/categoria/${category.slug}`}
                 className="block text-center"
               >
-                <div className="bg-white rounded-lg p-4 shadow-md mb-4">
-                  <span className="block text-sm mb-2">{category.name}</span>
-                  <div className="bg-main rounded-lg p-6 aspect-square flex items-center justify-center">
-                    <category.icon className="w-12 h-12 text-white" />
+                <div className="bg-white rounded-lg p-4 shadow-md mb-4 hover:shadow-lg transition-shadow">
+                  <div className="relative overflow-hidden rounded-lg mb-3 aspect-square">
+                    <img
+                      src={category.image}
+                      alt={category.name}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
+                  <span className="block text-sm font-medium text-gray-800">
+                    {category.name}
+                  </span>
                 </div>
               </Link>
             </SwiperSlide>

@@ -1,19 +1,13 @@
-import { Button } from "@/modules/shared/components/ui/button";
-import { GitHubLogoIcon } from "@radix-ui/react-icons";
-import { FcGoogle } from "react-icons/fc"; // Importa el ícono de Google
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/modules/shared/components/ui/tabs";
+import { useState } from "react";
 import RegisterForm from "../components/forms/register-form";
-import { Link } from "react-router-dom";
-import AuthTitleSection from "../components/ui/auth-title-section";
-import RegisterStoreForm from "../components/forms/register-store-form";
+import RegisterSellerForm from "../components/forms/register-seller-form";
+import { Button } from "@/modules/shared/components/ui/button";
+//import AuthTitleSection from "../components/ui/auth-title-section";
 import { useGoogleLogin } from "@react-oauth/google";
 
 const Register = () => {
+  const [userType, setUserType] = useState<"buyer" | "seller">("buyer");
+
   const registerWithGoogle = useGoogleLogin({
     onSuccess: async () => {
       // const token = tokenResponse.access_token;
@@ -23,46 +17,46 @@ const Register = () => {
       console.error("Google Registration Error:", error);
     },
   });
+
   return (
-    <>
-      <AuthTitleSection title="Regístrate" />
+    <div className="container mx-auto px-4 py-8 max-w-md">
+      {/* <AuthTitleSection title="Regístrate" /> */}
 
-      <Tabs defaultValue="customer">
-        <div className="flex justify-between mb-3">
-          <div className="flex space-x-2">
-            <Button variant="outline" size="icon">
-              <GitHubLogoIcon className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => registerWithGoogle()}
-            >
-              <FcGoogle className="h-4 w-4" />
-            </Button>
-          </div>
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-center mb-2">
+          {userType === "buyer" ? "Comprador" : "Vendedor"}
+        </h1>
+        <p className="text-center text-muted-foreground">
+          {userType === "buyer" ? (
+            <>
+              ¿Cambiar a{" "}
+              <Button
+                variant="link"
+                className="p-0 h-auto"
+                onClick={() => setUserType("seller")}
+              >
+                vendedor
+              </Button>
+              ?
+            </>
+          ) : (
+            <>
+              ¿Cambiar a{" "}
+              <Button
+                variant="link"
+                className="p-0 h-auto"
+                onClick={() => setUserType("buyer")}
+              >
+                comprador
+              </Button>
+              ?
+            </>
+          )}
+        </p>
+      </div>
 
-          <TabsList>
-            <TabsTrigger value="customer">Comprador</TabsTrigger>
-            <TabsTrigger value="store">Vendedor</TabsTrigger>
-          </TabsList>
-        </div>
-        <TabsContent value="customer">
-          <RegisterForm />
-        </TabsContent>
-
-        <TabsContent value="store">
-          <RegisterStoreForm />
-        </TabsContent>
-      </Tabs>
-
-      <p className="text-xs">
-        ¿Ya tienes una cuenta?{" "}
-        <Link to="/login" className="text-primary font-semibold">
-          Iniciar sesión
-        </Link>
-      </p>
-    </>
+      {userType === "buyer" ? <RegisterForm /> : <RegisterSellerForm />}
+    </div>
   );
 };
 

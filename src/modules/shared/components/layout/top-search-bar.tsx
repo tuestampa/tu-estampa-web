@@ -92,7 +92,7 @@ const TopSearchBar = () => {
             </DropdownMenu>
           </>
         ) : (
-          <Link to="login">
+          <Link to="acceder">
             <Button>Acceder</Button>
           </Link>
         )}
