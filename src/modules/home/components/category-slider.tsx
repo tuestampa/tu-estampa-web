@@ -1,88 +1,70 @@
-import { Swiper, SwiperSlide } from "swiper/react";
-import SwiperCore from "swiper";
-import "swiper/css/navigation";
-import { Navigation } from "swiper/modules";
-import { Button } from "@/modules/shared/components/ui/button";
+import { slugify } from "@/modules/shared/lib";
 import { CategoryDto } from "../dtos/home.dtos";
 import { Link } from "react-router-dom";
-import { slugify } from "@/modules/shared/lib";
 
-SwiperCore.use([Navigation]);
-
-const swiperBreakpoints = {
-  320: {
-    slidesPerView: 1,
-    spaceBetween: 10,
-  },
-  640: {
-    slidesPerView: 1,
-    spaceBetween: 20,
-  },
-  768: {
-    slidesPerView: 2,
-    spaceBetween: 30,
-  },
-  1024: {
-    slidesPerView: 3,
-    spaceBetween: 40,
-  },
-  1280: {
-    slidesPerView: 4,
-    spaceBetween: 50,
-  },
-};
-
-export interface CategorySliderProps {
+export interface CategoryGridProps {
   categories: CategoryDto[];
 }
 
-const CategorySlider = ({ categories }: CategorySliderProps) => {
-  return (
-    <div className="bg-black w-full text-white p-5 py-16">
-      <div className="container mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="font-bold text-lg md:text-2xl mb-5">
-            Categorías destacadas
-          </h2>
-          <Button className="bg-white text-black py-2 px-4 text-sm md:text-base">
-            Ver Todos
-          </Button>
-        </div>
+const CategoryGrid = ({ categories }: CategoryGridProps) => {
+  if (!categories || categories.length === 0) {
+    return <div>No categories available.</div>;
+  }
 
-        <Swiper
-          spaceBetween={10}
-          slidesPerView={1}
-          breakpoints={swiperBreakpoints}
-          navigation={true}
-          modules={[Navigation]}
-          className="mySwiper"
-        >
-          {categories.map((category) => (
-            <SwiperSlide
-              key={category.id}
-              className="bg-white rounded-md overflow-hidden"
-            >
-              <Link
-                to={`/comprar/${slugify(category.name)}/${category.id}`}
-                className="block"
-              >
-                <span className="block px-2 py-1 text-sm md:text-lg text-black border-b">
-                  {category.name}
+  const featuredCategories = categories.slice(0, 2);
+  const regularCategories = categories.slice(2, 5);
+
+  return (
+    <div className="container mx-auto p-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        {featuredCategories.map((category) => (
+          <Link
+            key={category.id}
+            to={`/comprar/${slugify(category.name)}/${category.id}`}
+            className="block"
+          >
+            <div className="bg-main rounded-lg p-8 aspect-[16/9] flex items-center justify-center text-white hover:bg-purple-700 transition-colors">
+              {category.image ? (
+                <img
+                  src={category.image}
+                  alt={`Categoría: ${category.name}`}
+                  className="w-full h-full object-cover rounded-lg"
+                />
+              ) : (
+                <span className="text-center text-xl">
+                  Imagen de categoria/oferta destacados
                 </span>
-                <div>
-                  <img
-                    src={category.image}
-                    alt={category.name}
-                    className="aspect-[3/4] object-cover"
-                  />
-                </div>
-              </Link>
-            </SwiperSlide>
-          ))}
-        </Swiper>
+              )}
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {regularCategories.map((category) => (
+          <Link
+            key={category.id}
+            to={`/comprar/${slugify(category.name)}/${category.id}`}
+            className="block"
+          >
+            <div className="bg-orange-500 rounded-lg p-6 aspect-[16/9] flex items-center justify-center text-white hover:bg-orange-600 transition-colors">
+              {category.image ? (
+                <img
+                  src={category.image}
+                  alt={`Categoría: ${category.name}`}
+                  className="w-full h-full object-cover rounded-lg"
+                />
+              ) : (
+                <span className="text-center text-lg">
+                  Imagen de categoria/oferta destacados
+                </span>
+              )}
+            </div>
+          </Link>
+        ))}
       </div>
     </div>
   );
 };
 
-export default CategorySlider;
+export default CategoryGrid;

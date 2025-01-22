@@ -105,7 +105,7 @@ const CheckoutShippingQuotationPicker = ({
                           )}
                         </div>
                         <p className="leading-none">
-                          {biggestManufacturingDays} días de fabricación +{" "}
+                          {/* {biggestManufacturingDays} días de fabricación +{" "} */}
                           {quotation.deliveryHours} horas hábiles
                         </p>
                         <p className="leading-none font-semibold text-right text-xl">

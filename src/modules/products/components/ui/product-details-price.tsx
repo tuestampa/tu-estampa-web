@@ -68,9 +68,7 @@ const ProductDetailsPrice = ({
         ))}
       </div>
 
-      {!matchedPrice || highestPrice === matchedPrice ? (
-        <SimplePrice price={highestPrice.price} />
-      ) : (
+      {!matchedPrice || highestPrice === matchedPrice ? null : ( // no renderizar SimplePrice
         <DiscountPrice
           discountPrice={matchedPrice.price}
           price={highestPrice.price}

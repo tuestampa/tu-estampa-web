@@ -89,7 +89,7 @@ const AddressesCreate = () => {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre de la dirección</FormLabel>
+                  <FormLabel>Nombre de referencia</FormLabel>
                   <FormControl>
                     <Input
                       type="name"

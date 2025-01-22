@@ -40,6 +40,7 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
               <SheetHeader>
                 <SheetTitle className="text-base text-center">
                   Orden #{order.orderNumber}
+                  <span className="block">{order.items[0].productName}</span>
                 </SheetTitle>
                 <SheetDescription className="text-center">
                   <span className="block">
@@ -188,7 +189,7 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                           </p>
                         ))}
                       </div>
-                      <span className="block truncate">
+                      <span className="text-ellipsis">
                         {item.quantity} u. &times;{" "}
                         {formatMoney(item.productPrice)}
                       </span>

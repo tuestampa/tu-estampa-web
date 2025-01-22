@@ -27,7 +27,7 @@ const Conversations = () => {
 
   return (
     <div>
-      <SectionTitle>Preguntas y Respuestas</SectionTitle>
+      <SectionTitle>Preguntas</SectionTitle>
 
       <QueryMatcher queryResult={questionsQueryResult}>
         {({ results: questions, totalPages }) => (
