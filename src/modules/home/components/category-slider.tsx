@@ -16,7 +16,7 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
 
   return (
     <div className="container mx-auto px-4 py-2 mt-6 flex flex-col items-center">
-      <div className="grid grid-cols-2 md:grid-cols-2 gap-3 mb-3 w-full max-w-6xl">
+      <div className="grid grid-cols-2 md:grid-cols-2 gap-3 mb-3 w-full max-w-6xl bg-orange-500 p-4">
         {featuredCategories.map((category) => (
           <Link
             key={category.id}
@@ -42,14 +42,14 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 w-full max-w-6xl">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 w-full max-w-6xl bg-main p-4">
         {regularCategories.map((category) => (
           <Link
             key={category.id}
             to={`/comprar/${slugify(category.name)}/${category.id}`}
             className="block"
           >
-            <div className="rounded-lg overflow-hidden aspect-[16/9] relative border-2 border-orange-500">
+            <div className="rounded-lg overflow-hidden aspect-[16/9] relative ">
               {category.image ? (
                 <img
                   src={category.image}
