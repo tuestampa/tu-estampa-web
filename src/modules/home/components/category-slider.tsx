@@ -15,15 +15,15 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
   const regularCategories = categories.slice(2, 5);
 
   return (
-    <div className="container mx-auto px-4 py-2 mt-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+    <div className="container mx-auto px-4 py-2 mt-6 flex flex-col items-center">
+      <div className="grid grid-cols-2 md:grid-cols-2 gap-3 mb-3 w-full max-w-6xl">
         {featuredCategories.map((category) => (
           <Link
             key={category.id}
             to={`/comprar/${slugify(category.name)}/${category.id}`}
             className="block"
           >
-            <div className="rounded-lg overflow-hidden aspect-[16/9] relative">
+            <div className="rounded-lg overflow-hidden aspect-[16/9] relative border-2 border-orange-500">
               {category.image ? (
                 <img
                   src={category.image}
@@ -42,14 +42,14 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 w-full max-w-6xl">
         {regularCategories.map((category) => (
           <Link
             key={category.id}
             to={`/comprar/${slugify(category.name)}/${category.id}`}
             className="block"
           >
-            <div className="rounded-lg overflow-hidden aspect-[16/9] relative">
+            <div className="rounded-lg overflow-hidden aspect-[16/9] relative border-2 border-orange-500">
               {category.image ? (
                 <img
                   src={category.image}
