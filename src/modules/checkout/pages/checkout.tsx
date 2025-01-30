@@ -446,7 +446,7 @@ const Checkout = () => {
                     </p>
                   )
                 )}
-              <p>Logo:</p>
+              <p>Diseño Elegido</p>
               <img
                 src={URL.createObjectURL(shoppingCart.customization.logo)}
                 alt=""
@@ -454,7 +454,8 @@ const Checkout = () => {
               />
               <p>Técnica: Impresión DGT</p>
               <p>
-                {shoppingCart.product.manufacturingDays} días de fabricación
+                Tiempo de fabricación: {shoppingCart.product.manufacturingDays}
+                días de fabricación
               </p>
             </div>
             <img

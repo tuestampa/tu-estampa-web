@@ -1,24 +1,40 @@
 import { z } from "zod";
 
-export const registerFormSchema = z.object({
-  firstName: z
+export const registerBuyerFormSchema = z.object({
+  fullName: z
     .string()
-    .min(1, "El nombre es requerido")
-    .max(50, "El máximo de caracteres es 50"),
-  lastName: z
-    .string()
-    .min(1, "El apellido es requerido")
-    .max(50, "El máximo de caracteres es 50"),
+    .min(1, "El nombre y apellido son requeridos")
+    .max(100, "El máximo de caracteres es 100"),
   email: z.string().email("Ingrese un email válido"),
+  phone: z.string().min(1, "El teléfono es requerido"),
   password: z.string().min(8, "La contraseña debe tener mínimo 8 caracteres"),
   acceptTermsOfService: z
     .boolean({ message: "Debe aceptar los términos y condiciones" })
     .refine((val) => val, {
       message: "Debe aceptar los términos y condiciones",
     }),
+  acceptNewsAndOffers: z.boolean().optional(),
 });
 
-export type RegisterFormSchema = z.infer<typeof registerFormSchema>;
+export type RegisterBuyerFormSchema = z.infer<typeof registerBuyerFormSchema>;
+
+export const registerSellerFormSchema = z.object({
+  fullName: z
+    .string()
+    .min(1, "El nombre y apellido son requeridos")
+    .max(100, "El máximo de caracteres es 100"),
+  email: z.string().email("Ingrese un email válido"),
+  phone: z.string().min(1, "El teléfono es requerido"),
+  password: z.string().min(8, "La contraseña debe tener mínimo 8 caracteres"),
+  acceptTermsOfService: z
+    .boolean({ message: "Debe aceptar los términos y condiciones" })
+    .refine((val) => val, {
+      message: "Debe aceptar los términos y condiciones",
+    }),
+  acceptNewsAndOffers: z.boolean().optional(),
+});
+
+export type RegisterSellerFormSchema = z.infer<typeof registerSellerFormSchema>;
 
 export const loginFormSchema = z.object({
   email: z.string().email("Ingrese un email válido"),
@@ -26,19 +42,3 @@ export const loginFormSchema = z.object({
 });
 
 export type LoginFormSchema = z.infer<typeof loginFormSchema>;
-
-export const registerStoreFormSchema = z.object({
-  name: z
-    .string()
-    .min(1, "El nombre es requerido")
-    .max(100, "El máximo de caracteres es 100"),
-  email: z.string().email("Ingrese un email válido"),
-  password: z.string().min(8, "La contraseña debe tener mínimo 8 caracteres"),
-  acceptTermsOfService: z
-    .boolean({ message: "Debe aceptar los términos y condiciones" })
-    .refine((val) => val, {
-      message: "Debe aceptar los términos y condiciones",
-    }),
-});
-
-export type RegisterStoreFormSchema = z.infer<typeof registerStoreFormSchema>;

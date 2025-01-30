@@ -8,6 +8,7 @@ import AppLayout from "@/modules/shared/components/layout/app-layouts";
 import AuthLayout from "@/modules/auth/components/layout/auth-layout";
 import Register from "@/modules/auth/pages/register";
 import Login from "../auth/pages/login";
+import { GuestAccess } from "../auth/pages/GuestAccess";
 import GuestOnlyRoute from "./components/guest-only-route";
 import ShippingInfo from "../shipping-info/pages/shipping-info";
 import Products from "../products/pages/products";
@@ -36,6 +37,7 @@ export const router = createBrowserRouter(
     <>
       <Route path="/" element={<AppLayout />}>
         <Route path="" element={<Home />} />
+        <Route path="/acceder" element={<GuestAccess />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/email-no-verificado" element={<EmailNotVerified />} />
         <Route path="/envios" element={<ShippingInfo />} />

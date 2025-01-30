@@ -47,7 +47,7 @@ const columns: DataTableColumnDef<OrderListingDto>[] = [
   },
   { headerName: "Total", render: (order) => formatMoney(order.total) },
   {
-    headerName: "Fecha de alta",
+    headerName: "Fecha de compra",
     render: (order) => formatDateddMMyyyy(order.createdAt),
   },
 ];
