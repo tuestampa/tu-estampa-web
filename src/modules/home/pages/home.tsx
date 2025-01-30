@@ -59,7 +59,7 @@ const Home = () => {
           <div className="py-16">
             <div className="container">
               <div className="flex justify-between mb-8">
-                <p className="font-bold text-2xl text-gray-900">Más vendidos</p>
+                <p className="font-bold text-2xl text-gray-900">Más vendidós</p>
               </div>
 
               <HotOffersSlider productDiscounts={productDiscounts} />
