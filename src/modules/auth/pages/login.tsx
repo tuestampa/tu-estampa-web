@@ -6,46 +6,37 @@ import {
 } from "@/modules/shared/components/ui/tabs";
 import AuthTitleSection from "../components/ui/auth-title-section";
 import { Button } from "@/modules/shared/components/ui/button";
-import { GitHubLogoIcon } from "@radix-ui/react-icons";
 import { FcGoogle } from "react-icons/fc"; // Importa el ícono de Google
 import { Link } from "react-router-dom";
 import LoginForm from "../components/forms/login-form";
-import { useGoogleLogin } from "@react-oauth/google";
 import { env } from "@/modules/shared/config/env";
-
-const GoToStoresLogin = () => {
-  window.location.href = env.VITE_STORES_SITE_LOGIN_URL;
-  return null;
-};
+import { useState } from "react";
+import LoginStoreForm from "@/modules/auth/components/forms/login-store-form";
 
 const Login = () => {
-  const loginWithGoogle = useGoogleLogin({
-    onSuccess: async () => {
-      // You would send the token to your backend to validate and create a session
-      // const token = tokenResponse.access_token;
-      // Handle the login logic with the token
-    },
-    onError: (error) => {
-      console.error("Google Login Error:", error);
-    },
-  });
+  const [activeTab, setActiveTab] = useState<"customer" | "store">("customer");
+
   return (
     <>
       <AuthTitleSection title="Iniciar sesión" />
 
-      <Tabs defaultValue="customer">
+      <Tabs
+        defaultValue="customer"
+        onValueChange={(value) => setActiveTab(value as "customer" | "store")}
+      >
         <div className="flex flex-col sm:flex-row justify-between mb-3 space-y-2 sm:space-y-0">
           <div className="flex space-x-2 mx-auto sm:mx-0">
-            <Button variant="outline" size="icon">
-              <GitHubLogoIcon className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => loginWithGoogle()}
+            <a
+              href={`${
+                activeTab === "customer"
+                  ? env.VITE_WEB_API_URL
+                  : env.VITE_STORES_API_URL
+              }/v1/auth/google`}
             >
-              <FcGoogle className="h-4 w-4" />
-            </Button>
+              <Button variant="outline" size="icon">
+                <FcGoogle className="h-4 w-4" />
+              </Button>
+            </a>
           </div>
 
           <TabsList className="flex mx-auto sm:mx-0">
@@ -58,8 +49,7 @@ const Login = () => {
         </TabsContent>
 
         <TabsContent value="store">
-          {/* <h2>The stores form</h2> */}
-          <GoToStoresLogin />
+          <LoginStoreForm />
         </TabsContent>
       </Tabs>
 
