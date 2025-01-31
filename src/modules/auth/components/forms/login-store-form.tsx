@@ -22,7 +22,9 @@ const LoginStoreForm = () => {
   const loginMutation = useMutation({
     mutationFn: loginStore,
     onSuccess: ({ token }) => {
-      window.location.href = `${env.VITE_STORES_SITE_URL}/from-token/${token}`;
+      window.location.replace(
+        `${env.VITE_STORES_SITE_URL}/from-token/${token}`
+      );
     },
     onError: handleFormError((key: any, message) =>
       form.setError(key, { message })

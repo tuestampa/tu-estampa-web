@@ -46,8 +46,10 @@ export async function loginStore(data: LoginFormSchema) {
 
 export async function registerStore(
   data: RegisterStoreFormSchema & { id: string }
-): Promise<void> {
+) {
   await originalAxios.post(`${env.VITE_STORES_API_URL}/v1/auth/register`, data);
+
+  return await loginStore({ email: data.email, password: data.password });
 }
 
 export async function verifyEmail(data: {
