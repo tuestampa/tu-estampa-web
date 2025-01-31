@@ -1,11 +1,17 @@
-import { useState } from "react";
-import LoginForm from "../components/forms/login-form";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/modules/shared/components/ui/tabs";
+import AuthTitleSection from "../components/ui/auth-title-section";
 import { Button } from "@/modules/shared/components/ui/button";
-//import AuthTitleSection from "../components/ui/auth-title-section";
+import { GitHubLogoIcon } from "@radix-ui/react-icons";
+import { FcGoogle } from "react-icons/fc"; // Importa el ícono de Google
+import { Link } from "react-router-dom";
+import LoginForm from "../components/forms/login-form";
 import { useGoogleLogin } from "@react-oauth/google";
 import { env } from "@/modules/shared/config/env";
-import { GitHubLogoIcon } from "@radix-ui/react-icons";
-import { FcGoogle } from "react-icons/fc";
 
 const GoToStoresLogin = () => {
   window.location.href = env.VITE_STORES_SITE_LOGIN_URL;
@@ -13,7 +19,6 @@ const GoToStoresLogin = () => {
 };
 
 const Login = () => {
-  const [userType, setUserType] = useState<"buyer" | "seller">("buyer");
   const loginWithGoogle = useGoogleLogin({
     onSuccess: async () => {
       // You would send the token to your backend to validate and create a session
@@ -24,33 +29,11 @@ const Login = () => {
       console.error("Google Login Error:", error);
     },
   });
-
   return (
-    <div className="container mx-auto px-4 py-8 max-w-md">
-      {/* <AuthTitleSection title="Iniciar sesión" /> */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-center mb-2">
-          Iniciar sesión como...
-        </h1>
-        <div className="flex justify-center gap-2">
-          <Button
-            variant={userType === "buyer" ? "default" : "outline"}
-            onClick={() => setUserType("buyer")}
-          >
-            Comprador
-          </Button>
-          <Button
-            variant={userType === "seller" ? "default" : "outline"}
-            onClick={() => setUserType("seller")}
-          >
-            Vendedor
-          </Button>
-        </div>
-      </div>
+    <>
+      <AuthTitleSection title="Iniciar sesión" />
 
-      {userType === "buyer" ? (
-        <LoginForm />
-      ) : (
+      <Tabs defaultValue="customer">
         <div className="flex flex-col sm:flex-row justify-between mb-3 space-y-2 sm:space-y-0">
           <div className="flex space-x-2 mx-auto sm:mx-0">
             <Button variant="outline" size="icon">
@@ -64,10 +47,29 @@ const Login = () => {
               <FcGoogle className="h-4 w-4" />
             </Button>
           </div>
-          <GoToStoresLogin />
+
+          <TabsList className="flex mx-auto sm:mx-0">
+            <TabsTrigger value="customer">Comprador</TabsTrigger>
+            <TabsTrigger value="store">Vendedor</TabsTrigger>
+          </TabsList>
         </div>
-      )}
-    </div>
+        <TabsContent value="customer">
+          <LoginForm />
+        </TabsContent>
+
+        <TabsContent value="store">
+          {/* <h2>The stores form</h2> */}
+          <GoToStoresLogin />
+        </TabsContent>
+      </Tabs>
+
+      <p className="text-xs mt-4 text-center sm:text-left">
+        ¿No tienes una cuenta?{" "}
+        <Link to="/registro" className="text-primary font-semibold">
+          Registrate
+        </Link>
+      </p>
+    </>
   );
 };
 
