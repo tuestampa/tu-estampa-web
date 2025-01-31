@@ -96,7 +96,7 @@ const RegisterStoreForm = () => {
             htmlFor="receiveOffers"
             className="text-xs text-gray-500 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
           >
-            Me gustaria recibir las últimas ofertas y novedades
+            Me gustaria recibir ofertas
           </label>
         </div>
 
