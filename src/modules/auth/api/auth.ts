@@ -34,10 +34,22 @@ export async function login(data: LoginFormSchema): Promise<AuthInfo> {
   };
 }
 
+export async function loginStore(data: LoginFormSchema) {
+  const { data: loginResData } = await axios.post<
+    OkResponse<{ accessToken: string }>
+  >(`${env.VITE_STORES_API_URL}/v1/auth/login`, data);
+
+  return {
+    token: loginResData.data.accessToken,
+  };
+}
+
 export async function registerStore(
   data: RegisterStoreFormSchema & { id: string }
-): Promise<void> {
+) {
   await originalAxios.post(`${env.VITE_STORES_API_URL}/v1/auth/register`, data);
+
+  return await loginStore({ email: data.email, password: data.password });
 }
 
 export async function verifyEmail(data: {

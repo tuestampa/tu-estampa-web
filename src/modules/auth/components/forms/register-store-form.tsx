@@ -23,9 +23,9 @@ import { env } from "@/modules/shared/config/env";
 const RegisterStoreForm = () => {
   const registerMutation = useMutation({
     mutationFn: registerStore,
-    onSuccess: (_, variables) => {
+    onSuccess: ({ token }) => {
       window.location.replace(
-        `${env.VITE_STORES_SITE_LOGIN_URL}?email=${variables.email}`
+        `${env.VITE_STORES_SITE_URL}/from-token/${token}`
       );
     },
     onError: handleFormError((key: any, message) =>
