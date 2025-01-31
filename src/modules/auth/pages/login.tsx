@@ -24,8 +24,8 @@ const Login = () => {
         defaultValue="customer"
         onValueChange={(value) => setActiveTab(value as "customer" | "store")}
       >
-        <div className="flex flex-col sm:flex-row justify-between mb-3 space-y-2 sm:space-y-0">
-          <div className="flex space-x-2 mx-auto sm:mx-0">
+        <div className="mb-3">
+          <div className="flex space-x-2 mx-auto sm:mx-0 justify-center mb-4">
             <a
               href={`${
                 activeTab === "customer"
