@@ -105,7 +105,7 @@ const SidebarMenu = ({ className }: SidebarMenuProps) => {
         </span>
       </li>
 
-      <li className="mt-auto">
+      <li className="mt-2 md:hidden">
         <button
           type="button"
           className="w-10 inline-flex items-center justify-center focus:outline-none"
