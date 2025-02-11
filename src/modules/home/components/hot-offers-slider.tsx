@@ -8,9 +8,13 @@ import ProductCard from "@/modules/products/components/ui/product-card-v2";
 SwiperCore.use([Navigation]);
 
 const swiperBreakpoints = {
-  320: {
+  160: {
     slidesPerView: 1,
-    spaceBetween: 10,
+    spaceBetween: 5,
+  },
+  320: {
+    slidesPerView: 2,
+    spaceBetween: 20,
   },
   640: {
     slidesPerView: 2,

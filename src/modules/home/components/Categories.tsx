@@ -7,8 +7,12 @@ import { Link } from "react-router-dom";
 import { slugify } from "@/modules/shared/lib";
 
 const swiperBreakpoints = {
-  320: {
+  160: {
     slidesPerView: 1,
+    spaceBetween: 5,
+  },
+  320: {
+    slidesPerView: 2,
     spaceBetween: 20,
   },
   768: {
