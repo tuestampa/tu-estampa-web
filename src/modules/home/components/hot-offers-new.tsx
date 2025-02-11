@@ -20,59 +20,89 @@ export default function HotOffersGrid({
     }).format(price);
   };
 
-  const calculateInstallment = (price: number) => {
-    const installmentAmount = price / 3;
-    return formatPrice(installmentAmount);
-  };
-
   return (
     <div className="py-4 px-4">
       <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2 gap-4 bg-orange-500 p-4">
+        {/* Desktop Layout */}
+        <div className="hidden md:grid grid-cols-4 gap-4">
           {/* Featured Product - Takes up full height on the left */}
-          <Card className="border border-orange-500 p-4 flex flex-col justify-between lg:row-span-2">
-            <div>
+          <Card className="col-span-2 row-span-2 border border-orange-500 overflow-hidden">
+            <div className="relative w-full h-[400px] bg-white">
               <img
                 src={productDiscounts[0]?.image || "/placeholder.svg"}
                 alt={productDiscounts[0]?.name}
-                className="w-full h-64 object-cover mb-2 rounded-lg"
+                className="w-full h-full object-contain"
               />
-              <h3 className="text-base font-medium mb-1">
-                {productDiscounts[0]?.name}
-              </h3>
-              <p className="text-xl font-bold">
-                {formatPrice(productDiscounts[0]?.price || 99999)}
-              </p>
             </div>
-            <Button className="w-full mt-2 bg-orange-500 hover:bg-orange-600">
-              Comprar
-            </Button>
+            <div className="p-4">
+              <h3 className="text-lg mb-2">
+                {productDiscounts[0]?.name || "El producto"}
+              </h3>
+              <div className="flex flex-col gap-1">
+                <p className="text-2xl font-bold text-orange-500">
+                  $ {productDiscounts[0]?.price || 1260}
+                </p>
+                <p className="text-sm text-gray-600">
+                  Desde 3 cuotas de $ {Math.round((productDiscounts[0]?.price || 1260) / 3)}
+                </p>
+              </div>
+              <Button className="w-full mt-4 bg-orange-500 hover:bg-orange-600">
+                Comprar
+              </Button>
+            </div>
           </Card>
 
           {/* Smaller Product Cards on the right */}
-          <div className="lg:col-span-2 grid grid-cols-2 gap-4">
-            {productDiscounts.slice(1, 5).map((product) => (
-              <Card
-                key={product.id}
-                className="border border-orange-500 p-4 flex flex-col justify-between"
-              >
-                <div>
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="w-full h-36 object-cover mb-2 rounded-lg"
-                  />
-                  <h3 className="text-sm font-medium mb-1">{product.name}</h3>
-                  <p className="text-lg font-bold">
-                    {formatPrice(product.price)}
-                  </p>
-                </div>
+          {productDiscounts.slice(1, 5).map((product) => (
+            <Card
+              key={product.id}
+              className="border border-orange-500 overflow-hidden"
+            >
+              <div className="relative w-full h-[160px] bg-white">
+                <img
+                  src={product.image || "/placeholder.svg"}
+                  alt={product.name}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div className="p-3">
+                <h3 className="text-sm mb-2">{product.name}</h3>
+                <p className="text-lg font-bold text-orange-500">
+                  $ {product.price}
+                </p>
                 <Button className="w-full mt-2 bg-orange-500 hover:bg-orange-600">
                   Comprar
                 </Button>
-              </Card>
-            ))}
-          </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+
+        {/* Mobile Layout */}
+        <div className="grid md:hidden grid-cols-2 gap-4">
+          {productDiscounts.slice(0, 4).map((product) => (
+            <Card
+              key={product.id}
+              className="border border-orange-500 overflow-hidden"
+            >
+              <div className="relative w-full h-[160px] bg-white">
+                <img
+                  src={product.image || "/placeholder.svg"}
+                  alt={product.name}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div className="p-3">
+                <h3 className="text-sm mb-2">{product.name}</h3>
+                <p className="text-lg font-bold text-orange-500">
+                  $ {product.price}
+                </p>
+                <Button className="w-full mt-2 bg-orange-500 hover:bg-orange-600">
+                  Comprar
+                </Button>
+              </div>
+            </Card>
+          ))}
         </div>
       </div>
     </div>
