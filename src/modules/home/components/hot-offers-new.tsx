@@ -28,7 +28,7 @@ export default function HotOffersGrid({
   return (
     <div className="py-4 px-4">
       <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 bg-orange-500 p-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 md:grid-cols-2 gap-4 bg-orange-500 p-4">
           {/* Featured Product - Takes up full height on the left */}
           <Card className="border border-orange-500 p-4 flex flex-col justify-between lg:row-span-2">
             <div>

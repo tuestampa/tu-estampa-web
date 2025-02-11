@@ -49,7 +49,7 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 w-full max-w-6xl bg-main p-4">
+      <div className="grid grid-cols-3 md:grid-cols-3 gap-3 w-full max-w-6xl bg-main p-4">
         {regularCategories.map((category) => (
           <Link
             key={category.id}
@@ -65,7 +65,7 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
                     className="w-full h-full object-cover absolute inset-0"
                   />
                   <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
-                    <h3 className="text-white text-xl font-bold px-4 text-center">
+                    <h3 className="text-white text-base md:text-xl font-bold px-4 text-center">
                       {category.name}
                     </h3>
                   </div>
