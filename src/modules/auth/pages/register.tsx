@@ -24,8 +24,8 @@ const Register = () => {
         defaultValue="customer"
         onValueChange={(value) => setActiveTab(value as "customer" | "store")}
       >
-        <div className="flex justify-between mb-3">
-          <div className="flex space-x-2">
+        <div className="mb-3">
+          <div className="flex space-x-2 justify-center mb-4">
             <a
               href={`${
                 activeTab === "customer"
@@ -39,7 +39,7 @@ const Register = () => {
             </a>
           </div>
 
-          <TabsList>
+          <TabsList className="flex mx-auto sm:mx-0 items-center bg-white gap-10">
             <TabsTrigger value="customer">Comprador</TabsTrigger>
             <TabsTrigger value="store">Vendedor</TabsTrigger>
           </TabsList>

@@ -85,6 +85,9 @@ const Home = () => {
           <CategoryList />
 
           {/* Ofertas Picantes */}
+          <p className="font-bold text-2xl text-gray-900 ml-12">
+            Ofertas Picantes
+          </p>
           <HotOffersGrid productDiscounts={productDiscounts} />
           {/* Tiendas Destacadas
           <div className="container mt-8">

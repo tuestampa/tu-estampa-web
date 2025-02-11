@@ -6,11 +6,8 @@ interface AuthTitleSectionProps {
 
 const AuthTitleSection = ({ title }: AuthTitleSectionProps) => {
   return (
-    <div className="mb-6">
+    <div className="mb-6 justify-center text-center">
       <AuthTitle>{title}</AuthTitle>
-      <p className="text-gray-500">
-        Acceso gratuito a todas las herramientas de tu estampa
-      </p>
     </div>
   );
 };

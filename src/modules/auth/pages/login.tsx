@@ -24,8 +24,8 @@ const Login = () => {
         defaultValue="customer"
         onValueChange={(value) => setActiveTab(value as "customer" | "store")}
       >
-        <div className="flex flex-col sm:flex-row justify-between mb-3 space-y-2 sm:space-y-0">
-          <div className="flex space-x-2 mx-auto sm:mx-0">
+        <div className="mb-3">
+          <div className="flex space-x-2 mx-auto sm:mx-0 justify-center mb-4">
             <a
               href={`${
                 activeTab === "customer"
@@ -38,12 +38,11 @@ const Login = () => {
               </Button>
             </a>
           </div>
-
-          <TabsList className="flex mx-auto sm:mx-0">
-            <TabsTrigger value="customer">Comprador</TabsTrigger>
-            <TabsTrigger value="store">Vendedor</TabsTrigger>
-          </TabsList>
         </div>
+        <TabsList className="flex mx-auto sm:mx-0 items-center bg-white gap-10">
+          <TabsTrigger value="customer">Comprador</TabsTrigger>
+          <TabsTrigger value="store">Vendedor</TabsTrigger>
+        </TabsList>
         <TabsContent value="customer">
           <LoginForm />
         </TabsContent>
@@ -53,7 +52,9 @@ const Login = () => {
         </TabsContent>
       </Tabs>
 
-      <p className="text-xs mt-4 text-center sm:text-left">
+      <p className="text-xs mt-4 ml-20 sm:text-left justify-center text-center">
+        {" "}
+        {/* Agregar la clase text-center */}
         ¿No tienes una cuenta?{" "}
         <Link to="/registro" className="text-primary font-semibold">
           Registrate

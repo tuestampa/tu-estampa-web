@@ -25,11 +25,18 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
           >
             <div className="rounded-lg overflow-hidden aspect-[16/9] relative border-2 border-orange-500">
               {category.image ? (
-                <img
-                  src={category.image}
-                  alt={`Categoría: ${category.name}`}
-                  className="w-full h-full object-cover absolute inset-0"
-                />
+                <>
+                  <img
+                    src={category.image}
+                    alt={`Categoría: ${category.name}`}
+                    className="w-full h-full object-cover absolute inset-0"
+                  />
+                  <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+                    <h3 className="text-white text-xl font-semibold px-4 text-center">
+                      {category.name}
+                    </h3>
+                  </div>
+                </>
               ) : (
                 <div className="w-full h-full bg-main flex items-center justify-center">
                   <span className="text-center text-lg font-light text-white">
@@ -51,11 +58,18 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
           >
             <div className="rounded-lg overflow-hidden aspect-[16/9] relative ">
               {category.image ? (
-                <img
-                  src={category.image}
-                  alt={`Categoría: ${category.name}`}
-                  className="w-full h-full object-cover absolute inset-0"
-                />
+                <>
+                  <img
+                    src={category.image}
+                    alt={`Categoría: ${category.name}`}
+                    className="w-full h-full object-cover absolute inset-0"
+                  />
+                  <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+                    <h3 className="text-white text-xl font-bold px-4 text-center">
+                      {category.name}
+                    </h3>
+                  </div>
+                </>
               ) : (
                 <div className="w-full h-full bg-orange-500 flex items-center justify-center">
                   <span className="text-center text-base font-light text-white">

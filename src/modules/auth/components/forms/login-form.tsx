@@ -45,7 +45,10 @@ const LoginForm = () => {
 
   return (
     <Form {...form}>
-      <form className="space-y-3 mb-3" onSubmit={form.handleSubmit(onSubmit)}>
+      <form
+        className="space-y-3 mb-3 mx-32"
+        onSubmit={form.handleSubmit(onSubmit)}
+      >
         <FormField
           control={form.control}
           name="email"

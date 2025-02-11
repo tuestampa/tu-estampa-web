@@ -51,7 +51,10 @@ const RegisterStoreForm = () => {
 
   return (
     <Form {...form}>
-      <form className="space-y-3 mb-3" onSubmit={form.handleSubmit(onSubmit)}>
+      <form
+        className="space-y-3 mb-3 mx-32"
+        onSubmit={form.handleSubmit(onSubmit)}
+      >
         <FormField
           control={form.control}
           name="name"
@@ -96,7 +99,7 @@ const RegisterStoreForm = () => {
             htmlFor="receiveOffers"
             className="text-xs text-gray-500 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
           >
-            Me gustaria recibir las últimas ofertas y novedades
+            Me gustaria recibir ofertas
           </label>
         </div>
 
