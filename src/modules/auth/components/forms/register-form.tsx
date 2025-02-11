@@ -60,7 +60,10 @@ const RegisterForm = () => {
 
   return (
     <Form {...form}>
-      <form className="space-y-3 mb-3" onSubmit={form.handleSubmit(onSubmit)}>
+      <form
+        className="space-y-3 mb-3 mx-32"
+        onSubmit={form.handleSubmit(onSubmit)}
+      >
         <div className="grid grid-cols-2 gap-3">
           <FormField
             control={form.control}

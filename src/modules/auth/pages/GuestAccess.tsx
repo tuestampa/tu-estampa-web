@@ -26,12 +26,14 @@ export const GuestAccess = () => {
           >
             <div className="space-y-3 sm:space-y-4">
               <p className="text-base sm:text-lg">Yo quiero</p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-primary">COMPRAR</h2>
-              <div className="my-4 sm:my-6">
+              <h2 className="text-2xl sm:text-3xl font-bold text-primary">
+                COMPRAR
+              </h2>
+              <div className="my-4 sm:my-6 h-40 sm:h-48 md:h-52">
                 <img
                   src="/src/assets/login1.png"
                   alt="Comprar"
-                  className="w-full h-auto max-h-[160px] sm:max-h-[180px] md:max-h-[200px] mx-auto"
+                  className="w-full h-full object-contain"
                 />
               </div>
             </div>
@@ -43,12 +45,14 @@ export const GuestAccess = () => {
           >
             <div className="space-y-3 sm:space-y-4">
               <p className="text-base sm:text-lg">Yo quiero</p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-primary">VENDER</h2>
-              <div className="my-4 sm:my-6">
+              <h2 className="text-2xl sm:text-3xl font-bold text-primary">
+                VENDER
+              </h2>
+              <div className="my-4 sm:my-6 h-40 sm:h-48 md:h-52">
                 <img
                   src="/src/assets/login2.png"
                   alt="Vender"
-                  className="w-full h-auto max-h-[160px] sm:max-h-[180px] md:max-h-[200px] mx-auto"
+                  className="w-full h-full object-contain"
                 />
               </div>
             </div>
