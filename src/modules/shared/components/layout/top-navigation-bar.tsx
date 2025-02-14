@@ -13,7 +13,6 @@ import generateArray from "../../util/generate-array";
 import { Skeleton } from "../ui/skeleton";
 
 const navLinks = [
-  { uri: "/envios", text: "Envío", hideOnPhone: false },
   { uri: "/ofertas", text: "Ofertas", hideOnPhone: false },
   { uri: "/ideas-de-diseno", text: "Ideas de diseño", hideOnPhone: true },
   { uri: "/comprar", text: "Comprar", hideOnPhone: false },
