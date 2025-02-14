@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Card } from "@/modules/shared/components/ui/card";
-
+import vender from "@/assets/login1.png";
+import comprar from "@/assets/login2.png";
 export const GuestAccess = () => {
   const navigate = useNavigate();
 
@@ -31,7 +32,7 @@ export const GuestAccess = () => {
               </h2>
               <div className="my-4 sm:my-6 h-40 sm:h-48 md:h-52">
                 <img
-                  src="/src/assets/login1.png"
+                  src={comprar}
                   alt="Comprar"
                   className="w-full h-full object-contain"
                 />
@@ -50,7 +51,7 @@ export const GuestAccess = () => {
               </h2>
               <div className="my-4 sm:my-6 h-40 sm:h-48 md:h-52">
                 <img
-                  src="/src/assets/login2.png"
+                  src={vender}
                   alt="Vender"
                   className="w-full h-full object-contain"
                 />
