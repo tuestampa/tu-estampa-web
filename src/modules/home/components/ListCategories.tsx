@@ -2,6 +2,8 @@
 
 import { Link } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation } from "swiper/modules";
+import { Swiper as SwiperType } from "swiper";
 import "swiper/css";
 import remeras from "/src/assets/REMERAS.jpg";
 import buzos from "/src/assets/BUZOS.jpg";
@@ -9,57 +11,46 @@ import gorras from "/src/assets/GORRAS.jpg";
 import cuadernos from "/src/assets/CUADERNOS.jpg";
 import lapiceras from "/src/assets/LAPICERAS.jpg";
 import tazas from "/src/assets/TAZAS.jpg";
-import mochilas from "/src/assets/MOCHILAS.jpg";
-import paraguas from "/src/assets/PARAGUAS.jpg";
+import { useRef } from "react";
+import SwiperPrevButton from "@/modules/shared/components/ui/swiper-prev-button";
+import SwiperNextButton from "@/modules/shared/components/ui/swiper-next-button";
 
 const categories = [
   {
-    id: 1,
+    id: "3341b1b9-5f93-43ff-8a37-67e9a999656d",
     name: "Remeras",
     image: remeras,
     slug: "remeras",
   },
   {
-    id: 2,
+    id: "9f1637d6-fc72-4164-a77d-360734ea3a85",
     name: "Buzos",
     image: buzos,
     slug: "buzos",
   },
   {
-    id: 3,
+    id: "c5fb7c45-cc8c-4f28-bfb3-452f61e5ad40",
     name: "Gorras",
     image: gorras,
     slug: "gorras",
   },
   {
-    id: 4,
+    id: "79e64700-dcd5-40f1-a8bf-c5bd52cb9a49",
     name: "Cuadernos",
     image: cuadernos,
     slug: "cuadernos",
   },
   {
-    id: 5,
+    id: "5ad629fe-e00d-4beb-abc9-89e13b31fc05",
     name: "Lapiceras",
     image: lapiceras,
     slug: "lapiceras",
   },
   {
-    id: 6,
+    id: "2d1185a1-707a-463e-b8b3-a9697f118f29",
     name: "Tazas",
     image: tazas,
     slug: "tazas",
-  },
-  {
-    id: 7,
-    name: "Mochilas",
-    image: mochilas,
-    slug: "mochilas",
-  },
-  {
-    id: 8,
-    name: "Paraguas",
-    image: paraguas,
-    slug: "paraguas",
   },
 ];
 
@@ -83,19 +74,24 @@ const swiperBreakpoints = {
 };
 
 const CategoryList = () => {
+  const swiperRef = useRef<SwiperType>();
+
   return (
-    <div className="w-full p-4">
-      <div className="container mx-auto">
+    <div className="container mx-auto">
+      <div className="relative">
         <Swiper
           spaceBetween={20}
           slidesPerView={2}
+          modules={[Navigation]}
           breakpoints={swiperBreakpoints}
-          className="mySwiper"
+          onBeforeInit={(swiper) => {
+            swiperRef.current = swiper;
+          }}
         >
           {categories.map((category) => (
             <SwiperSlide key={category.id}>
               <Link
-                to={`/categoria/${category.slug}`}
+                to={`/comprar/${category.slug}/${category.id}`}
                 className="block text-center"
               >
                 <div className="bg-white rounded-lg p-4 shadow-md mb-4 hover:shadow-lg transition-shadow">
@@ -114,6 +110,14 @@ const CategoryList = () => {
             </SwiperSlide>
           ))}
         </Swiper>
+        <SwiperPrevButton
+          className="lg:hidden"
+          onClick={() => swiperRef.current?.slidePrev()}
+        />
+        <SwiperNextButton
+          className="lg:hidden"
+          onClick={() => swiperRef.current?.slideNext()}
+        />
       </div>
     </div>
   );

@@ -56,7 +56,7 @@ const TopSearchBar = () => {
   const { isAuthenticated, logout, user } = useAuth();
 
   return (
-    <div className="flex items-center flex-wrap lg:flex-nowrap pt-2">
+    <div className="flex items-center flex-wrap lg:flex-nowrap pt-4">
       <Link to="/" className="flex-shrink-0">
         <img src={logoWithText} alt="Tu estampa" className="h-8 sm:h-10" />
       </Link>

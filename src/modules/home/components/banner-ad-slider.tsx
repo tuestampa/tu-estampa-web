@@ -35,13 +35,11 @@ const BannerAdSlider = ({ bannerAds }: SwipperHomeProps) => {
             key={banner.id}
             className="h-[200px] sm:h-[300px] md:h-[400px]"
           >
-            <a href={banner.url}>
-              <img
-                src={banner.image}
-                alt=""
-                className="h-full w-full object-cover object-center"
-              />
-            </a>
+            <img
+              src={banner.image}
+              alt=""
+              className="h-full w-full object-cover object-center"
+            />
           </SwiperSlide>
         ))}
       </Swiper>

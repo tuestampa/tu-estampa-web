@@ -1,17 +1,12 @@
-//import { Button } from "@/modules/shared/components/ui/button";
-//import CustomCard from "../components/CustomCard";
-//import CustomCategorites from "../components/CustomCategorites";
-import CategorySlider from "../components/category-slider";
+import CategoryGrid from "../components/category-grid";
 import BannerAdSlider from "../components/banner-ad-slider";
-//import FeaturedStoresSlider from "../components/featured-stores-slider";
 import { useHomeDataQuery } from "../queries/home-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-//import { Link } from "react-router-dom";
-//import CombinedSteps from "../components/steeps";
 import HotOffersSlider from "../components/hot-offers-slider";
 import Category from "../components/Categories";
 import CategoryList from "../components/ListCategories";
 import HotOffersGrid from "../components/hot-offers-new";
+import remeras2 from "@/assets/remeras_2.png";
 
 const Home = () => {
   // TODO: show loading skeleton
@@ -19,44 +14,16 @@ const Home = () => {
 
   return (
     <QueryMatcher queryResult={homeDataResult}>
-      {({ bannerAds, categories, featuredStores, productDiscounts }) => (
+      {({ bannerAds, categories, productDiscounts }) => (
         <>
           {/* Slider Principal*/}
           <BannerAdSlider bannerAds={bannerAds} />
-          {/* Instrucciones
-          <div className="container py-12 pt-16">
-            <h2 className="text-2xl font-semibold text-center mb-14">
-              ¿Cómo conseguir tus propios productos personalizados?
-            </h2>
-            <CombinedSteps />
-          </div> */}
+
           {/* Slider Categorias*/}
-          <CategorySlider categories={categories} />
-          {/* Banner y Categorias*/}
+          <CategoryGrid categories={categories} />
 
-          <div className="lg:bg-banner-and-categories">
-            {/* <div className="container hidden lg:flex flex-col lg:flex-row">
-              <CustomCard
-                title="Convierte tus ideas en productos premium y comienza a vender en minutos."
-                parraph="Personaliza más de 300 productos."
-                text="Tus clientes sólo tienen que hacer sus pedidos en nuestra tienda. Nosotros procesamos y enviamos los productos bajo tu marca."
-              />
-              <CustomCategorites />
-            </div> */}
-
-            {/* <div className="container lg:hidden bg-primary">
-              <CustomCard
-                title="Convierte tus ideas en productos premium y comienza a vender en minutos."
-                parraph="Personaliza más de 300 productos."
-                text="Tus clientes sólo tienen que hacer sus pedidos en nuestra tienda. Nosotros procesamos y enviamos los productos bajo tu marca."
-              />
-            </div>
-            <div className="container lg:hidden">
-              <CustomCategorites />
-            </div> */}
-          </div>
           {/* Mas Vendidos*/}
-          <div className="py-16">
+          <div className="mt-8">
             <div className="container">
               <div className="flex justify-between mb-8">
                 <p className="font-bold text-2xl text-gray-900">Más vendidós</p>
@@ -66,7 +33,7 @@ const Home = () => {
             </div>
           </div>
           {/* Mas Vistos Recientemente*/}
-          <div className="py-16">
+          <div className="mt-8">
             <div className="container">
               <div className="flex justify-between mb-8">
                 <p className="font-bold text-2xl text-gray-900">
@@ -78,36 +45,41 @@ const Home = () => {
             </div>
           </div>
 
-          {/* Categorias */}
-          <Category categories={categories} />
+          <div className="mt-8" />
 
+          {/* Categorias */}
+          <Category
+            categories={[
+              {
+                id: "1e3776c4-fa0b-415a-bb63-3496b5de463b",
+                name: "Mochilas",
+                image:
+                  "https://admin-api.tuestampa.com/categories-ads/b35383ff-fb45-4737-87a8-174e765ed6df.webp",
+              },
+              {
+                id: "98ceea20-d05a-4ad0-9cb8-ca8ad097ff3d",
+                name: "Paraguas",
+                image:
+                  "https://admin-api.tuestampa.com/categories-ads/bef40a06-ef8c-4da4-a30c-29c8e267262a.webp",
+              },
+              {
+                id: "3341b1b9-5f93-43ff-8a37-67e9a999656d",
+                name: "Remeras",
+                image: remeras2,
+              },
+            ]}
+          />
+          <div className="mb-6" />
           {/* SubCategorias */}
           <CategoryList />
 
           {/* Ofertas Picantes */}
-          <p className="font-bold text-2xl text-gray-900 ml-12">
-            Ofertas Picantes
-          </p>
-          <HotOffersGrid productDiscounts={productDiscounts} />
-          {/* Tiendas Destacadas
-          <div className="container mt-8">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
-              <div>
-                <h1 className="font-bold text-2xl">Tiendas Destacadas</h1>
-                <p className="text-xl">
-                  Explora más de 25.000 productos entre todas las categorías
-                </p>
-              </div>
-              <div className="mt-4 md:mt-0">
-                <Link to="/tiendas">
-                  <Button type="button">Ver Todos</Button>
-                </Link>
-              </div>
-            </div>
+          <div className="container my-4">
+            <p className="font-bold text-2xl text-gray-900">
+              Ofertas Picantes 🔥
+            </p>
           </div>
-          <div className="container mt-6">
-            <FeaturedStoresSlider stores={featuredStores} />
-          </div> */}
+          <HotOffersGrid productDiscounts={productDiscounts} />
         </>
       )}
     </QueryMatcher>
