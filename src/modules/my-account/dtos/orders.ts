@@ -9,7 +9,12 @@ export type PaymentStatus =
   | "refunded"
   | "charged_back";
 
-export type OrderStatus = "processing" | "cancelled" | "completed";
+export type OrderStatus =
+  | "processing"
+  | "manufacturing"
+  | "shipping"
+  | "cancelled"
+  | "completed";
 
 export interface OrderListingDto {
   id: string;

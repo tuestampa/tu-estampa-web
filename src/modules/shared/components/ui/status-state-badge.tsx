@@ -11,7 +11,9 @@ const badgeVariants = cva(
     variants: {
       status: {
         processing: "border-transparent bg-yellow-500 text-white shadow",
+        manufacturing: "border-transparent bg-blue-400 text-white shadow",
         cancelled: "border-transparent bg-red-700 text-white shadow",
+        shipping: "border-transparent bg-cyan-600 text-white shadow",
         completed: "border-transparent bg-green-700 text-white shadow",
       } satisfies Record<OrderListingDto["status"], string>,
     },
@@ -38,6 +40,10 @@ const OrderStatusBadge = ({
         return "Procesando";
       case "cancelled":
         return "Cancelado";
+      case "manufacturing":
+        return "En Fabricación";
+      case "shipping":
+        return "Enviando";
     }
   };
 

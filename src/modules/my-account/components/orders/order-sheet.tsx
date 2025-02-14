@@ -33,7 +33,7 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[500px] sm:max-w-none overflow-y-auto overflow-x-hidden">
+      <SheetContent className="w-[600px] sm:max-w-none overflow-y-auto overflow-x-hidden">
         <QueryMatcher queryResult={oneOrderQueryResult}>
           {(order) => (
             <>
@@ -143,7 +143,7 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                   {order.items.map((item) => (
                     <div
                       key={item.itemNumber}
-                      className="grid grid-cols-[25px_minmax(0,_1fr)_100px_75px]"
+                      className="grid grid-cols-[25px_minmax(0,_1fr)_150px_75px]"
                     >
                       <TooltipProvider>
                         <Tooltip>
@@ -151,7 +151,7 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                             <a
                               href={item.logo}
                               target="_blank"
-                              className="cursor-pointer"
+                              className="cursor-pointer text-blue-500"
                             >
                               <CiImageOn className="text-xl" />
                             </a>
@@ -161,7 +161,7 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
-                      <div className="block truncate">
+                      <div className="block">
                         <p>{item.productName}</p>
                         {item.variantAttributes.map((attribute) => (
                           <p
@@ -189,7 +189,7 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                           </p>
                         ))}
                       </div>
-                      <span className="text-ellipsis">
+                      <span className="text-ellipsis text-center">
                         {item.quantity} u. &times;{" "}
                         {formatMoney(item.productPrice)}
                       </span>
