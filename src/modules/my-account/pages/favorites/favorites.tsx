@@ -44,15 +44,16 @@ const Favorites = () => {
   return (
     <div>
       <SectionTitle>Mis productos favoritos</SectionTitle>
-
-      <ProductOrderViewTypePicker
-        onGridView={viewAsGrid}
-        onListView={viewAsList}
-        isGrid={isGrid}
-        isList={isList}
-        onOrderByChange={handleOrderByChange}
-      />
-
+      <div className="hidden md:block">
+        <ProductOrderViewTypePicker
+          onGridView={viewAsGrid}
+          onListView={viewAsList}
+          isGrid={isGrid}
+          isList={isList}
+          onOrderByChange={handleOrderByChange}
+        />
+        /
+      </div>
       <QueryMatcher queryResult={productsQueryResult}>
         {({ results: products, totalPages }) => (
           <div className="space-y-5">

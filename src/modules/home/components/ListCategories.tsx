@@ -3,54 +3,62 @@
 import { Link } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
+import remeras from "/src/assets/REMERAS.jpg";
+import buzos from "/src/assets/BUZOS.jpg";
+import gorras from "/src/assets/GORRAS.jpg";
+import cuadernos from "/src/assets/CUADERNOS.jpg";
+import lapiceras from "/src/assets/LAPICERAS.jpg";
+import tazas from "/src/assets/TAZAS.jpg";
+import mochilas from "/src/assets/MOCHILAS.jpg";
+import paraguas from "/src/assets/PARAGUAS.jpg";
 
 const categories = [
   {
     id: 1,
     name: "Remeras",
-    image: "/src/assets/REMERAS.jpg",
+    image: remeras,
     slug: "remeras",
   },
   {
     id: 2,
     name: "Buzos",
-    image: "/src/assets/BUZOS.jpg",
+    image: buzos,
     slug: "buzos",
   },
   {
     id: 3,
     name: "Gorras",
-    image: "/src/assets/GORRAS.jpg",
+    image: gorras,
     slug: "gorras",
   },
   {
     id: 4,
     name: "Cuadernos",
-    image: "/src/assets/CUADERNOS.jpg",
+    image: cuadernos,
     slug: "cuadernos",
   },
   {
     id: 5,
     name: "Lapiceras",
-    image: "/src/assets/LAPICERAS.jpg",
+    image: lapiceras,
     slug: "lapiceras",
   },
   {
     id: 6,
     name: "Tazas",
-    image: "/src/assets/TAZAS.jpg",
+    image: tazas,
     slug: "tazas",
   },
   {
     id: 7,
     name: "Mochilas",
-    image: "/src/assets/MOCHILAS.jpg",
+    image: mochilas,
     slug: "mochilas",
   },
   {
     id: 8,
     name: "Paraguas",
-    image: "/src/assets/PARAGUAS.jpg",
+    image: paraguas,
     slug: "paraguas",
   },
 ];
@@ -93,7 +101,7 @@ const CategoryList = () => {
                 <div className="bg-white rounded-lg p-4 shadow-md mb-4 hover:shadow-lg transition-shadow">
                   <div className="relative overflow-hidden rounded-lg mb-3 aspect-square">
                     <img
-                      src={category.image}
+                      src={category.image || "/placeholder.svg"}
                       alt={category.name}
                       className="w-full h-full object-cover"
                     />

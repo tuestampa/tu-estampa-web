@@ -95,12 +95,14 @@ const StoreProducts = () => {
                 </div>
 
                 {/* ORDER AND VIEW TYPE COLUMN */}
-                <ProductOrderViewTypePicker
-                  onGridView={viewAsGrid}
-                  onListView={viewAsList}
-                  isGrid={isGrid}
-                  isList={isList}
-                />
+                <div className="hidden md:block">
+                  <ProductOrderViewTypePicker
+                    onGridView={viewAsGrid}
+                    onListView={viewAsList}
+                    isGrid={isGrid}
+                    isList={isList}
+                  />
+                </div>
 
                 {/* FILTERS COLUMN */}
                 <ProductFilters onFilterClicked={handleFilterClick} />
