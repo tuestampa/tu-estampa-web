@@ -15,7 +15,7 @@ export default function HotOffersGrid({
 
   return (
     <div className="container">
-      <div className="bg-orange-500 p-4 rounded-lg">
+      <div className="bg-orange-500 p-3 md:p-4 rounded-lg">
         {/* Desktop Layout */}
         <div className="hidden md:grid grid-cols-4 gap-4">
           {/* Featured Product - Takes up full height on the left */}
@@ -62,23 +62,20 @@ export default function HotOffersGrid({
         </div>
 
         {/* Mobile Layout */}
-        <div className="grid md:hidden grid-cols-2 gap-4">
+        <div className="grid md:hidden grid-cols-2 gap-3">
           {productDiscounts.slice(0, 4).map((product) => (
-            <Card
-              key={product.id}
-              className="border border-orange-500 overflow-hidden"
-            >
+            <Card key={product.id} className="overflow-hidden">
               <div className="relative w-full h-[160px] bg-white">
                 <img
                   src={product.image || "/placeholder.svg"}
                   alt={product.name}
-                  className="w-full h-full object-contain"
+                  className="w-full aspect-square object-contain"
                 />
               </div>
-              <div className="p-3">
+              <div className="p-2">
                 <h3 className="text-sm mb-2">{product.name}</h3>
                 <p className="text-lg font-bold text-orange-500">
-                  $ {product.price}
+                  {formatMoney(product.discountPrice)}
                 </p>
                 <Button className="w-full mt-2 bg-orange-500 hover:bg-orange-600">
                   Comprar
