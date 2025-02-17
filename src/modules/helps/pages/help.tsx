@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Input } from "@/modules/shared/components/ui/input";
 import { Button } from "@/modules/shared/components/ui/button";
 import {
@@ -13,13 +13,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Textarea } from "@/modules/shared/components/ui/text-area";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
-import {
-  FaShoppingCart,
-  FaChartLine,
-  FaExchangeAlt,
-  FaTruck,
-  FaUser,
-} from "react-icons/fa";
+import { useHelpCategoriesQuery } from "@/modules/helps/queries/help-categories-queries";
+import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
+import { HelpCategory } from "@/modules/helps/hooks/helpService";
+import { useHelpsQuery } from "@/modules/helps/queries/help-queries";
+import { LuPointer } from "react-icons/lu";
+import { cn } from "@/modules/shared/lib";
 
 const contactFormSchema = z.object({
   nombre: z.string().min(1, "El nombre es requerido"),
@@ -30,8 +29,19 @@ const contactFormSchema = z.object({
 type ContactFormValues = z.infer<typeof contactFormSchema>;
 
 const HelpCenter = () => {
-  const [searchQuery, setSearchQuery] = useState("");
   const { toast } = useToast();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedHelpCategory, setSelectedHelpCategory] =
+    useState<HelpCategory | null>(null);
+  const [helpCategoriesQueryResult] = useHelpCategoriesQuery();
+  const [helpsQueryResult] = useHelpsQuery({
+    criteria: {
+      filters: [
+        { field: "categoryId", operator: "=", value: selectedHelpCategory?.id },
+      ],
+    },
+    enabled: !!selectedHelpCategory,
+  });
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(contactFormSchema),
@@ -42,57 +52,8 @@ const HelpCenter = () => {
     },
   });
 
-  const helpCategories = [
-    {
-      id: 1,
-      title: "Compras",
-      icon: <FaShoppingCart className="w-6 h-6" />,
-      link: "/ayuda/compras",
-    },
-    {
-      id: 2,
-      title: "Ventas",
-      icon: <FaChartLine className="w-6 h-6" />,
-      link: "/ayuda/ventas",
-    },
-    {
-      id: 3,
-      title: "Devoluciones",
-      icon: <FaExchangeAlt className="w-6 h-6" />,
-      link: "/ayuda/devoluciones",
-    },
-    {
-      id: 4,
-      title: "Envíos",
-      icon: <FaTruck className="w-6 h-6" />,
-      link: "/ayuda/envios",
-    },
-    {
-      id: 5,
-      title: "Mi cuenta",
-      icon: <FaUser className="w-6 h-6" />,
-      link: "/ayuda/mi-cuenta",
-    },
-  ];
-
-  const faqItems = [
-    {
-      id: 1,
-      question: "¿Cómo realizo una compra?",
-      answer:
-        "Para realizar una compra, selecciona los productos que deseas...",
-    },
-    {
-      id: 2,
-      question: "¿Cómo puedo hacer seguimiento a mi pedido?",
-      answer: "Puedes hacer seguimiento a tu pedido desde tu cuenta...",
-    },
-    // Add more FAQ items as needed
-  ];
-
-  const onSubmit = (data: ContactFormValues) => {
-    // Handle form submission
-    console.log(data);
+  const onSubmit = (_data: ContactFormValues) => {
+    // TODO: Handle form submission
     toast({
       title: "Mensaje enviado",
       description: "Nos pondremos en contacto contigo pronto.",
@@ -118,39 +79,67 @@ const HelpCenter = () => {
       </div>
 
       {/* Help Categories */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-12">
-        {helpCategories.map((category) => (
-          <a
-            key={category.id}
-            href={category.link}
-            className="flex flex-col items-center p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow"
-          >
-            <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-2">
-              {category.icon}
-            </div>
-            <span className="text-sm font-medium text-gray-700">
-              {category.title}
-            </span>
-          </a>
-        ))}
-      </div>
+      <QueryMatcher queryResult={helpCategoriesQueryResult}>
+        {({ results }) => (
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-12">
+            {results.map((category) => (
+              <button
+                type="button"
+                key={category.id}
+                className={cn(
+                  "flex flex-col items-center p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow",
+                  {
+                    "ring-1 ring-primary": selectedHelpCategory === category,
+                  }
+                )}
+                onClick={() => setSelectedHelpCategory(category)}
+              >
+                <div className="w-12 h-12 flex items-center justify-center bg-primary/10 rounded-full mb-2">
+                  <img
+                    src={category.icon}
+                    width={16 * 3}
+                    height={16 * 3}
+                    alt=""
+                    className="w-6 h-6 object-contain"
+                  />
+                </div>
+                <span className="text-sm font-medium text-gray-700">
+                  {category.name}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </QueryMatcher>
 
       {/* FAQ Section */}
       <div className="max-w-3xl mx-auto mb-12">
         <h2 className="text-xl font-semibold mb-6">Preguntas frecuentes</h2>
-        <div className="space-y-4">
-          {faqItems.map((item) => (
-            <details
-              key={item.id}
-              className="bg-white p-4 rounded-lg shadow-sm cursor-pointer"
-            >
-              <summary className="font-medium text-gray-800">
-                {item.question}
-              </summary>
-              <p className="mt-2 text-gray-600">{item.answer}</p>
-            </details>
-          ))}
-        </div>
+
+        {selectedHelpCategory !== null ? (
+          <QueryMatcher queryResult={helpsQueryResult}>
+            {({ results }) => (
+              <div className="space-y-4">
+                {results.map((help) => (
+                  <details
+                    key={help.id}
+                    className="bg-white p-4 rounded-lg shadow-sm cursor-pointer"
+                  >
+                    <summary className="font-medium text-gray-800">
+                      {help.name}
+                    </summary>
+                    <p className="mt-2 text-gray-600">{help.content}</p>
+                  </details>
+                ))}
+              </div>
+            )}
+          </QueryMatcher>
+        ) : (
+          <p className="text-2xl text-gray-500 text-center py-8">
+            Selecciona una categoría
+            <LuPointer className="inline-block ml-2" />
+          </p>
+        )}
       </div>
 
       {/* Contact Form */}

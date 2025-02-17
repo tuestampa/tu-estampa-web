@@ -5,13 +5,13 @@ import CustomCard from "@/modules/home/components/CustomCard";
 import FrequentQuestions from "../components/frequent-questions";
 import SliderPreview from "../components/slider-preview";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-import { useHelpQuery } from "@/modules/helps/queries/help-queries";
+import { useHelpsQuery } from "@/modules/helps/queries/help-queries";
 import { useHomeDataQuery } from "@/modules/home/queries/home-queries";
 import CombinedSteps from "@/modules/home/components/steeps";
 const DesignIdeas = () => {
   const [homeDataResult] = useHomeDataQuery();
 
-  const [helpQueryResult] = useHelpQuery({
+  const [helpQueryResult] = useHelpsQuery({
     criteria: {
       size: 8,
     },
