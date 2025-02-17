@@ -1,8 +1,4 @@
-import {
-  FaCircleChevronLeft,
-  FaCircleChevronRight,
-  FaRegCircleQuestion,
-} from "react-icons/fa6";
+import { FaRegCircleQuestion } from "react-icons/fa6";
 import { LuClipboardList } from "react-icons/lu";
 import { MdFavoriteBorder } from "react-icons/md";
 import { cn } from "../../../shared/lib";
@@ -14,9 +10,9 @@ import {
   TooltipTrigger,
 } from "@/modules/shared/components/ui/tooltip";
 import { NavLink } from "react-router-dom";
-import { useDisclosure } from "../../../shared/hooks/use-disclosure";
 import { useAuth } from "@/modules/auth/context/auth-context";
 import { FaRegUser, FaShippingFast } from "react-icons/fa";
+import { useMediaQuery } from "@/modules/shared/hooks/use-media-query";
 
 const links = [
   { uri: "/mi-cuenta/perfil", text: "Perfil", icon: <FaRegUser /> },
@@ -49,13 +45,13 @@ export interface SidebarMenuProps {
 
 const SidebarMenu = ({ className }: SidebarMenuProps) => {
   const { logout } = useAuth();
-  const { isOpen, toggle } = useDisclosure(true);
+  const shouldBeExpanded = useMediaQuery("(min-width: 1024px)");
 
   return (
     <ul
       className={cn(
         "flex flex-col flex-shrink-0",
-        isOpen ? "w-56" : "w-10",
+        shouldBeExpanded ? "w-56" : "w-10",
         className
       )}
     >
@@ -80,7 +76,7 @@ const SidebarMenu = ({ className }: SidebarMenuProps) => {
                 <TooltipContent side="right">{link.text}</TooltipContent>
               </Tooltip>
             </TooltipProvider>
-            {isOpen && <span>{link.text}</span>}
+            {shouldBeExpanded && <span>{link.text}</span>}
           </NavLink>
         </li>
       ))}
@@ -101,22 +97,8 @@ const SidebarMenu = ({ className }: SidebarMenuProps) => {
               <TooltipContent side="right">Salir</TooltipContent>
             </Tooltip>
           </TooltipProvider>
-          {isOpen && <span>Salir</span>}
+          {shouldBeExpanded && <span>Salir</span>}
         </span>
-      </li>
-
-      <li className="mt-2 md:hidden">
-        <button
-          type="button"
-          className="w-10 inline-flex items-center justify-center focus:outline-none"
-          onClick={toggle}
-        >
-          {isOpen ? (
-            <FaCircleChevronLeft className="text-xl text-gray-400 hover:text-primary" />
-          ) : (
-            <FaCircleChevronRight className="text-xl text-gray-400 hover:text-primary" />
-          )}
-        </button>
       </li>
     </ul>
   );
