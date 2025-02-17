@@ -25,7 +25,7 @@ const ProductQuantityDiscountPrice = ({
     >
       <div
         className={cn(
-          "h-14 flex items-center justify-center text-xl bg-gray-100",
+          "h-14 flex items-center justify-center md:text-xl bg-gray-100",
           { "bg-primary text-white": isActive }
         )}
       >
@@ -34,8 +34,10 @@ const ProductQuantityDiscountPrice = ({
       </div>
       <div className="h-28 flex flex-col gap-2 items-center justify-center text-primary">
         <div className="flex items-baseline gap-2">
-          <span className="text-4xl">{formatMoney(price.price)}</span>
-          <span className="text-2xl">c/u</span>
+          <span className="text-xl md:text-4xl">
+            {formatMoney(price.price)}
+          </span>
+          <span className="md:text-2xl">c/u</span>
         </div>
         <span className="text-black text-sm">
           {price.manufacturingDays} días de fabricación
