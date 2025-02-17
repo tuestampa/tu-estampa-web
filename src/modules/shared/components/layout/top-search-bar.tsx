@@ -15,6 +15,8 @@ import { Button } from "../ui/button";
 import Notifications from "../../../notifications/components/data-display/notifications";
 import { useState } from "react";
 import { useToast } from "../ui/use-toast";
+import { useMediaQuery } from "@/modules/shared/hooks/use-media-query";
+import { FaCircleUser } from "react-icons/fa6";
 
 const TopSearchBarInput = () => {
   const { toast } = useToast();
@@ -54,6 +56,7 @@ const TopSearchBarInput = () => {
 
 const TopSearchBar = () => {
   const { isAuthenticated, logout, user } = useAuth();
+  const matches640px = useMediaQuery("(min-width: 640px)");
 
   return (
     <div className="flex items-center flex-wrap lg:flex-nowrap pt-4">
@@ -73,9 +76,15 @@ const TopSearchBar = () => {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type="button" size="sm">
-                  {user ? `${user.firstName} ${user.lastName}` : "Mi cuenta"}
-                </Button>
+                {matches640px ? (
+                  <Button type="button" size="sm">
+                    {user ? `${user.firstName} ${user.lastName}` : "Mi cuenta"}
+                  </Button>
+                ) : (
+                  <button type="button">
+                    <FaCircleUser className="text-primary text-xl sm:text-2xl" />
+                  </button>
+                )}
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-40">
                 <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
