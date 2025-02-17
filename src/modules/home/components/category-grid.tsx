@@ -14,7 +14,7 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
   const bottomRowCategories = categories.slice(2, matchesMin768 ? 5 : 4);
 
   return (
-    <div className="container mx-auto py-2 mt-6 flex flex-col items-center">
+    <div className="container py-2 mt-6">
       <div className="grid md:grid-cols-2 gap-3">
         {topRowCategories.map((category) => (
           <Link
@@ -24,7 +24,7 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
           >
             <div
               className={
-                "rounded-lg overflow-hidden aspect-[16/9] relative p-2 md:p-3 bg-orange-500"
+                "rounded-lg aspect-[16/9] relative p-2 md:p-3 bg-orange-500"
               }
             >
               <img
@@ -44,7 +44,7 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
             to={`/comprar/${slugify(category.name)}/${category.id}`}
             className="block"
           >
-            <div className="rounded-lg overflow-hidden aspect-spare relative p-2 md:p-3 bg-primary">
+            <div className="rounded-lg aspect-spare relative p-2 md:p-3 bg-primary">
               <img
                 src={category.image}
                 alt={`Categoría: ${category.name}`}
