@@ -1,4 +1,4 @@
-import ProductCard from "../components/ui/product-card";
+import ProductCard from "../components/ui/product-card-v2";
 import { useViewTypeReduce } from "../hooks/use-view-type-reducer";
 import ProductFilters from "../components/ui/product-filters";
 import ProductOrderViewTypePicker, {
@@ -154,10 +154,28 @@ const Products = () => {
                   {products.map((product) => (
                     <ProductCard
                       key={product.id}
-                      horizontal={isList}
-                      product={product}
-                      productsQueryKey={productsQueryKey}
-                    />
+                      to={`/producto/${product.id}`}
+                    >
+                      <ProductCard.Image
+                        image={product.image}
+                        alt={product.name}
+                      />
+                      <ProductCard.FavoriteButtonHContainer>
+                        <ProductCard.FavoriteButton
+                          productId={product.id}
+                          isFavorite={product.isFavorite}
+                          horizontal
+                          productsQueryKey={productsQueryKey}
+                        />
+                      </ProductCard.FavoriteButtonHContainer>
+                      <ProductCard.Content>
+                        <ProductCard.Name>{product.name}</ProductCard.Name>
+                        <ProductCard.Price
+                          price={product.price}
+                          discountPrice={product.discountPrice}
+                        />
+                      </ProductCard.Content>
+                    </ProductCard>
                   ))}
                 </div>
               )}

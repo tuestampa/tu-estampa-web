@@ -52,7 +52,6 @@ const Favorites = () => {
           isList={isList}
           onOrderByChange={handleOrderByChange}
         />
-        /
       </div>
       <QueryMatcher queryResult={productsQueryResult}>
         {({ results: products, totalPages }) => (
