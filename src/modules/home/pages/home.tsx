@@ -7,10 +7,13 @@ import Category from "../components/Categories";
 import CategoryList from "../components/ListCategories";
 import HotOffersGrid from "../components/hot-offers-new";
 import remeras2 from "@/assets/remeras_2.png";
+import { getVisitedProducts } from "@/modules/products/util/visited-products-storage";
+import ProductsSlider from "@/modules/products/components/products-slider";
 
 const Home = () => {
   // TODO: show loading skeleton
   const [homeDataResult] = useHomeDataQuery();
+  const visitedProducts = getVisitedProducts();
 
   return (
     <QueryMatcher queryResult={homeDataResult}>
@@ -32,18 +35,28 @@ const Home = () => {
               <HotOffersSlider productDiscounts={productDiscounts} />
             </div>
           </div>
-          {/* Mas Vistos Recientemente*/}
-          <div className="my-4 md:mt-8">
-            <div className="container">
-              <div className="flex justify-between">
-                <p className="font-bold text-2xl text-gray-900">
-                  Vistos Recientemente
-                </p>
-              </div>
 
-              <HotOffersSlider productDiscounts={productDiscounts} />
+          {/* Mas Vistos Recientemente*/}
+          {visitedProducts.length > 0 && (
+            <div className="my-4 md:mt-8">
+              <div className="container">
+                <div className="flex justify-between">
+                  <p className="font-bold text-2xl text-gray-900">
+                    Vistos Recientemente
+                  </p>
+                </div>
+
+                <ProductsSlider
+                  products={visitedProducts.map((product) => ({
+                    id: product.id,
+                    name: product.name,
+                    image: product.images.at(0)!,
+                    price: product.basePrice.price,
+                  }))}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="mt-8" />
 

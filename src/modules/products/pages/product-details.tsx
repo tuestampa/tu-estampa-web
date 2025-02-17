@@ -32,6 +32,7 @@ import {
 import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
 import { has } from "lodash";
 import { match, P } from "ts-pattern";
+import { storeVisitedProduct } from "@/modules/products/util/visited-products-storage";
 
 const techniques = [
   {
@@ -62,6 +63,8 @@ const ProductDetails = () => {
 
   const productDetailsQueryResult = getProductDetailsQuery(id!, {
     onSuccess: (data) => {
+      storeVisitedProduct(data);
+
       form.setValue("storeId", data.storeId);
 
       if (data.type === "simple") {
