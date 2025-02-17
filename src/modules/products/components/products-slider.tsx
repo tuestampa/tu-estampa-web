@@ -37,10 +37,11 @@ export interface ProductsSliderProps {
 
 const ProductsSlider = ({ products }: ProductsSliderProps) => {
   const swiperRef = useRef<SwiperType>();
+  const matches320px = useMediaQuery("(min-width: 320px)");
   const matches768px = useMediaQuery("(min-width: 768px)");
   const matches1280px = useMediaQuery("(min-width: 1280px)");
 
-  let showNavigation = false;
+  let showNavigation = true;
 
   switch (true) {
     case matches1280px:
@@ -49,8 +50,11 @@ const ProductsSlider = ({ products }: ProductsSliderProps) => {
     case matches768px:
       showNavigation = products.length > swiperBreakpoints[768].slidesPerView;
       break;
+    case matches320px:
+      showNavigation = products.length > swiperBreakpoints[320].slidesPerView;
+      break;
     default:
-      showNavigation = false;
+      showNavigation = products.length > 1;
   }
 
   return (

@@ -34,10 +34,11 @@ export interface HotOffersSliderProps {
 
 const HotOffersSlider = ({ productDiscounts }: HotOffersSliderProps) => {
   const swiperRef = useRef<SwiperType>();
+  const matches320px = useMediaQuery("(min-width: 320px)");
   const matches768px = useMediaQuery("(min-width: 768px)");
   const matches1280px = useMediaQuery("(min-width: 1280px)");
 
-  let showNavigation = false;
+  let showNavigation = true;
 
   switch (true) {
     case matches1280px:
@@ -48,8 +49,12 @@ const HotOffersSlider = ({ productDiscounts }: HotOffersSliderProps) => {
       showNavigation =
         productDiscounts.length > swiperBreakpoints[768].slidesPerView;
       break;
+    case matches320px:
+      showNavigation =
+        productDiscounts.length > swiperBreakpoints[320].slidesPerView;
+      break;
     default:
-      showNavigation = false;
+      showNavigation = true;
   }
 
   return (

@@ -2,7 +2,6 @@ import CategoryGrid from "../components/category-grid";
 import BannerAdSlider from "../components/banner-ad-slider";
 import { useHomeDataQuery } from "../queries/home-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-import HotOffersSlider from "../components/hot-offers-slider";
 import Category from "../components/Categories";
 import CategoryList from "../components/ListCategories";
 import HotOffersGrid from "../components/hot-offers-new";
@@ -32,7 +31,15 @@ const Home = () => {
                 <p className="font-bold text-2xl text-gray-900">Más vendidós</p>
               </div>
 
-              <HotOffersSlider productDiscounts={productDiscounts} />
+              <ProductsSlider
+                products={productDiscounts.map((product) => ({
+                  id: product.id,
+                  name: product.name,
+                  image: product.image,
+                  price: product.price,
+                  discountPrice: product.discountPrice,
+                }))}
+              />
             </div>
           </div>
 
