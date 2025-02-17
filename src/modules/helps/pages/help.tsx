@@ -120,17 +120,32 @@ const HelpCenter = () => {
           <QueryMatcher queryResult={helpsQueryResult}>
             {({ results }) => (
               <div className="space-y-4">
-                {results.map((help) => (
-                  <details
-                    key={help.id}
-                    className="bg-white p-4 rounded-lg shadow-sm cursor-pointer"
-                  >
-                    <summary className="font-medium text-gray-800">
-                      {help.name}
-                    </summary>
-                    <p className="mt-2 text-gray-600">{help.content}</p>
-                  </details>
-                ))}
+                {results
+                  .filter((help) => {
+                    if (searchQuery.length === 0) {
+                      return true;
+                    }
+
+                    const loweredCaseSearch = searchQuery.toLowerCase();
+
+                    return (
+                      help.name.toLowerCase().includes(loweredCaseSearch) ||
+                      help.content
+                        .toLocaleLowerCase()
+                        .includes(loweredCaseSearch)
+                    );
+                  })
+                  .map((help) => (
+                    <details
+                      key={help.id}
+                      className="bg-white p-4 rounded-lg shadow-sm cursor-pointer"
+                    >
+                      <summary className="font-medium text-gray-800">
+                        {help.name}
+                      </summary>
+                      <p className="mt-2 text-gray-600">{help.content}</p>
+                    </details>
+                  ))}
               </div>
             )}
           </QueryMatcher>
