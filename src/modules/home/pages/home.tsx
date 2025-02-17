@@ -23,9 +23,9 @@ const Home = () => {
           <CategoryGrid categories={categories} />
 
           {/* Mas Vendidos*/}
-          <div className="mt-8">
+          <div className="my-4 md:mt-8">
             <div className="container">
-              <div className="flex justify-between mb-8">
+              <div className="flex justify-between">
                 <p className="font-bold text-2xl text-gray-900">Más vendidós</p>
               </div>
 
@@ -33,9 +33,9 @@ const Home = () => {
             </div>
           </div>
           {/* Mas Vistos Recientemente*/}
-          <div className="mt-8">
+          <div className="my-4 md:mt-8">
             <div className="container">
-              <div className="flex justify-between mb-8">
+              <div className="flex justify-between">
                 <p className="font-bold text-2xl text-gray-900">
                   Vistos Recientemente
                 </p>
@@ -74,7 +74,7 @@ const Home = () => {
           <CategoryList />
 
           {/* Ofertas Picantes */}
-          <div className="container my-4">
+          <div className="container my-4 md:mt-8">
             <p className="font-bold text-2xl text-gray-900">
               Ofertas Picantes 🔥
             </p>
