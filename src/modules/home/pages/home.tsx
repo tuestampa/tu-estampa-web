@@ -5,7 +5,6 @@ import QueryMatcher from "@/modules/shared/components/data-display/query-matcher
 import Category from "../components/Categories";
 import CategoryList from "../components/ListCategories";
 import HotOffersGrid from "../components/hot-offers-new";
-import remeras2 from "@/assets/remeras_2.png";
 import { getVisitedProducts } from "@/modules/products/util/visited-products-storage";
 import ProductsSlider from "@/modules/products/components/products-slider";
 
@@ -83,9 +82,10 @@ const Home = () => {
                   "https://admin-api.tuestampa.com/categories-ads/bef40a06-ef8c-4da4-a30c-29c8e267262a.webp",
               },
               {
-                id: "3341b1b9-5f93-43ff-8a37-67e9a999656d",
-                name: "Remeras",
-                image: remeras2,
+                id: "439213ab-41a2-4f8d-83f5-2e69b8ecfdbe",
+                name: "Bolsas",
+                image:
+                  "https://admin-api.tuestampa.com/categories-ads/317c2faf-d33c-4d24-951a-ca1bffe08df0.webp",
               },
             ]}
           />
