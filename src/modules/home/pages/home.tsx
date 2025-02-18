@@ -28,7 +28,7 @@ const Home = () => {
           <div className="my-4 md:mt-8">
             <div className="container">
               <div className="flex justify-between">
-                <p className="font-bold text-2xl text-gray-900">Más vendidós</p>
+                <p className="font-bold text-2xl text-gray-900">Más vendidos</p>
               </div>
 
               <ProductsSlider
