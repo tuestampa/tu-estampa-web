@@ -48,12 +48,11 @@ export async function getHomeData(): Promise<HomeDataDto> {
       image: apiAsset(banner.image),
     })),
     categories,
-    featuredStores: data.data.featuredStores.map((store) => ({
-      ...store,
-      banner: apiAsset(store.banner),
-      logo: apiAsset(store.logo),
-    })),
     productDiscounts: data.data.productDiscounts.map((product) => ({
+      ...product,
+      image: apiAsset(product.image),
+    })),
+    mostSoldProducts: data.data.mostSoldProducts.map((product) => ({
       ...product,
       image: apiAsset(product.image),
     })),

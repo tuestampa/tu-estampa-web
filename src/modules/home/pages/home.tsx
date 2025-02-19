@@ -15,7 +15,7 @@ const Home = () => {
 
   return (
     <QueryMatcher queryResult={homeDataResult}>
-      {({ bannerAds, categories, productDiscounts }) => (
+      {({ bannerAds, categories, productDiscounts, mostSoldProducts }) => (
         <>
           {/* Slider Principal*/}
           <BannerAdSlider bannerAds={bannerAds} />
@@ -31,7 +31,7 @@ const Home = () => {
               </div>
 
               <ProductsSlider
-                products={productDiscounts.map((product) => ({
+                products={mostSoldProducts.map((product) => ({
                   id: product.id,
                   name: product.name,
                   image: product.image,

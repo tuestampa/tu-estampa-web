@@ -28,6 +28,6 @@ export interface ProductDiscountDto {
 export interface HomeDataDto {
   bannerAds: BannerAdDto[];
   categories: CategoryDto[];
-  featuredStores: FeaturedStoreDto[];
+  mostSoldProducts: ProductDiscountDto[];
   productDiscounts: ProductDiscountDto[];
 }
