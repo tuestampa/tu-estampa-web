@@ -4,7 +4,7 @@ export interface Address {
   lineOne: string;
   lineTwo: string | null;
   country: { id: string; name: string };
-  city: string;
+  city: { id: string; name: string };
   postalCode: string;
   createdAt: string;
 }

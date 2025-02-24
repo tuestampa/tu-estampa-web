@@ -33,7 +33,7 @@ const AddressSelectItem = ({ address }: { address: Address }) => {
       <span className="block">{address.lineOne}</span>
       {address.lineTwo && <span className="block">{address.lineTwo}</span>}
       <span className="block">
-        {address.city}, {address.country.name}
+        {address.city.name}, {address.country.name}
       </span>
     </SelectItem>
   );

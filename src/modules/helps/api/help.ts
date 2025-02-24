@@ -7,7 +7,7 @@ import { HelpCategory } from "../hooks/helpService";
 import { env } from "@/modules/shared/config/env";
 import { apiAsset } from "@/modules/shared/util/url";
 
-export const getHelp = async ({ criteria }: ConfigWithCriteria = {}): Promise<
+export const getHelps = async ({ criteria }: ConfigWithCriteria = {}): Promise<
   PaginatedResult<Help>
 > => {
   const { data } = await axios.get<PaginatedResult<Help>>(

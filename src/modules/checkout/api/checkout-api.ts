@@ -1,7 +1,7 @@
 import axios from "@/modules/shared/components/axios";
 import { CheckoutFormSchema } from "../zod-schemas/checkout-schemas";
 import { ShoppingCartSchema } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
-import { v4 } from "uuid";
+import { OkResponse } from "@/modules/shared/dtos/ok-response";
 
 export async function checkout({
   shoppingCart,
@@ -13,9 +13,16 @@ export async function checkout({
   const formData = new FormData();
 
   // ORDER
-  formData.set("order[id]", v4());
+  formData.set("order[storeId]", shoppingCart.storeId);
   formData.set("order[items][0][quantity]", String(shoppingCart.quantity));
   formData.set("order[items][0][productId]", shoppingCart.product.id);
+  formData.set("order[items][0][type]", shoppingCart.product.type);
+  if (shoppingCart.product.type === "variable") {
+    formData.set(
+      "order[items][0][variantIndex]",
+      shoppingCart.product.variant.index.toString()
+    );
+  }
   formData.set(
     "order[items][0][logoPositionId]",
     shoppingCart.customization.logoPosition
@@ -26,17 +33,51 @@ export async function checkout({
   formData.set("order[billingInfo][lastName]", checkout.lastName);
   formData.set("order[billingInfo][dni]", checkout.dni);
   formData.set("order[billingInfo][phoneNumber]", checkout.phoneNumber);
+  // TODO: pass real city
+  formData.set("order[billingInfo][city]", "C");
 
   // PAYMENT
-  formData.set("payment[id]", v4());
   formData.set("payment[type]", checkout.payment.type);
 
   // SHIPPING
-  formData.set("shipping[id]", v4());
   formData.set("shipping[type]", checkout.shipping.type);
   if (checkout.shipping.type === "shipping") {
-    formData.set("shipping[address][id]", checkout.shipping.addressId);
+    formData.set(
+      "shipping[address][lineOne]",
+      checkout.shipping.addressLineOne
+    );
+    if (checkout.shipping.addressLineTwo) {
+      formData.set(
+        "shipping[address][lineTwo]",
+        checkout.shipping.addressLineTwo
+      );
+    }
+    formData.set("shipping[address][city]", checkout.shipping.addressCityId);
+    formData.set(
+      "shipping[address][postalCode]",
+      checkout.shipping.addressPostalCode
+    );
+    formData.set(
+      "shipping[address][countryId]",
+      "13204b6c-1b8d-496f-a665-c7a0495173b9"
+    );
+
+    formData.set("shipping[carrier][id]", checkout.shipping.carrier);
+    formData.set("shipping[carrier][name]", checkout.shipping.carrier);
   }
 
-  await axios.post("/v1/orders/checkout", formData);
+  const { data } = await axios.post<
+    OkResponse<{
+      orderId: string;
+      paymentId: string;
+      shippingId: string;
+      orderNumber: string;
+      mercadoPagoPreference?: {
+        id: string;
+        initPoint: string;
+      };
+    }>
+  >("/v1/orders/checkout", formData);
+
+  return data.data;
 }

@@ -11,10 +11,10 @@ const footerMenus = [
   {
     title: "Menú",
     items: [
-      { text: "Inicio" },
-      { text: "¿Cómo funciona?" },
-      { text: "¿Quienes somos?" },
-      { text: "Preguntas Frecuentes" },
+      { text: "Inicio", uri: "/" },
+      { text: "¿Cómo funciona?", uri: "/ayuda" },
+      { text: "¿Quienes somos?", uri: "/ayuda" },
+      { text: "Preguntas Frecuentes", uri: "/ayuda" },
     ],
   },
   {
@@ -27,16 +27,26 @@ const footerMenus = [
   {
     title: "Ayuda",
     items: [
-      { text: "Pagos y compras" },
-      { text: "Diseños y perzonalización" },
-      { text: "Envios" },
+      { text: "Pagos y compras", uri: "/ayuda" },
+      { text: "Diseños y perzonalización", uri: "/ayuda" },
+      { text: "Envios", uri: "/ayuda" },
     ],
   },
 ];
 
 const FooterMenu = ({ className, ...props }: FooterMenuProps) => {
   return (
-    <div className={cn("flex py-10", className)} {...props}>
+    <div
+      className={cn(
+        "w-full px-4 md:px-6 lg:px-8",
+        "py-8 md:py-10 lg:py-12",
+        "grid gap-y-6 md:gap-y-8 gap-x-4 md:gap-x-6",
+        "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
+        "text-sm md:text-base",
+        className
+      )}
+      {...props}
+    >
       {footerMenus.map((menu) => (
         <FooterMenuLinkList
           key={menu.title}

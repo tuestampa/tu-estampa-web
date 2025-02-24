@@ -17,11 +17,14 @@ import {
 } from "@/modules/shared/components/ui/tooltip";
 import { cn } from "@/modules/shared/lib";
 
+export type OrderBy = "relevance" | "lowerPrice" | "greaterPrice";
+
 interface ProductOrderViewTypePickerProps {
   onGridView?: () => void;
   onListView?: () => void;
   isGrid: boolean;
   isList: boolean;
+  onOrderByChange?: (orderBy: OrderBy) => void;
 }
 
 const ProductOrderViewTypePicker = ({
@@ -29,14 +32,15 @@ const ProductOrderViewTypePicker = ({
   onListView,
   isGrid,
   isList,
+  onOrderByChange,
 }: ProductOrderViewTypePickerProps) => {
   return (
     <div className="flex items-center justify-between py-4">
       <div className="flex items-center space-x-2">
         <span className="text-sm font-semibold">Ordenar por</span>
 
-        <Select defaultValue="relevance">
-          <SelectTrigger className="w-36 h-7">
+        <Select defaultValue="relevance" onValueChange={onOrderByChange}>
+          <SelectTrigger className="w-36 h-8">
             <SelectValue placeholder="Orden" />
           </SelectTrigger>
           <SelectContent>
@@ -56,7 +60,7 @@ const ProductOrderViewTypePicker = ({
               <button
                 type="button"
                 className={cn(
-                  "inline-flex items-center justify-center text-primary text-xl p-1 ring-primary rounded",
+                  "inline-flex items-center justify-center text-primary text-xl p-2 ring-primary rounded",
                   isGrid && "ring-1"
                 )}
                 onClick={onGridView}
@@ -76,7 +80,7 @@ const ProductOrderViewTypePicker = ({
               <button
                 type="button"
                 className={cn(
-                  "inline-flex items-center justify-center text-primary text-xl p-1 ring-primary rounded",
+                  "inline-flex items-center justify-center text-primary text-xl p-2 ring-primary rounded",
                   isList && "ring-1"
                 )}
                 onClick={onListView}

@@ -11,7 +11,13 @@ module.exports = {
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      padding: {
+        DEFAULT: "1.5rem",
+        sm: "2rem",
+        lg: "2.5rem",
+        xl: "2.5rem",
+        "2xl": "3rem",
+      },
       screens: {
         "2xl": "1400px",
       },
@@ -77,6 +83,13 @@ module.exports = {
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+      },
+      spacing: {
+        sidebar: "290px",
+      },
+      backgroundImage: {
+        "banner-and-categories":
+          "linear-gradient(90deg, #8725E8 50%, rgba(255,255,255,1) 50%)",
       },
     },
   },

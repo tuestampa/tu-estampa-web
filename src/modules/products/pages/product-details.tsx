@@ -22,9 +22,17 @@ import {
   ShoppingCartSchema,
 } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
 import { Button } from "@/modules/shared/components/ui/button";
 import { IoMdCart } from "react-icons/io";
+import { toast } from "@/modules/shared/components/ui/use-toast";
+import {
+  getLowestPriceForQuantity,
+  sortPriceListByQuantity,
+} from "@/modules/shared/lib";
+import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
+import { has } from "lodash";
+import { match, P } from "ts-pattern";
+import { storeVisitedProduct } from "@/modules/products/util/visited-products-storage";
 
 const techniques = [
   {
@@ -44,52 +52,97 @@ const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
 const ProductDetails = () => {
   let { id } = useParams();
 
+  const { isOpen, close, open } = useDisclosure();
+
   const form = useForm<ShoppingCartSchema>({
     resolver: zodResolver(shoppingCartSchema),
     defaultValues: defaultShoppingCartValues(),
   });
 
+  const quantity = form.watch("quantity");
+
   const productDetailsQueryResult = getProductDetailsQuery(id!, {
-    onSuccess: (_) => {
-      // form.setValue("product.type", data.type);
-      // console.log(data);
+    onSuccess: (data) => {
+      storeVisitedProduct(data);
+
+      form.setValue("storeId", data.storeId);
+
+      if (data.type === "simple") {
+        form.setValue("product", {
+          id: data.id,
+          name: data.name,
+          image: data.images[0],
+          price: data.basePrice.price,
+          discountPrice: null,
+          manufacturingDays: 0,
+          type: "simple",
+          stock: data.stock,
+        });
+      } else {
+        form.setValue("product", {
+          id: data.id,
+          name: data.name,
+          image: data.images[0],
+          price: data.basePrice.price,
+          discountPrice: null,
+          manufacturingDays: 0,
+          type: "variable",
+          options: new Map(),
+          variant: {} as unknown as any,
+        });
+      }
     },
   });
 
-  const handleContinueShopping: React.MouseEventHandler<
-    HTMLButtonElement
-  > = async (e) => {
+  const handleContinueShopping = async () => {
     const isValid = await form.trigger([
       "product",
       "printingTechnique",
-      "customization",
+      "quantity",
     ]);
 
-    if (!isValid) {
-      e.preventDefault();
-      // TODO: HANDLE ERROR
-    }
-  };
+    if (isValid) {
+      const stock = match(form.getValues("product"))
+        .returnType<number>()
+        .with({ type: "simple", stock: P.select() }, (stock) => stock)
+        .with(
+          { type: "variable", variant: { stock: P.select() } },
+          (stock) => stock
+        )
+        .exhaustive();
 
-  useEffect(() => {
-    if (productDetailsQueryResult.data && productDetailsQueryResult.isFetched) {
-      form.setValue("product", {
-        id: productDetailsQueryResult.data.id,
-        name: productDetailsQueryResult.data.name,
-        image: productDetailsQueryResult.data.images[0],
-        price: productDetailsQueryResult.data.price,
-        discountPrice: 0,
-        type: "simple",
+      const quantity = form.getValues("quantity");
+
+      if (quantity > stock) {
+        toast({
+          title: "Continuar con la compra",
+          description: `Solo hay ${stock} unidades en stock, selecciona una cantidad menor.`,
+          className: "bg-red-500 text-white",
+        });
+      } else {
+        open();
+      }
+    } else if (
+      has(
+        form.formState.errors,
+        "product.variant.attributesCombination.message"
+      )
+    ) {
+      toast({
+        title: "Continuar con la compra",
+        description:
+          "Selecciona los atributos (talla, color, etc) del producto.",
+        className: "bg-red-500 text-white",
       });
     }
-  }, [productDetailsQueryResult.isFetched]);
+  };
 
   return (
     <>
       <QueryMatcher queryResult={productDetailsQueryResult}>
         {(product) => (
-          <div className="container">
-            <div className="grid grid-cols-2 gap-3">
+          <div className="container px-4 mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* IMAGES */}
               <ProductImagesCarousel images={product.images} />
 
@@ -98,7 +151,7 @@ const ProductDetails = () => {
                 <div className="space-y-5">
                   {/* NAME */}
                   <div className="flex items-start justify-between space-x-3">
-                    <h2 className="text-2xl text-primary font-semibold">
+                    <h2 className="text-xl sm:text-2xl lg:text-3xl text-primary font-semibold">
                       {product.name}
                     </h2>
 
@@ -109,36 +162,88 @@ const ProductDetails = () => {
                   </div>
 
                   {/* DESCRIPTION */}
-                  <p>{product.description}</p>
+                  <p className="text-sm sm:text-base">{product.description}</p>
 
                   {/* ATTRIBUTES */}
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {product.type === "variable" &&
                       product.attributes.map((attribute) => (
                         <div key={attribute.id} className="space-y-2">
                           <ProductDetailsSectionTitle title={attribute.name} />
 
                           <RadioGroup
-                            defaultValue={product.attributes[0].id}
+                            defaultValue=""
                             className="flex"
+                            onValueChange={(optionId) => {
+                              const option = attribute.options.find(
+                                (option) => option.id === optionId
+                              )!;
+
+                              const options = form.getValues("product.options");
+
+                              options.set(option.attributeId, option);
+
+                              form.setValue("product.options", options);
+
+                              if (options.size !== product.attributes.length) {
+                                return;
+                              }
+
+                              const optionsArray = [...options.values()];
+
+                              const variantIndex = product.variants.findIndex(
+                                (variant) =>
+                                  optionsArray.every((optionName) =>
+                                    variant.attributesCombination.some(
+                                      (attributeOption) =>
+                                        attributeOption.id === optionName.id
+                                    )
+                                  )
+                              );
+
+                              if (variantIndex < 0) {
+                                toast({
+                                  title: "Variación de producto",
+                                  description:
+                                    "Variación no valida, escoge una distinta.",
+                                  className: "bg-red-500 text-white",
+                                  duration: 500,
+                                });
+                                return;
+                              }
+
+                              const variant = product.variants[variantIndex];
+
+                              form.setValue("product.variant", {
+                                index: variantIndex,
+                                stock: variant.stock,
+                                attributesCombination:
+                                  variant.attributesCombination.map(
+                                    (attrOption) =>
+                                      options.get(attrOption.attributeId)!
+                                  ),
+                              });
+                            }}
                           >
-                            {attribute.options.map((option) => (
-                              <div
-                                key={option.id}
-                                className="flex items-center"
-                              >
-                                <RadioGroupItem
-                                  value={option.id}
-                                  id={option.id}
-                                  className="peer sr-only"
-                                />
-                                <RadioGroupAttributeLabel
-                                  htmlFor={option.id}
-                                  type={attribute.type}
-                                  option={option}
-                                />
-                              </div>
-                            ))}
+                            {attribute.options.map((option) => {
+                              return (
+                                <div
+                                  key={option.id}
+                                  className="flex items-center"
+                                >
+                                  <RadioGroupItem
+                                    value={option.id}
+                                    id={option.id}
+                                    className="peer sr-only"
+                                  />
+                                  <RadioGroupAttributeLabel
+                                    htmlFor={option.id}
+                                    type={attribute.type}
+                                    option={option}
+                                  />
+                                </div>
+                              );
+                            })}
                           </RadioGroup>
                         </div>
                       ))}
@@ -154,7 +259,7 @@ const ProductDetails = () => {
                         <RadioGroup
                           defaultValue={field.value}
                           onValueChange={field.onChange}
-                          className="grid-cols-2"
+                          className="grid grid-cols-2 gap-3"
                         >
                           {techniques.map((item) => (
                             <div key={item.id} className="flex items-center">
@@ -177,11 +282,11 @@ const ProductDetails = () => {
                   <div className="space-y-2">
                     <ProductDetailsPrice
                       product={product}
-                      quantity={form.watch("quantity")}
+                      quantity={quantity}
                     />
                   </div>
 
-                  <div className="flex justify-between">
+                  <div className="flex flex-col sm:flex-row justify-between space-y-3 sm:space-y-0 sm:space-x-3">
                     {/* QUANTITY */}
                     <div className="flex items-center">
                       <SectionTitle className="mb-0 mr-3">
@@ -194,25 +299,67 @@ const ProductDetails = () => {
                         render={({ field }) => (
                           <QuantityInput
                             value={field.value}
-                            onValueChange={field.onChange}
+                            onValueChange={(quantity) => {
+                              field.onChange(quantity);
+
+                              const lowestPriceForQuantity =
+                                getLowestPriceForQuantity(
+                                  product.prices,
+                                  quantity
+                                );
+
+                              if (!lowestPriceForQuantity) {
+                                return;
+                              }
+
+                              form.setValue(
+                                "product.discountPrice",
+                                lowestPriceForQuantity.price
+                              );
+
+                              form.setValue(
+                                "product.manufacturingDays",
+                                lowestPriceForQuantity.manufacturingDays
+                              );
+                            }}
                           />
                         )}
                       />
                     </div>
 
+                    <Button
+                      type="button"
+                      size="lg"
+                      className="uppercase h-12"
+                      onClick={() => {
+                        const priceWithMinQuantity = sortPriceListByQuantity(
+                          product.prices,
+                          "asc"
+                        )[0];
+
+                        if (quantity < priceWithMinQuantity.quantity) {
+                          return toast({
+                            title: "Continuar con la compra",
+                            description: `La cantidad mínima es ${priceWithMinQuantity.quantity} unidades.`,
+                            className: "bg-red-500 text-white",
+                          });
+                        }
+
+                        handleContinueShopping();
+                      }}
+                    >
+                      <IoMdCart className="mr-2 text-xl" />
+                      Continuar con la compra
+                    </Button>
+
                     <ProductCustomizationModal
                       form={form}
-                      trigger={
-                        <Button
-                          type="button"
-                          size="lg"
-                          className="uppercase h-12"
-                          onClick={handleContinueShopping}
-                        >
-                          <IoMdCart className="mr-2 text-xl" />
-                          Continuar con la compra
-                        </Button>
-                      }
+                      isOpen={isOpen}
+                      onOpenChange={(isOpen) => {
+                        if (!isOpen) {
+                          close();
+                        }
+                      }}
                     />
                   </div>
                 </div>
@@ -222,14 +369,9 @@ const ProductDetails = () => {
         )}
       </QueryMatcher>
 
-      {/* <pre className="whitespace-pre">
-        {JSON.stringify(form.formState.errors, null, 2)}
-      </pre>
-      <pre className="whitespace-pre">
-        {JSON.stringify(form.watch(), null, 2)}
-      </pre> */}
-
-      <ProductDetailsQuestions productId={id!} />
+      <div className="mt-8">
+        <ProductDetailsQuestions productId={id!} />
+      </div>
     </>
   );
 };

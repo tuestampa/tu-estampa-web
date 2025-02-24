@@ -12,20 +12,26 @@ export interface ListingProductDto {
   createdAt: Date;
 }
 
+export interface AttributeOption {
+  id: string;
+  value: string;
+  name: string;
+  attributeId: string;
+  attributeName: string;
+  attributeType: "label" | "color";
+}
+
 export interface Attribute {
   id: string;
   name: string;
   type: "label" | "color";
-  options: {
-    id: string;
-    value: string;
-    name: string;
-  }[];
+  options: AttributeOption[];
 }
 
 export interface Variant {
   stock: number;
   attributesCombination: {
+    id: string;
     attributeId: string;
     value: string;
     name: string;
@@ -50,9 +56,20 @@ export type ProductDetail = {
   images: string[];
   description: string;
   price: number;
+  prices: {
+    quantity: number;
+    manufacturingDays: number;
+    price: number;
+  }[];
+  basePrice: {
+    quantity: number;
+    manufacturingDays: number;
+    price: number;
+  };
   isFavorite: boolean;
   categories: { id: string; name: string }[];
   discount: Discount | null;
+  storeId: string;
 } & (
   | {
       readonly type: "simple";

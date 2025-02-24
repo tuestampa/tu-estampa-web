@@ -23,9 +23,9 @@ import { env } from "@/modules/shared/config/env";
 const RegisterStoreForm = () => {
   const registerMutation = useMutation({
     mutationFn: registerStore,
-    onSuccess: (_, variables) => {
+    onSuccess: ({ token }) => {
       window.location.replace(
-        `${env.VITE_STORES_SITE_LOGIN_URL}?email=${variables.email}`
+        `${env.VITE_STORES_SITE_URL}/from-token/${token}`
       );
     },
     onError: handleFormError((key: any, message) =>
@@ -51,7 +51,10 @@ const RegisterStoreForm = () => {
 
   return (
     <Form {...form}>
-      <form className="space-y-3 mb-3" onSubmit={form.handleSubmit(onSubmit)}>
+      <form
+        className="space-y-3 mb-3 w-full max-w-md mx-auto px-4 sm:px-6 md:px-8"
+        onSubmit={form.handleSubmit(onSubmit)}
+      >
         <FormField
           control={form.control}
           name="name"
@@ -96,7 +99,7 @@ const RegisterStoreForm = () => {
             htmlFor="receiveOffers"
             className="text-xs text-gray-500 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
           >
-            Me gustaria recibir las últimas ofertas y novedades
+            Me gustaria recibir ofertas
           </label>
         </div>
 

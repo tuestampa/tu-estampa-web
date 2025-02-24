@@ -3,18 +3,19 @@ import { Input } from "@/modules/shared/components/ui/input";
 
 const ShippingContactUsSection = () => {
   return (
-    <div className="container py-20 space-y-6">
-      <h2 className="text-center text-6xl font-bold">Contactanos</h2>
-      <p className="text-center text-lg">
-        Escribenos y nos pondremos en contacto
+    <div className="container py-10 md:py-20 space-y-4 md:space-y-6 px-4 md:px-0">
+      <h2 className="text-center text-3xl md:text-4xl lg:text-6xl font-bold">
+        Contáctanos
+      </h2>
+      <p className="text-center text-base md:text-lg">
+        Escríbenos y nos pondremos en contacto
       </p>
-
-      <div className="flex justify-center space-x-3">
+      <div className="flex flex-col md:flex-row justify-center items-center space-y-3 md:space-y-0 md:space-x-3">
         <Input
           placeholder="Correo electrónico"
-          className="w-80 h-12 inline-flex"
+          className="w-full md:w-80 h-12"
         />
-        <Button className="h-12 px-6">Enviar</Button>
+        <Button className="w-full md:w-auto h-12 px-6">Enviar</Button>
       </div>
     </div>
   );

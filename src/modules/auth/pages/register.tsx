@@ -1,5 +1,5 @@
 import { Button } from "@/modules/shared/components/ui/button";
-import { GitHubLogoIcon } from "@radix-ui/react-icons";
+import { FcGoogle } from "react-icons/fc"; // Importa el ícono de Google
 import {
   Tabs,
   TabsContent,
@@ -10,19 +10,36 @@ import RegisterForm from "../components/forms/register-form";
 import { Link } from "react-router-dom";
 import AuthTitleSection from "../components/ui/auth-title-section";
 import RegisterStoreForm from "../components/forms/register-store-form";
+import { useState } from "react";
+import { env } from "@/modules/shared/config/env";
 
 const Register = () => {
+  const [activeTab, setActiveTab] = useState<"customer" | "store">("customer");
+
   return (
     <>
       <AuthTitleSection title="Regístrate" />
 
-      <Tabs defaultValue="customer">
-        <div className="flex justify-between mb-3">
-          <Button variant="outline" size="icon">
-            <GitHubLogoIcon className="h-4 w-4" />
-          </Button>
+      <Tabs
+        defaultValue="customer"
+        onValueChange={(value) => setActiveTab(value as "customer" | "store")}
+      >
+        <div className="mb-3">
+          <div className="flex space-x-2 justify-center mb-4">
+            <a
+              href={`${
+                activeTab === "customer"
+                  ? env.VITE_WEB_API_URL
+                  : env.VITE_STORES_API_URL
+              }/v1/auth/google`}
+            >
+              <Button variant="outline" size="icon">
+                <FcGoogle className="h-4 w-4" />
+              </Button>
+            </a>
+          </div>
 
-          <TabsList>
+          <TabsList className="flex mx-auto sm:mx-0 items-center bg-white gap-10">
             <TabsTrigger value="customer">Comprador</TabsTrigger>
             <TabsTrigger value="store">Vendedor</TabsTrigger>
           </TabsList>

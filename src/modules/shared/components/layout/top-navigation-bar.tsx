@@ -13,12 +13,10 @@ import generateArray from "../../util/generate-array";
 import { Skeleton } from "../ui/skeleton";
 
 const navLinks = [
-  // { uri: "/categorias", text: "Categorías" },
-  { uri: "/envios", text: "Envío" },
-  { uri: "/ofertas", text: "Ofertas" },
-  { uri: "/ideas-de-diseno", text: "Ideas de diseño" },
-  { uri: "/comprar", text: "Comprar" },
-  { uri: "/ayuda", text: "Ayuda" },
+  { uri: "/ofertas", text: "Ofertas", hideOnPhone: false },
+  { uri: "/ideas-de-diseno", text: "Ideas de diseño", hideOnPhone: true },
+  { uri: "/comprar", text: "Comprar", hideOnPhone: false },
+  { uri: "/ayuda", text: "Ayuda", hideOnPhone: false },
 ];
 
 const LoadingCategoriesFallback = () => {
@@ -31,14 +29,22 @@ const TopNavigationBar = () => {
   const categoriesQueryResult = useCategoriesQuery();
 
   return (
-    <div className="flex items-center justify-center flex-shrink-0 space-x-16 pt-6 pb-8">
+    <div
+      className={[
+        "flex flex-wrap items-center justify-center flex-shrink-0",
+        "space-x-4 sm:space-x-8 md:space-x-12 lg:space-x-16 py-4 sm:py-6 md:py-8",
+      ].join(" ")}
+    >
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button type="button" className="inline-flex items-center space-x-1">
+          <button
+            type="button"
+            className="inline-flex items-center space-x-1 text-sm sm:text-base"
+          >
             <span>Categorías</span> <ChevronDownIcon className="w-4" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-48">
+        <DropdownMenuContent align="start" className="w-36 sm:w-40 md:w-48">
           <QueryMatcher
             queryResult={categoriesQueryResult}
             loadingFallback={<LoadingCategoriesFallback />}
@@ -66,7 +72,11 @@ const TopNavigationBar = () => {
           key={link.text}
           to={link.uri}
           className={({ isActive }) =>
-            cn("text-md", isActive && "text-primary")
+            cn(
+              "text-sm sm:text-base",
+              isActive && "text-primary",
+              link.hideOnPhone && "hidden"
+            )
           }
         >
           {link.text}

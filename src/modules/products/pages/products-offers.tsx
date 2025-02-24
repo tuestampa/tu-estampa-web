@@ -1,53 +1,120 @@
 import { useViewTypeReduce } from "../hooks/use-view-type-reducer";
 import ProductFilters from "../components/ui/product-filters";
-import ProductOrderViewTypePicker from "../components/ui/product-order-view-type-picker";
-import { cn } from "@/modules/shared/lib";
-import { useState } from "react";
+import ProductOrderViewTypePicker, {
+  OrderBy,
+} from "../components/ui/product-order-view-type-picker";
+import { cn, orderByToSort } from "@/modules/shared/lib";
+import { useCallback, useState } from "react";
 import { useProductsQuery } from "../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import Pagination from "@/modules/shared/components/data-display/pagination";
 import ProductCard from "../components/ui/product-card-v2";
+import { StrictCriteria } from "@/modules/shared/util/criteria";
+import { ProductFilterOption } from "../dtos/product-dtos";
+import ProductFilterBadgeList from "../components/ui/product-filter-badge-list";
 
 const ProductsOffers = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
-  const [currentPage, setCurrentPage] = useState(1);
+
+  const [criteria, setCriteria] = useState<StrictCriteria>({
+    size: 12,
+    page: 1,
+    sorts: [{ field: "createdAt", direction: "desc" }],
+    filters: [{ field: "hasDiscount", operator: "=", value: true }],
+  });
 
   const [productsQueryResult, productsQueryKey] = useProductsQuery({
-    criteria: {
-      size: 12,
-      page: currentPage,
-      filters: [{ field: "hasDiscount", operator: "=", value: true }],
-    },
+    criteria,
   });
+
+  const setCurrentPage = useCallback((page: number) => {
+    setCriteria((criteria) => ({
+      ...criteria,
+      page,
+    }));
+  }, []);
+
+  const handleOrderByChange = (orderBy: OrderBy) => {
+    setCriteria((criteria) => ({
+      ...criteria,
+      sorts: [orderByToSort(orderBy)],
+    }));
+  };
+
+  const handleFilterClick = useCallback((filter: ProductFilterOption) => {
+    setCriteria((criteria) => {
+      const filters = [...criteria.filters];
+
+      const filterIndex = filters.findIndex((f) => filter.field === f.field);
+
+      const newFilter = {
+        field: filter.field,
+        operator: filter.operator,
+        value: filter.value,
+      };
+
+      if (filterIndex < 0) {
+        filters.push(newFilter);
+      } else {
+        filters.splice(filterIndex, 1, newFilter);
+      }
+
+      const newCriteria: StrictCriteria = {
+        ...criteria,
+        filters,
+      };
+
+      return newCriteria;
+    });
+  }, []);
+
+  const handleRemoveFilter = (index: number) => {
+    setCriteria((criteria) => ({
+      ...criteria,
+      filters: criteria.filters.filter((_, i) => i !== index),
+    }));
+  };
 
   return (
     <div className="container">
-      <div className="grid grid-cols-[290px_1fr]">
+      <div className="grid grid-cols-1 lg:grid-cols-[290px_minmax(0,_1fr)]">
         {/* RESULTS COUNT COLUMN */}
-        <div className="flex items-center">
+        <div className="hidden lg:flex lg:items-center">
           <p className="text-xs text-gray-600">
             {productsQueryResult.data?.total} resultados
           </p>
         </div>
 
         {/* ORDER AND VIEW TYPE COLUMN */}
-        <ProductOrderViewTypePicker
-          onGridView={viewAsGrid}
-          onListView={viewAsList}
-          isGrid={isGrid}
-          isList={isList}
-        />
-
+        <div className="hidden md:block">
+          <ProductOrderViewTypePicker
+            onGridView={viewAsGrid}
+            onListView={viewAsList}
+            isGrid={isGrid}
+            isList={isList}
+            onOrderByChange={handleOrderByChange}
+          />
+        </div>
         {/* FILTERS COLUMN */}
-        <ProductFilters />
+        <ProductFilters
+          criteriaFilters={criteria.filters}
+          onFilterClicked={handleFilterClick}
+          className="row-start-3 mt-4 lg:row-auto lg:mt-0"
+        />
 
         {/* CONTENT COLUMNS */}
         <QueryMatcher queryResult={productsQueryResult}>
           {({ results: products, totalPages }) => (
             <div className="space-y-5">
+              <ProductFilterBadgeList
+                filters={criteria.filters}
+                onRemove={handleRemoveFilter}
+              />
+
               <div
                 className={cn("grid gap-4", {
-                  "grid-cols-3": isGrid,
+                  // Responsive grid layout
+                  "grid-cols-1 sm:grid-cols-2 md:grid-cols-3": isGrid,
                   "grid-cols-1": isList,
                 })}
               >
@@ -83,7 +150,7 @@ const ProductsOffers = () => {
 
               {!!totalPages && (
                 <Pagination
-                  currentPage={currentPage}
+                  currentPage={criteria.page}
                   onPageChange={setCurrentPage}
                   totalPages={totalPages}
                 />

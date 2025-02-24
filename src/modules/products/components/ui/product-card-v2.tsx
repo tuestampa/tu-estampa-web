@@ -23,7 +23,10 @@ const ProductPrice = ({
   discountPrice,
   ...props
 }: React.ComponentProps<"div"> & { price: number; discountPrice?: number }) => (
-  <div className="flex items-center justify-between space-x-3" {...props}>
+  <div
+    className="flex flex-col sm:flex-row sm:items-center sm:justify-between sm:space-x-3"
+    {...props}
+  >
     <span
       className={cn("text-xl font-semibold", {
         "text-xs": !!discountPrice,
@@ -33,9 +36,7 @@ const ProductPrice = ({
       <span className={cn(discountPrice && "line-through")}>${price}</span>
     </span>
     {discountPrice && (
-      <span className="text-xl font-semibold text-primary">
-        Ahora ${discountPrice}
-      </span>
+      <span className="font-semibold text-primary">Ahora ${discountPrice}</span>
     )}
   </div>
 );
@@ -58,7 +59,7 @@ const ProductCardRoot = ({
   return (
     <Link
       className={cn(
-        "relative rounded-md p-3 shadow-md border border-gray-100 bg-white",
+        "relative block h-full rounded-md p-3 shadow-md border border-gray-100 bg-white",
         {
           "space-y-3": !horizontal,
           "grid grid-cols-[180px_1fr_40px]": horizontal,

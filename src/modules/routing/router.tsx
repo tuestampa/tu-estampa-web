@@ -8,6 +8,7 @@ import AppLayout from "@/modules/shared/components/layout/app-layouts";
 import AuthLayout from "@/modules/auth/components/layout/auth-layout";
 import Register from "@/modules/auth/pages/register";
 import Login from "../auth/pages/login";
+import { GuestAccess } from "../auth/pages/GuestAccess";
 import GuestOnlyRoute from "./components/guest-only-route";
 import ShippingInfo from "../shipping-info/pages/shipping-info";
 import Products from "../products/pages/products";
@@ -21,17 +22,25 @@ import AddressesCreate from "../my-account/pages/addresses/addresses-create";
 import Help from "../helps/pages/help";
 import Conversations from "../my-account/pages/conversations/conversations";
 import Favorites from "../my-account/pages/favorites/favorites";
-import PaymentMethods from "../my-account/pages/payment-methods/payments-methods";
 import Shipping from "../my-account/pages/shipping/shipping";
 import ProductDetails from "../products/pages/product-details";
 import Checkout from "../checkout/pages/checkout";
 import Orders from "../my-account/pages/orders/orders";
+import StoreProducts from "../products/pages/store-products";
+import Stores from "../stores/pages/stores";
+import PostPayment from "../checkout/pages/post-payment";
+import VerifyEmail from "../auth/pages/verify-email";
+import EmailNotVerified from "../auth/pages/email-not-verified";
+import { GoogleLogin } from "@/modules/auth/pages/google-login";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
     <>
       <Route path="/" element={<AppLayout />}>
         <Route path="" element={<Home />} />
+        <Route path="/acceder" element={<GuestAccess />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/email-no-verificado" element={<EmailNotVerified />} />
         <Route path="/envios" element={<ShippingInfo />} />
         <Route path="/ofertas" element={<ProductsOffers />} />
         <Route path="/comprar" element={<Products />} />
@@ -41,8 +50,22 @@ export const router = createBrowserRouter(
           path="/checkout"
           element={<ProtectedRoute element={<Checkout />} />}
         />
+        <Route
+          path="/checkout/:orderId"
+          element={
+            <ProtectedRoute
+              element={<div className="text-center">El post checkout</div>}
+            />
+          }
+        />
+        <Route
+          path="/checkout/pago"
+          element={<ProtectedRoute element={<PostPayment />} />}
+        />
         <Route path="/ideas-de-diseno" element={<DesignIdeas />} />
         <Route path="/ayuda" element={<Help />} />
+        <Route path="/tiendas" element={<Stores />} />
+        <Route path="/tiendas/:name/:id" element={<StoreProducts />} />
 
         <Route
           path="/mi-cuenta"
@@ -58,7 +81,6 @@ export const router = createBrowserRouter(
           <Route path="preguntas" element={<Conversations />} />
           <Route path="mis-envios" element={<Shipping />} />
           <Route path="favoritos" element={<Favorites />} />
-          <Route path="metodos-de-pago" element={<PaymentMethods />} />
         </Route>
 
         <Route path="" element={<AuthLayout />}>
@@ -67,6 +89,7 @@ export const router = createBrowserRouter(
             path="login"
             element={<GuestOnlyRoute element={<Login />} />}
           />
+          <Route path="/google" element={<GoogleLogin />} />
         </Route>
       </Route>
     </>

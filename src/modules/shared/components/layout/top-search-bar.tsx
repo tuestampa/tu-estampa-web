@@ -1,9 +1,7 @@
 import logoWithText from "@/assets/logo_with_text.png";
 import { useAuth } from "@/modules/auth/context/auth-context";
 import { Input } from "@/modules/shared/components/ui/input";
-import { IoMdCart, IoMdLogIn } from "react-icons/io";
-import { IoMdNotifications } from "react-icons/io";
-import { FaUserCircle } from "react-icons/fa";
+import { IoMdCart } from "react-icons/io";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,33 +10,81 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/modules/shared/components/ui/dropdown-menu";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Button } from "../ui/button";
+import Notifications from "../../../notifications/components/data-display/notifications";
+import { useState } from "react";
+import { useToast } from "../ui/use-toast";
+import { useMediaQuery } from "@/modules/shared/hooks/use-media-query";
+import { FaCircleUser } from "react-icons/fa6";
 
-const TopSearchBar = () => {
-  const { isAuthenticated, logout } = useAuth();
+const TopSearchBarInput = () => {
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [search, setSearch] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (search.length < 2) {
+      toast({
+        title: "Búsqueda",
+        description: "Ingresa al menos 2 caracteres",
+      });
+      return;
+    }
+
+    setSearch("");
+
+    navigate(`/comprar?search=${encodeURIComponent(search)}`);
+  };
 
   return (
-    <div className="flex flex-shrink-0 items-center h-16 relative">
-      <Link to="/">
-        <img src={logoWithText} alt="Tu estampa" className="h-10" />
+    <form
+      className="order-1 lg:order-none w-full max-w-[600px] mt-3 lg:mt-0 lg:mx-auto"
+      onSubmit={handleSubmit}
+    >
+      <Input
+        placeholder="¿Qué estás buscando?"
+        required
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+    </form>
+  );
+};
+
+const TopSearchBar = () => {
+  const { isAuthenticated, logout, user } = useAuth();
+  const matches640px = useMediaQuery("(min-width: 640px)");
+
+  return (
+    <div className="flex items-center flex-wrap lg:flex-nowrap pt-4">
+      <Link to="/" className="flex-shrink-0">
+        <img src={logoWithText} alt="Tu estampa" className="h-8 sm:h-10" />
       </Link>
 
-      <Input
-        className="w-[600px] absolute left-1/2 transform -translate-x-1/2"
-        placeholder="¿Qué estás buscando?"
-      />
+      <TopSearchBarInput />
 
-      <div className="ml-auto flex items-center space-x-2">
+      <div className="ml-auto flex items-center space-x-3">
         {isAuthenticated ? (
           <>
-            <IoMdCart className="text-primary text-2xl" />
-            <IoMdNotifications className="text-primary text-2xl" />
+            <Link to="/checkout">
+              <IoMdCart className="text-primary text-xl sm:text-2xl" />
+            </Link>
+            <Notifications />
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button>
-                  <FaUserCircle className="text-primary text-2xl" />
-                </button>
+                {matches640px ? (
+                  <Button type="button" size="sm">
+                    {user ? `${user.firstName} ${user.lastName}` : "Mi cuenta"}
+                  </Button>
+                ) : (
+                  <button type="button">
+                    <FaCircleUser className="text-primary text-xl sm:text-2xl" />
+                  </button>
+                )}
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-40">
                 <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
@@ -55,8 +101,8 @@ const TopSearchBar = () => {
             </DropdownMenu>
           </>
         ) : (
-          <Link to="login">
-            <IoMdLogIn className="text-primary text-2xl" />
+          <Link to="acceder">
+            <Button>Acceder</Button>
           </Link>
         )}
       </div>

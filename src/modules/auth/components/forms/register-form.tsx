@@ -15,16 +15,26 @@ import {
   FormItem,
 } from "@/modules/shared/components/ui/form";
 import { useMutation } from "@tanstack/react-query";
-import { register } from "../../api/auth";
+import { login as loginToApi, register } from "../../api/auth";
 import { v4 } from "uuid";
 import { handleFormError } from "@/modules/shared/util/handle-form-error";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/auth-context";
 
 const RegisterForm = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+
   const registerMutation = useMutation({
     mutationFn: register,
-    onSuccess: () => {
-      //TODO: redirect to login
-      alert("Registro exitoso");
+    onSuccess: async (_, variables) => {
+      login(
+        await loginToApi({
+          email: variables.email,
+          password: variables.password,
+        })
+      );
+      navigate("/email-no-verificado");
     },
     onError: handleFormError((key: any, message) =>
       form.setError(key, { message })
@@ -50,8 +60,11 @@ const RegisterForm = () => {
 
   return (
     <Form {...form}>
-      <form className="space-y-3 mb-3" onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="grid grid-cols-2 gap-3">
+      <form
+        className="space-y-3 mb-3 w-full max-w-md mx-auto px-4 sm:px-6 md:px-8"
+        onSubmit={form.handleSubmit(onSubmit)}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <FormField
             control={form.control}
             name="firstName"

@@ -5,6 +5,7 @@ import { GoPencil } from "react-icons/go";
 import { IoHomeOutline, IoShirtOutline } from "react-icons/io5";
 
 interface CategoryProps {
+  id: number;
   name: string;
   icon: JSX.Element;
 }
@@ -18,9 +19,16 @@ const categories = [
   { id: 6, name: "Ropa", icon: <IoShirtOutline /> },
 ];
 
-const CustomCategory: React.FC<CategoryProps> = ({ name, icon }) => {
+const CustomCategory: React.FC<CategoryProps> = ({ id, name, icon }) => {
+  const handleClick = () => {
+    window.location.href = `#${id}`;
+  };
+
   return (
-    <div className="flex flex-col items-center justify-center w-32 h-32 md:w-40 md:h-40 rounded-lg bg-gray-50 shadow-md p-4 text-center m-2">
+    <div
+      onClick={handleClick}
+      className="flex flex-col items-center justify-center w-32 h-32 md:w-40 md:h-40 rounded-lg bg-gray-50 shadow-md p-4 text-center m-2 cursor-pointer hover:bg-gray-100"
+    >
       <div className="text-3xl md:text-4xl text-main mb-2">{icon}</div>
       <div className="text-sm text-gray-800">{name}</div>
     </div>
@@ -33,6 +41,7 @@ const CustomCategoriesList = () => {
       {categories.map((category) => (
         <CustomCategory
           key={category.id}
+          id={category.id}
           name={category.name}
           icon={category.icon}
         />

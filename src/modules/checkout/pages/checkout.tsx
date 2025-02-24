@@ -1,8 +1,5 @@
 import SectionTitle from "@/modules/my-account/components/ui/section-title";
-import { useAddressesQuery } from "@/modules/my-account/queries/address-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-import LoadingInput from "@/modules/shared/components/forms/loading-field";
-import LoadingInputError from "@/modules/shared/components/forms/loading-field-error";
 import { Button } from "@/modules/shared/components/ui/button";
 import {
   Card,
@@ -19,13 +16,6 @@ import {
   FormMessage,
 } from "@/modules/shared/components/ui/form";
 import { Input } from "@/modules/shared/components/ui/input";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/modules/shared/components/ui/tooltip";
-import { PlusIcon } from "@radix-ui/react-icons";
 import { useForm } from "react-hook-form";
 import RadioGroupAttributeLabel from "@/modules/shared/components/forms/radio-group-attribute-label";
 import {
@@ -34,7 +24,6 @@ import {
 } from "@/modules/shared/components/ui/radio-group";
 import { FaShippingFast, FaStore } from "react-icons/fa";
 import RadioGroupShippingLabel from "@/modules/shared/components/forms/radio-group-shipping-label";
-import AddressSelect from "../components/forms/address-select";
 import {
   checkoutFormSchema,
   CheckoutFormSchema,
@@ -43,11 +32,24 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IoMdCart } from "react-icons/io";
 import { useShoppingCartStore } from "@/modules/shopping-cart/stores/shopping-cart-store";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { checkout } from "../api/checkout-api";
-import { calculateTotal } from "@/modules/shared/lib";
+import { calculateTotal, formatMoney } from "@/modules/shared/lib";
 import { usePaymentMethods } from "@/modules/payment-methods/queries/payment-methods-queries";
+import CheckoutPickupQuotation from "../components/forms/checkout-pickup-quotation";
+import CheckoutShippingQuotationPicker from "../components/forms/checkout-shipping-quotation-picker";
+import CheckoutAddressFormField from "../components/forms/checkout-address-form-field";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/modules/shared/components/ui/tooltip";
+import { PlusIcon } from "@radix-ui/react-icons";
+import { get } from "lodash";
+import { toast } from "@/modules/shared/components/ui/use-toast";
+import { AxiosError } from "axios";
 
 const shippingOptions = [
   {
@@ -57,16 +59,23 @@ const shippingOptions = [
   },
   {
     type: "pickup",
-    label: "Quiero retirar en tienda",
+    label: "Retiro en tienda",
     icon: <FaStore className="text-3xl" />,
   },
 ] as const;
 
 const Checkout = () => {
-  const [addressesQueryResult] = useAddressesQuery();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [paymentMethodsQueryResult] = usePaymentMethods();
   const shoppingCart = useShoppingCartStore((state) => state.shoppingCart);
+  const resetShoppingCart = useShoppingCartStore((state) => state.reset);
   const initiated = useShoppingCartStore((state) => state.initiated);
+  const updateShippingCost = useShoppingCartStore(
+    (state) => state.updateShippingCost
+  );
+  const finalPrice =
+    shoppingCart.product.discountPrice ?? shoppingCart.product.price;
 
   const form = useForm<CheckoutFormSchema>({
     resolver: zodResolver(checkoutFormSchema),
@@ -74,22 +83,59 @@ const Checkout = () => {
   });
 
   const shippingType = form.watch("shipping.type");
+  const addressId = form.watch("shipping.addressId");
 
   const checkoutMutation = useMutation({
     mutationFn: checkout,
-    onError: () => {
-      // TODO: HANDLE ERROR
+    onError: (error) => {
+      if (
+        error instanceof AxiosError &&
+        error.response?.status === 400 &&
+        error.response?.data.errors
+      ) {
+        Object.values(
+          error.response.data.errors as Record<string, string[]>
+        ).forEach((fieldErrors) =>
+          toast({
+            title: "Finalizar Compra",
+            description: fieldErrors[0],
+            className: "bg-red-500 text-white",
+          })
+        );
+      }
     },
-    onSuccess: (_, variables) => {
-      if (variables.checkout.payment.type === "mercado_pago") {
-        window.location.href = "https://www.mercadopago.com.ar/";
+    onSuccess: (data) => {
+      if (data.mercadoPagoPreference) {
+        window
+          .open(
+            data.mercadoPagoPreference.initPoint,
+            "_blank",
+            "noopener,noreferrer"
+          )
+          ?.focus();
+
+        resetShoppingCart();
+        navigate(`/mi-cuenta/pedidos`);
       }
     },
   });
 
-  const handleSubmit = form.handleSubmit((values) => {
-    checkoutMutation.mutate({ shoppingCart, checkout: values });
-  });
+  const handleSubmit = form.handleSubmit(
+    (values) => {
+      checkoutMutation.mutate({ shoppingCart, checkout: values });
+    },
+    (errors) => {
+      const shippingCarrierError = get(errors, "shipping.carrier.message");
+
+      if (shippingCarrierError) {
+        toast({
+          title: "Finalizar compra",
+          description: shippingCarrierError,
+          className: "bg-red-500 text-white",
+        });
+      }
+    }
+  );
 
   if (!initiated) {
     return (
@@ -106,9 +152,9 @@ const Checkout = () => {
   }
 
   return (
-    <div className="container flex items-start space-x-3">
+    <div className="container flex flex-col md:flex-row items-start space-y-4 md:space-y-0 md:space-x-3">
       <Form {...form}>
-        <form className="w-1/2" onSubmit={handleSubmit}>
+        <form className="w-full md:w-1/2" onSubmit={handleSubmit}>
           <Card>
             <CardHeader className="py-0 pt-6">
               <SectionTitle variant="black">Datos de contacto</SectionTitle>
@@ -146,7 +192,7 @@ const Checkout = () => {
               </SectionTitle>
             </CardHeader>
 
-            <CardContent className="grid grid-cols-2 gap-3">
+            <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <FormField
                 control={form.control}
                 name="firstName"
@@ -219,20 +265,31 @@ const Checkout = () => {
                   <FormItem>
                     <FormControl>
                       <RadioGroup
-                        onValueChange={field.onChange}
+                        onValueChange={(value) => {
+                          field.onChange(value);
+
+                          if (value === "pickup") {
+                            updateShippingCost(0);
+                          }
+                        }}
                         defaultValue={field.value}
-                        className="flex space-x-2"
+                        className="grid grid-cols-2"
                       >
                         {shippingOptions.map((option) => (
-                          <div key={option.type} className="w-full">
+                          <div key={option.type} className="w-full md:w-auto">
                             <RadioGroupItem
                               value={option.type}
                               id={option.type}
                               className="peer sr-only"
                             />
-                            <RadioGroupShippingLabel htmlFor={option.type}>
+                            <RadioGroupShippingLabel
+                              htmlFor={option.type}
+                              className="h-full"
+                            >
                               {option.icon}
-                              <span>{option.label}</span>
+                              <span className="whitespace-normal text-center">
+                                {option.label}
+                              </span>
                             </RadioGroupShippingLabel>
                           </div>
                         ))}
@@ -245,61 +302,57 @@ const Checkout = () => {
 
               {/* DIRECCIÓN DE ENVIO */}
               {shippingType === "shipping" && (
-                <div className="flex items-end space-x-2">
-                  <FormField
-                    control={form.control}
-                    name="shipping.addressId"
-                    render={({ field }) => (
-                      <FormItem className="flex-grow">
-                        <FormLabel>Enviar a:</FormLabel>
-                        <FormControl>
-                          <QueryMatcher
-                            queryResult={addressesQueryResult}
-                            loadingFallback={<LoadingInput />}
-                            errorFallback={(props) => (
-                              <LoadingInputError {...props} />
-                            )}
-                          >
-                            {({ results: addresses }) => (
-                              <AddressSelect
-                                defaultValue={field.value}
-                                onValueChange={field.onChange}
-                              >
-                                <AddressSelect.SelectTrigger
-                                  address={addresses.find(
-                                    (a) => a.id === field.value
-                                  )}
-                                />
-                                <AddressSelect.SelectContent>
-                                  {addresses.map((address) => (
-                                    <AddressSelect.SelectItem
-                                      key={address.id}
-                                      address={address}
-                                    />
-                                  ))}
-                                </AddressSelect.SelectContent>
-                              </AddressSelect>
-                            )}
-                          </QueryMatcher>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                <div className="space-y-3">
+                  <div className="flex items-end space-x-2">
+                    <CheckoutAddressFormField form={form} />
 
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button type="button" variant="outline" size="icon">
-                          <PlusIcon className="h-4 w-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Nueva dirección</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Link
+                            to="/mi-cuenta/direcciones/crear-direccion"
+                            state={{ redirectTo: location.pathname }}
+                          >
+                            <Button type="button" variant="outline" size="icon">
+                              <PlusIcon className="h-4 w-4" />
+                            </Button>
+                          </Link>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Nueva dirección</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </div>
+
+                  {addressId && (
+                    <CheckoutShippingQuotationPicker
+                      onSelect={(quotation) => {
+                        form.setValue("shipping.carrier", quotation.carrier.id);
+                        updateShippingCost(quotation.valueWithFee);
+                      }}
+                      quotationsParams={{
+                        postalCode: form.getValues(
+                          "shipping.addressPostalCode"
+                        ),
+                        provinceId: form.getValues("shipping.addressCityId"),
+                        items: [
+                          {
+                            productId: shoppingCart.product.id,
+                            manufacturingDays:
+                              shoppingCart.product.manufacturingDays,
+                            quantity: shoppingCart.quantity,
+                          },
+                        ],
+                        storeId: shoppingCart.storeId,
+                      }}
+                    />
+                  )}
                 </div>
+              )}
+
+              {shippingType === "pickup" && (
+                <CheckoutPickupQuotation storeId={shoppingCart.storeId} />
               )}
             </CardContent>
 
@@ -363,7 +416,7 @@ const Checkout = () => {
         </form>
       </Form>
 
-      <Card className="w-1/2">
+      <Card className="w-full md:w-1/2">
         <CardHeader>
           <SectionTitle variant="black">Tu pedido</SectionTitle>
         </CardHeader>
@@ -371,63 +424,68 @@ const Checkout = () => {
           <div className="grid grid-cols-2 gap-3 pb-3 border-b">
             <div className="space-y-2">
               <p className="font-semibold">{shoppingCart.product.name}</p>
-              <p>{shoppingCart.quantity} unidades</p>
-              <p className="flex items-center space-x-2">
-                <span>Talla:</span>
-                <RadioGroupAttributeLabel
-                  type="label"
-                  option={{ id: "", name: "Grande", value: "G" }}
-                />
+              <p>
+                {shoppingCart.quantity} unidades &times;{" "}
+                {formatMoney(finalPrice)}
               </p>
-              <p className="flex items-center space-x-2">
-                <span>Color primario:</span>
-                <RadioGroupAttributeLabel
-                  type="color"
-                  option={{ id: "", name: "Amarillo", value: "#d5eb34" }}
-                />
-              </p>
-              <p className="flex items-center space-x-2">
-                <span>Color secundario:</span>
-                <RadioGroupAttributeLabel
-                  type="color"
-                  option={{ id: "", name: "Verde", value: "#00ff2f" }}
-                />
-              </p>
-              <p>Logo:</p>
+              {shoppingCart.product.type === "variable" &&
+                shoppingCart.product.variant.attributesCombination.map(
+                  (attributeOption) => (
+                    <p
+                      key={attributeOption.name}
+                      className="flex items-center space-x-2"
+                    >
+                      <span>{attributeOption.attributeName}:</span>
+                      <RadioGroupAttributeLabel
+                        type={attributeOption.attributeType}
+                        option={{
+                          ...attributeOption,
+                          id: attributeOption.name,
+                        }}
+                      />
+                    </p>
+                  )
+                )}
+              <p>Diseño Elegido</p>
               <img
                 src={URL.createObjectURL(shoppingCart.customization.logo)}
                 alt=""
                 className="max-w-48"
               />
               <p>Técnica: Impresión DGT</p>
+              <p>
+                Tiempo de fabricación: {shoppingCart.product.manufacturingDays}
+                días de fabricación
+              </p>
             </div>
             <img
               src={shoppingCart.product.image}
               alt=""
-              className="border rounded-md shadow"
+              className="w-full md:w-auto border rounded-md shadow"
             />
           </div>
 
           <div className="mt-3 pb-3 space-y-3 border-b">
             <div className="flex justify-between">
               <p>Subtotal</p>
-              <p>$ {shoppingCart.quantity * shoppingCart.product.price}</p>
+              <p>{formatMoney(shoppingCart.quantity * finalPrice)}</p>
             </div>
             <div className="flex justify-between">
               <p>Costo de envío</p>
-              <p>{shippingType === "shipping" ? "$120" : "$0"}</p>
+              <p>{formatMoney(shoppingCart.shippingCost)}</p>
             </div>
           </div>
 
-          <div className="mt-3 flex justify-between text-xl">
+          <div className="mt-3 flex flex-col md:flex-row justify-between text-xl">
             <p>Total</p>
             <p>
-              $
-              {calculateTotal({
-                quantity: shoppingCart.quantity,
-                price: shoppingCart.product.price,
-                shippingPrice: shippingType === "shipping" ? 120 : 0,
-              })}
+              {formatMoney(
+                calculateTotal({
+                  quantity: shoppingCart.quantity,
+                  price: finalPrice,
+                  shippingPrice: shoppingCart.shippingCost,
+                })
+              )}
             </p>
           </div>
         </CardContent>

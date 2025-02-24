@@ -12,6 +12,7 @@ import DataTableActions from "./data-table-actions";
 import { UsePaginationReturn } from "@/modules/shared/hooks/use-pagination";
 import CustomPagination from "../custom-pagination";
 import { get } from "lodash";
+import { cn } from "@/modules/shared/lib";
 
 export type DataTableColumnDef<T> = {
   headerName: string;
@@ -28,6 +29,7 @@ type DataTableProps<T extends Record<string, any>> = {
   pagination?: UsePaginationReturn;
   onDelete?: (item: T) => void;
   onEdit?: (item: T) => void;
+  onRowClick?: (item: T) => void;
 };
 
 const DataTable = <T extends Record<string, any>>({
@@ -38,6 +40,7 @@ const DataTable = <T extends Record<string, any>>({
   pagination,
   onDelete,
   onEdit,
+  onRowClick,
 }: DataTableProps<T>) => {
   const showActionsColumn = onDelete || onEdit;
 
@@ -66,7 +69,12 @@ const DataTable = <T extends Record<string, any>>({
 
           <TableBody>
             {items.map((item, i) => (
-              <TableRow key={item[keyName]}>
+              <TableRow
+                key={item[keyName]}
+                className={cn(onRowClick && "hover:bg-blue-100 cursor-pointer")}
+                role={onRowClick ? "button" : undefined}
+                onClick={() => onRowClick?.(item)}
+              >
                 {pagination && (
                   <TableCell>
                     {i + 1 + pagination.perPage * (pagination.page - 1)}

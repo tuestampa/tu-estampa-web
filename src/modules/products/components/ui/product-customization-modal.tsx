@@ -7,7 +7,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/modules/shared/components/ui/dialog";
 import {
   Select,
@@ -33,13 +32,15 @@ import { useNavigate } from "react-router-dom";
 import { useShoppingCartStore } from "@/modules/shopping-cart/stores/shopping-cart-store";
 
 export interface ProductCustomizationModalProps {
-  trigger: React.ReactNode;
   form: UseFormReturn<ShoppingCartSchema>;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 const ProductCustomizationModal = ({
-  trigger,
   form,
+  isOpen,
+  onOpenChange,
 }: ProductCustomizationModalProps) => {
   const [logoPositionsQueryResult] = useLogoPositionsQuery();
   const navigate = useNavigate();
@@ -51,8 +52,7 @@ const ProductCustomizationModal = ({
   });
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Logotipo</DialogTitle>
@@ -114,12 +114,10 @@ const ProductCustomizationModal = ({
           />
         </div>
         <DialogFooter>
-          {/* <Link to="/checkout"> */}
           <Button type="button" onClick={handleContinue}>
             <IoMdCart className="mr-2 text-xl" />
             Continuar
           </Button>
-          {/* </Link> */}
         </DialogFooter>
       </DialogContent>
     </Dialog>

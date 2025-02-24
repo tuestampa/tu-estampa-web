@@ -1,21 +1,15 @@
-const FrequentQuestions = () => {
-  const questions = [
-    "¿Cómo puedo crear un regalo personalizado?",
-    "¿Cómo puedo crear un regalo personalizado?",
-    "¿Cómo puedo crear un regalo personalizado?",
-    "¿Cómo puedo crear un regalo personalizado?",
-  ];
+import React from "react";
 
+interface FrequentQuestionsProps {
+  name: string;
+}
+
+const FrequentQuestions: React.FC<FrequentQuestionsProps> = ({ name }) => {
   return (
-    <div className="space-y-4">
-      <div className="text-center mt-4 mb-4 p-4 text-2xl font-bold">
-        <h2>Preguntas frecuentes de nuestros clientes</h2>
-      </div>
-      {questions.map((question, index) => (
-        <div key={index} className="border border-gray-300 p-4">
-          {question}
-        </div>
-      ))}
+    <div className="bg-white shadow-md rounded-lg p-4 mx-2 my-2 w-full sm:w-48 md:w-56 lg:w-64 h-auto flex items-center justify-center">
+      <p className="text-center text-sm sm:text-base md:text-lg break-words">
+        {name}
+      </p>
     </div>
   );
 };

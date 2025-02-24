@@ -1,98 +1,105 @@
-import { Button } from "@/modules/shared/components/ui/button";
-import CustomCard from "../components/CustomCard";
-import CustomCategorites from "../components/CustomCategorites";
-import CategorySlider from "../components/category-slider";
+import CategoryGrid from "../components/category-grid";
 import BannerAdSlider from "../components/banner-ad-slider";
-import FeaturedStoresSlider from "../components/featured-stores-slider";
-import { stepsData } from "../data/steepsdata";
-import StepFlow from "../components/StepFlow";
 import { useHomeDataQuery } from "../queries/home-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
-import ProductCard from "@/modules/products/components/ui/product-card-v2";
+import Category from "../components/Categories";
+import CategoryList from "../components/ListCategories";
+import HotOffersGrid from "../components/hot-offers-new";
+import remeras2 from "@/assets/remeras_2.png";
+import { getVisitedProducts } from "@/modules/products/util/visited-products-storage";
+import ProductsSlider from "@/modules/products/components/products-slider";
 
 const Home = () => {
   // TODO: show loading skeleton
   const [homeDataResult] = useHomeDataQuery();
+  const visitedProducts = getVisitedProducts();
 
   return (
     <QueryMatcher queryResult={homeDataResult}>
-      {({ bannerAds, categories, featuredStores, productDiscounts }) => (
+      {({ bannerAds, categories, productDiscounts }) => (
         <>
           {/* Slider Principal*/}
           <BannerAdSlider bannerAds={bannerAds} />
 
-          {/* Instrucciones*/}
-          <div className="container">
-            <StepFlow steps={stepsData} />
-          </div>
-
           {/* Slider Categorias*/}
-          <CategorySlider categories={categories} />
+          <CategoryGrid categories={categories} />
 
-          {/* Banner y Categorias*/}
-          <div
-            style={{
-              backgroundImage:
-                "linear-gradient(90deg, #8725E8 50%, rgba(255,255,255,1) 50%)",
-            }}
-          >
-            <div className="container flex flex-col lg:flex-row">
-              <CustomCard
-                title="Convierte tus ideas en productos premium y comienza a vender en minutos."
-                parraph="Personaliza más de 300 productos."
-                text="Tus clientes sólo tienen que hacer sus pedidos en nuestra tienda. Nosotros procesamos y enviamos los productos bajo tu marca."
+          {/* Mas Vendidos*/}
+          <div className="my-4 md:mt-8">
+            <div className="container">
+              <div className="flex justify-between">
+                <p className="font-bold text-2xl text-gray-900">Más vendidós</p>
+              </div>
+
+              <ProductsSlider
+                products={productDiscounts.map((product) => ({
+                  id: product.id,
+                  name: product.name,
+                  image: product.image,
+                  price: product.price,
+                  discountPrice: product.discountPrice,
+                }))}
               />
-              <CustomCategorites />
             </div>
           </div>
 
-          {/* Tiendas Destacadas */}
-          <div className="container mt-8">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
-              <div>
-                <h1 className="font-bold text-2xl">Tiendas Destacadas</h1>
-                <p className="text-xl">
-                  Explora más de 25.000 productos entre todas las categorías
-                </p>
-              </div>
-              <div className="mt-4 md:mt-0">
-                <Button>Ver Todos</Button>
+          {/* Mas Vistos Recientemente*/}
+          {visitedProducts.length > 0 && (
+            <div className="my-4 md:mt-8">
+              <div className="container">
+                <div className="flex justify-between">
+                  <p className="font-bold text-2xl text-gray-900">
+                    Vistos Recientemente
+                  </p>
+                </div>
+
+                <ProductsSlider
+                  products={visitedProducts.map((product) => ({
+                    id: product.id,
+                    name: product.name,
+                    image: product.images.at(0)!,
+                    price: product.basePrice.price,
+                  }))}
+                />
               </div>
             </div>
-          </div>
+          )}
 
-          <div className="container mt-6">
-            <FeaturedStoresSlider stores={featuredStores} />
-          </div>
+          <div className="mt-8" />
 
-          {/* Ofertas Picantes*/}
-          <div className="bg-main py-16">
-            <div className="container bg-cover bg-center bg-no-repeat">
-              <div className="flex justify-between mb-8">
-                <p className="font-bold text-2xl text-white">
-                  Ofertas Picantes
-                </p>
-                <Button className="bg-white text-black">Ver Todas</Button>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {productDiscounts.map((product) => (
-                  <ProductCard key={product.id} to={`/producto/${product.id}`}>
-                    <ProductCard.Image
-                      image={product.image}
-                      alt={product.name}
-                    />
-                    <ProductCard.Content>
-                      <ProductCard.Name>{product.name}</ProductCard.Name>
-                      <ProductCard.Price
-                        price={product.price}
-                        discountPrice={product.discountPrice}
-                      />
-                    </ProductCard.Content>
-                  </ProductCard>
-                ))}
-              </div>
-            </div>
+          {/* Categorias */}
+          <Category
+            categories={[
+              {
+                id: "1e3776c4-fa0b-415a-bb63-3496b5de463b",
+                name: "Mochilas",
+                image:
+                  "https://admin-api.tuestampa.com/categories-ads/b35383ff-fb45-4737-87a8-174e765ed6df.webp",
+              },
+              {
+                id: "98ceea20-d05a-4ad0-9cb8-ca8ad097ff3d",
+                name: "Paraguas",
+                image:
+                  "https://admin-api.tuestampa.com/categories-ads/bef40a06-ef8c-4da4-a30c-29c8e267262a.webp",
+              },
+              {
+                id: "3341b1b9-5f93-43ff-8a37-67e9a999656d",
+                name: "Remeras",
+                image: remeras2,
+              },
+            ]}
+          />
+          <div className="mb-6" />
+          {/* SubCategorias */}
+          <CategoryList />
+
+          {/* Ofertas Picantes */}
+          <div className="container my-4 md:mt-8">
+            <p className="font-bold text-2xl text-gray-900">
+              Ofertas Picantes 🔥
+            </p>
           </div>
+          <HotOffersGrid productDiscounts={productDiscounts} />
         </>
       )}
     </QueryMatcher>
