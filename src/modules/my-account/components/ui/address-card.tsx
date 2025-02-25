@@ -28,7 +28,7 @@ const AddressCard: React.FC<AddressCardProps> = ({ className, address }) => {
         </div>
         {address.lineTwo && (
           <div>
-            <p className="font-semibold">Calle</p>
+            <p className="font-semibold">Departamento</p>
             <p>{address.lineTwo}</p>
           </div>
         )}
