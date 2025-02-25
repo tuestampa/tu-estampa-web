@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { cn } from "@/modules/shared/lib";
+import { cn, formatMoney } from "@/modules/shared/lib";
 import ProductFavoriteButton from "./product-favorite-button";
 
 const ProductImage = ({ image, alt }: { image: string; alt: string }) => (
@@ -33,10 +33,14 @@ const ProductPrice = ({
       })}
     >
       {discountPrice && <span className="mr-1">Antes</span>}
-      <span className={cn(discountPrice && "line-through")}>${price}</span>
+      <span className={cn(discountPrice && "line-through")}>
+        {formatMoney(price)}
+      </span>
     </span>
     {discountPrice && (
-      <span className="font-semibold text-primary">Ahora ${discountPrice}</span>
+      <span className="font-semibold text-primary">
+        Ahora {formatMoney(discountPrice)}
+      </span>
     )}
   </div>
 );
