@@ -27,7 +27,6 @@ const ProductFilters = ({
   className,
 }: ProductFiltersProps) => {
   const [open, setOpen] = useState(false);
-  const [productFiltersQueryResult] = useProductFiltersQuery();
 
   return (
     <>
@@ -40,20 +39,20 @@ const ProductFilters = ({
               Filtros
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-full max-w-xs p-0">
+          <SheetContent
+            side="left"
+            className="w-full max-w-xs p-0 overflow-y-auto overflow-x-hidden px-6"
+          >
             <SheetHeader className="px-6 py-4">
               <SheetTitle>Filtros</SheetTitle>
             </SheetHeader>
-            <div className="overflow-y-auto px-6">
-              <FilterContent
-                queryResult={productFiltersQueryResult}
-                criteriaFilters={criteriaFilters}
-                onFilterClicked={(filter) => {
-                  onFilterClicked?.(filter);
-                  setOpen(false);
-                }}
-              />
-            </div>
+            <FilterContent
+              criteriaFilters={criteriaFilters}
+              onFilterClicked={(filter) => {
+                onFilterClicked?.(filter);
+                setOpen(false);
+              }}
+            />
           </SheetContent>
         </Sheet>
       </div>
@@ -66,7 +65,6 @@ const ProductFilters = ({
             <span>Filtros</span>
           </div>
           <FilterContent
-            queryResult={productFiltersQueryResult}
             criteriaFilters={criteriaFilters}
             onFilterClicked={onFilterClicked}
           />
@@ -77,17 +75,17 @@ const ProductFilters = ({
 };
 
 const FilterContent = ({
-  queryResult,
   criteriaFilters,
   onFilterClicked,
 }: {
-  queryResult: any;
   criteriaFilters: CriteriaFilter[];
   onFilterClicked?: (filter: ProductFilterOption) => void;
 }) => {
+  const [productFiltersQueryResult] = useProductFiltersQuery();
+
   return (
     <div className="space-y-6 pb-6">
-      <QueryMatcher queryResult={queryResult}>
+      <QueryMatcher queryResult={productFiltersQueryResult}>
         {(filters) =>
           filters.map((filter) => (
             <Filter
