@@ -70,6 +70,10 @@ export interface OrderDetails {
       optionName: string;
       optionValue: string;
     }[];
+    printingTechnique: {
+      id: string;
+      name: string;
+    };
   }[];
   shipping: {
     id: string;
