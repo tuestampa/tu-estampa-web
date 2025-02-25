@@ -36,7 +36,10 @@ const Home = () => {
                   name: product.name,
                   image: product.image,
                   price: product.price,
-                  discountPrice: product.discountPrice,
+                  discountPrice:
+                    product.discountPrice > 0
+                      ? product.discountPrice
+                      : undefined,
                 }))}
               />
             </div>
