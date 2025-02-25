@@ -14,7 +14,11 @@ import SectionTitle from "@/modules/my-account/components/ui/section-title";
 import QuantityInput from "@/modules/shared/components/forms/quantity-input";
 import ProductDetailsQuestions from "../components/ui/product-details-questions";
 import ProductCustomizationModal from "../components/ui/product-customization-modal";
-import { Form, FormField } from "@/modules/shared/components/ui/form";
+import {
+  Form,
+  FormField,
+  FormMessage,
+} from "@/modules/shared/components/ui/form";
 import { useForm } from "react-hook-form";
 import {
   defaultShoppingCartValues,
@@ -33,17 +37,6 @@ import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
 import { has } from "lodash";
 import { match, P } from "ts-pattern";
 import { storeVisitedProduct } from "@/modules/products/util/visited-products-storage";
-
-const techniques = [
-  {
-    id: "sublimation",
-    name: "Sublimación",
-  },
-  {
-    id: "dgt",
-    name: "DGT",
-  },
-];
 
 const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
   <p className="text-sm font-semibold">{title}</p>
@@ -256,24 +249,27 @@ const ProductDetails = () => {
                       control={form.control}
                       name="printingTechnique"
                       render={({ field }) => (
-                        <RadioGroup
-                          defaultValue={field.value}
-                          onValueChange={field.onChange}
-                          className="grid grid-cols-2 gap-3"
-                        >
-                          {techniques.map((item) => (
-                            <div key={item.id} className="flex items-center">
-                              <RadioGroupItem
-                                value={item.id}
-                                id={item.id}
-                                className="peer sr-only"
-                              />
-                              <RadioGroupButtonLabel htmlFor={item.id}>
-                                {item.name}
-                              </RadioGroupButtonLabel>
-                            </div>
-                          ))}
-                        </RadioGroup>
+                        <>
+                          <RadioGroup
+                            defaultValue={field.value}
+                            onValueChange={field.onChange}
+                            className="grid grid-cols-2 gap-3"
+                          >
+                            {product.printingTechniques.map((item) => (
+                              <div key={item.id} className="flex items-center">
+                                <RadioGroupItem
+                                  value={item.id}
+                                  id={item.id}
+                                  className="peer sr-only"
+                                />
+                                <RadioGroupButtonLabel htmlFor={item.id}>
+                                  {item.name}
+                                </RadioGroupButtonLabel>
+                              </div>
+                            ))}
+                          </RadioGroup>
+                          <FormMessage />
+                        </>
                       )}
                     />
                   </div>

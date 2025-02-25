@@ -27,6 +27,10 @@ export async function checkout({
     "order[items][0][logoPositionId]",
     shoppingCart.customization.logoPosition
   );
+  formData.set(
+    "order[items][0][printingTechniqueId]",
+    shoppingCart.printingTechnique
+  );
   formData.set("logos", shoppingCart.customization.logo);
   formData.set("order[billingInfo][email]", checkout.email);
   formData.set("order[billingInfo][firstName]", checkout.firstName);

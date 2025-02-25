@@ -97,7 +97,9 @@ export const shoppingCartSchema = z.object({
   quantity: z
     .number({ invalid_type_error: "Ingresa la cantidad" })
     .min(0, "Ingresa la cantidad"),
-  printingTechnique: z.enum(["sublimation", "dgt"]),
+  printingTechnique: z
+    .string()
+    .uuid({ message: "Selecciona una técnica de impresión" }),
   customization: z.object({
     logo: z
       .instanceof(File, { message: "Ingresa una imagen del producto" })
@@ -136,7 +138,7 @@ export const defaultShoppingCartValues = (
         manufacturingDays: 0,
       },
       quantity: 1,
-      printingTechnique: "sublimation",
+      printingTechnique: "",
       customization: { logo: null as unknown as File, logoPosition: "" },
       shippingCost: 0,
       storeId: "",
