@@ -6,11 +6,11 @@ export const GuestAccess = () => {
   const navigate = useNavigate();
 
   const handleBuyerAccess = () => {
-    navigate("/registro");
+    navigate("/registro", {state: { type: "customer" }});
   };
 
   const handleSellerAccess = () => {
-    navigate("/registro");
+    navigate("/registro", {state: { type: "store" }});
   };
 
   return (
