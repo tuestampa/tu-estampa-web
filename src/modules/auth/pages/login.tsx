@@ -7,21 +7,23 @@ import {
 import AuthTitleSection from "../components/ui/auth-title-section";
 import { Button } from "@/modules/shared/components/ui/button";
 import { FcGoogle } from "react-icons/fc"; // Importa el ícono de Google
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import LoginForm from "../components/forms/login-form";
 import { env } from "@/modules/shared/config/env";
 import { useState } from "react";
 import LoginStoreForm from "@/modules/auth/components/forms/login-store-form";
 
 const Login = () => {
-  const [activeTab, setActiveTab] = useState<"customer" | "store">("customer");
+  const location = useLocation();
+  const type = location.state?.type ?? "customer";
+  const [activeTab, setActiveTab] = useState<"customer" | "store">(type);
 
   return (
     <>
       <AuthTitleSection title="Iniciar sesión" />
 
       <Tabs
-        defaultValue="customer"
+        defaultValue={type}
         onValueChange={(value) => setActiveTab(value as "customer" | "store")}
       >
         <div className="mb-3">
@@ -56,7 +58,7 @@ const Login = () => {
         {" "}
         {/* Agregar la clase text-center */}
         ¿No tienes una cuenta?{" "}
-        <Link to="/registro" className="text-primary font-semibold">
+        <Link to="/registro" state={{ type: activeTab }} className="text-primary font-semibold">
           Registrate
         </Link>
       </p>

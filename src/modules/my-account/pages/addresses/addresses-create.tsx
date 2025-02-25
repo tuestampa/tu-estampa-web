@@ -140,10 +140,10 @@ const AddressesCreate = () => {
               name="lineTwo"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Calle</FormLabel>
+                  <FormLabel>Departamento</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Ingrese el nombre de la calle..."
+                      placeholder="Ingrese el departamento..."
                       {...field}
                       value={field.value === null ? "" : field.value}
                     />

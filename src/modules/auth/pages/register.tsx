@@ -7,21 +7,23 @@ import {
   TabsTrigger,
 } from "@/modules/shared/components/ui/tabs";
 import RegisterForm from "../components/forms/register-form";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import AuthTitleSection from "../components/ui/auth-title-section";
 import RegisterStoreForm from "../components/forms/register-store-form";
 import { useState } from "react";
 import { env } from "@/modules/shared/config/env";
 
 const Register = () => {
-  const [activeTab, setActiveTab] = useState<"customer" | "store">("customer");
+  const location = useLocation();
+  const type = location.state?.type ?? "customer";
+  const [activeTab, setActiveTab] = useState<"customer" | "store">(type);
 
   return (
     <>
       <AuthTitleSection title="Regístrate" />
 
       <Tabs
-        defaultValue="customer"
+        defaultValue={type}
         onValueChange={(value) => setActiveTab(value as "customer" | "store")}
       >
         <div className="mb-3">
@@ -53,9 +55,9 @@ const Register = () => {
         </TabsContent>
       </Tabs>
 
-      <p className="text-xs">
+      <p className="text-xs text-center">
         ¿Ya tienes una cuenta?{" "}
-        <Link to="/login" className="text-primary font-semibold">
+        <Link to="/login" state={{ type: activeTab }} className="text-primary font-semibold">
           Iniciar sesión
         </Link>
       </p>
