@@ -22,11 +22,7 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
             to={`/comprar/${slugify(category.name)}/${category.id}`}
             className="block"
           >
-            <div
-              className={
-                "rounded-lg aspect-[16/9] relative p-2 md:p-3 bg-orange-500"
-              }
-            >
+            <div className={"rounded-lg aspect-[16/9] relative shadow"}>
               <img
                 src={category.image}
                 alt={`Categoría: ${category.name}`}
