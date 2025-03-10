@@ -1,33 +1,33 @@
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/modules/shared/components/ui/drawer";
 import DrawerCard from "@/modules/shared/components/ui/drawer-card";
 import { Separator } from "@/modules/shared/components/ui/separator";
 import { useShippingDetailsQuery } from "../queries/shipping-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { formatDowMonthYear, formatMoney } from "@/modules/shared/lib";
 import { format } from "date-fns";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/modules/shared/components/ui/sheet";
 
 export interface ShippingDetailsDrawerProps {
   open: boolean;
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
   shippingId: string;
 }
 
 const ShippingDetailsDrawer = ({
   open,
-  onClose,
+  onOpenChange,
   shippingId,
 }: ShippingDetailsDrawerProps) => {
   const [shippingQueryResult] = useShippingDetailsQuery(shippingId);
 
   return (
-    <Drawer direction="right" open={open} onClose={onClose}>
-      <DrawerContent className="inset-x-auto inset-y-0 right-0 mt-0 rounded-t-none w-[500px] overflow-y-auto overflow-x-hidden">
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full md:w-[600px] sm:max-w-none overflow-y-auto overflow-x-hidden">
         <QueryMatcher queryResult={shippingQueryResult}>
           {(shipping) =>
             shipping === null ? (
@@ -36,22 +36,23 @@ const ShippingDetailsDrawer = ({
               </div>
             ) : (
               <>
-                <DrawerHeader>
-                  <DrawerTitle className="text-center">
-                    Orden {shipping.order.orderNumber}
-                  </DrawerTitle>
-                  <DrawerDescription className="text-center text-xs space-y-1">
+                <SheetHeader>
+                  <SheetTitle className="text-base text-center">
+                    Orden #{shipping.order.orderNumber}
+                  </SheetTitle>
+                  <SheetDescription className="text-center">
                     <span className="block">
                       {formatDowMonthYear(shipping.order.createdAt)}
                     </span>
                     <span className="block">
                       {formatMoney(shipping.order.total)}
                     </span>
-                  </DrawerDescription>
-                </DrawerHeader>
-                <div className="px-4 pb-4">
-                  <Separator className="mb-8" />
+                  </SheetDescription>
+                </SheetHeader>
 
+                <Separator className="my-4" />
+
+                <div className="px-4 pb-4">
                   <DrawerCard>
                     <DrawerCard.Title>Dirección de envio</DrawerCard.Title>
 
@@ -116,8 +117,8 @@ const ShippingDetailsDrawer = ({
             )
           }
         </QueryMatcher>
-      </DrawerContent>
-    </Drawer>
+      </SheetContent>
+    </Sheet>
   );
 };
 

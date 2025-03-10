@@ -89,7 +89,7 @@ const ShippingsTable = () => {
       {selectedShipping && (
         <ShippingDetailsDrawer
           open={isOpen}
-          onClose={close}
+          onOpenChange={(shouldOpen) => (shouldOpen ? open() : close())}
           shippingId={selectedShipping.id}
         />
       )}
