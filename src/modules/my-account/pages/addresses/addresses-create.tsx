@@ -161,7 +161,7 @@ const AddressesCreate = () => {
               name="cityId"
               render={({ field }) => (
                 <FormItem className="col-span-2">
-                  <FormLabel>Ciudad:</FormLabel>
+                  <FormLabel>Provincia:</FormLabel>
                   <FormControl>
                     <QueryMatcher
                       queryResult={citiesQueryResult}
