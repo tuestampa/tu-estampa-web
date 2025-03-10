@@ -33,7 +33,7 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[600px] sm:max-w-none overflow-y-auto overflow-x-hidden">
+      <SheetContent className="w-full md:w-[600px] sm:max-w-none overflow-y-auto overflow-x-hidden">
         <QueryMatcher queryResult={oneOrderQueryResult}>
           {(order) => (
             <>
