@@ -23,7 +23,7 @@ const categories = [
     slug: "remeras",
   },
   {
-    id: "9f1637d6-fc72-4164-a77d-360734ea3a85",
+    id: "ddbb3bc7-f604-49c9-98df-4fe159fa9587",
     name: "Buzos",
     image: buzos,
     slug: "buzos",
