@@ -45,6 +45,11 @@ const TopNavigationBar = () => {
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-36 sm:w-40 md:w-48">
+          <DropdownMenuItem asChild>
+            <Link to={"/comprar"} className="w-full">
+              Ver todo
+            </Link>
+          </DropdownMenuItem>
           <QueryMatcher
             queryResult={categoriesQueryResult}
             loadingFallback={<LoadingCategoriesFallback />}
