@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { getProductDetailsQuery } from "../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import ProductFavoriteButton from "../components/ui/product-favorite-button";
@@ -31,6 +31,7 @@ import { IoMdCart } from "react-icons/io";
 import { toast } from "@/modules/shared/components/ui/use-toast";
 import {
   getLowestPriceForQuantity,
+  slugify,
   sortPriceListByQuantity,
 } from "@/modules/shared/lib";
 import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
@@ -58,7 +59,7 @@ const ProductDetails = () => {
     onSuccess: (data) => {
       storeVisitedProduct(data);
 
-      form.setValue("storeId", data.storeId);
+      form.setValue("storeId", data.store.id);
 
       if (data.type === "simple") {
         form.setValue("product", {
@@ -156,6 +157,23 @@ const ProductDetails = () => {
 
                   {/* DESCRIPTION */}
                   <p className="text-sm sm:text-base">{product.description}</p>
+
+                  {/* TIENDA */}
+                  <div className="flex items-center">
+                    <img
+                      src={product.store.logo}
+                      alt=""
+                      className="w-10 h-10"
+                    />
+                    <Link
+                      to={`/tiendas/${slugify(product.store.name)}/${
+                        product.store.id
+                      }`}
+                      className="text-sm ml-2 text-blue-500"
+                    >
+                      {product.store.name}
+                    </Link>
+                  </div>
 
                   {/* ATTRIBUTES */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -46,6 +46,10 @@ export async function getProductDetails(id: string): Promise<ProductDetail> {
     ...data.data,
     images: data.data.images.map((i) => apiAsset(i)),
     basePrice: sortPriceListByPriceFromHighestToLowest(data.data.prices)[0],
+    store: {
+      ...data.data.store,
+      logo: apiAsset(data.data.store.logo),
+    },
   };
 }
 

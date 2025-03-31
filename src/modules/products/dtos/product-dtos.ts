@@ -70,7 +70,11 @@ export type ProductDetail = {
   categories: { id: string; name: string }[];
   printingTechniques: { id: string; name: string }[];
   discount: Discount | null;
-  storeId: string;
+  store: {
+    id: string;
+    name: string;
+    logo: string;
+  };
 } & (
   | {
       readonly type: "simple";
