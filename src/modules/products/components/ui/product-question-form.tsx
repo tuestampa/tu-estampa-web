@@ -85,7 +85,7 @@ const ProductQuestionForm = ({
           name="content"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Hacá una pregunta</FormLabel>
+              <FormLabel>Acá una pregunta</FormLabel>
               <FormControl>
                 <Textarea placeholder="Escribí tu pregunta..." {...field} />
               </FormControl>
