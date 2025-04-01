@@ -13,6 +13,7 @@ import { useParams } from "react-router-dom";
 import ResultsOrFallback from "@/modules/shared/components/data-display/results-or-fallback";
 import { useStoreDetailsQuery } from "@/modules/stores/queries/store-queries";
 import { Skeleton } from "@/modules/shared/components/ui/skeleton";
+import LoadingGridWithSidebar from "@/modules/shared/components/ui/loading-grid-with-sidebar";
 
 const StoreLoadingFallback = () => (
   <>
@@ -20,10 +21,7 @@ const StoreLoadingFallback = () => (
       <Skeleton className="h-52 aspect-square shadow-md rounded-md border" />
     </Skeleton>
 
-    <div className="container grid grid-cols-[theme(spacing.sidebar)_1fr] gap-3 mt-10">
-      <Skeleton className="h-screen" />
-      <Skeleton className="h-screen" />
-    </div>
+    <LoadingGridWithSidebar className="container" />
   </>
 );
 

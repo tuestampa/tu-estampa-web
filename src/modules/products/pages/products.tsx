@@ -14,6 +14,7 @@ import { ProductFilterOption } from "../dtos/product-dtos";
 import { useParams, useSearchParams } from "react-router-dom";
 import { LuSearchX } from "react-icons/lu";
 import ProductFilterBadgeList from "../components/ui/product-filter-badge-list";
+import LoadingGrid from "@/modules/shared/components/ui/loading-grid";
 
 const Products = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
@@ -129,7 +130,10 @@ const Products = () => {
         />
 
         {/* CONTENT COLUMNS */}
-        <QueryMatcher queryResult={productsQueryResult}>
+        <QueryMatcher
+          queryResult={productsQueryResult}
+          loadingFallback={<LoadingGrid />}
+        >
           {({ results: products, totalPages }) => (
             <div className="space-y-5">
               <ProductFilterBadgeList

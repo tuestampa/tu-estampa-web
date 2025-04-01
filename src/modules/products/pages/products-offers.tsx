@@ -12,6 +12,7 @@ import ProductCard from "../components/ui/product-card-v2";
 import { StrictCriteria } from "@/modules/shared/util/criteria";
 import { ProductFilterOption } from "../dtos/product-dtos";
 import ProductFilterBadgeList from "../components/ui/product-filter-badge-list";
+import LoadingGrid from "@/modules/shared/components/ui/loading-grid";
 
 const ProductsOffers = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
@@ -103,7 +104,10 @@ const ProductsOffers = () => {
         />
 
         {/* CONTENT COLUMNS */}
-        <QueryMatcher queryResult={productsQueryResult}>
+        <QueryMatcher
+          queryResult={productsQueryResult}
+          loadingFallback={<LoadingGrid />}
+        >
           {({ results: products, totalPages }) => (
             <div className="space-y-5">
               <ProductFilterBadgeList

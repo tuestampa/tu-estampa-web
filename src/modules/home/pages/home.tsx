@@ -7,14 +7,28 @@ import CategoryList from "../components/ListCategories";
 import HotOffersGrid from "../components/hot-offers-new";
 import { getVisitedProducts } from "@/modules/products/util/visited-products-storage";
 import ProductsSlider from "@/modules/products/components/products-slider";
+import { Skeleton } from "@/modules/shared/components/ui/skeleton";
+
+const LoadingFallback = () => (
+  <div>
+    <Skeleton className="h-[200px] sm:h-[300px] md:h-[450px]" />
+
+    <div className="container grid md:grid-cols-2 gap-3 mt-3">
+      <Skeleton className="aspect-[16/9]" />
+      <Skeleton className="aspect-[16/9]" />
+    </div>
+  </div>
+);
 
 const Home = () => {
-  // TODO: show loading skeleton
   const [homeDataResult] = useHomeDataQuery();
   const visitedProducts = getVisitedProducts();
 
   return (
-    <QueryMatcher queryResult={homeDataResult}>
+    <QueryMatcher
+      queryResult={homeDataResult}
+      loadingFallback={<LoadingFallback />}
+    >
       {({ bannerAds, categories, productDiscounts, mostSoldProducts }) => (
         <>
           {/* Slider Principal*/}
