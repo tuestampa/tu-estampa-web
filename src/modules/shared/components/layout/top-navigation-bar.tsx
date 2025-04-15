@@ -35,7 +35,7 @@ const TopNavigationBar = () => {
         "space-x-4 sm:space-x-8 md:space-x-12 lg:space-x-16 py-4 sm:py-6 md:py-8",
       ].join(" ")}
     >
-      <DropdownMenu>
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
@@ -44,7 +44,10 @@ const TopNavigationBar = () => {
             <span>Categorías</span> <ChevronDownIcon className="w-4" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-36 sm:w-40 md:w-48">
+        <DropdownMenuContent
+          align="start"
+          className="w-36 sm:w-40 md:w-48 max-h-[80vh] overflow-y-auto overflow-x-hidden"
+        >
           <DropdownMenuItem asChild>
             <Link to={"/comprar"} className="w-full">
               Ver todo
