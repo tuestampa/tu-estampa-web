@@ -32,6 +32,7 @@ import PostPayment from "../checkout/pages/post-payment";
 import VerifyEmail from "../auth/pages/verify-email";
 import EmailNotVerified from "../auth/pages/email-not-verified";
 import { GoogleLogin } from "@/modules/auth/pages/google-login";
+import NotFound from "@/modules/shared/pages/not-found";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -91,6 +92,8 @@ export const router = createBrowserRouter(
           />
           <Route path="/google" element={<GoogleLogin />} />
         </Route>
+
+        <Route path="*" element={<NotFound />} />
       </Route>
     </>
   )
