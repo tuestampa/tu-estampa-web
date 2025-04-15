@@ -159,19 +159,12 @@ const Products = () => {
                     <ProductCard
                       key={product.id}
                       to={`/producto/${product.id}`}
+                      horizontal={isList}
                     >
                       <ProductCard.Image
                         image={product.image}
                         alt={product.name}
                       />
-                      <ProductCard.FavoriteButtonHContainer>
-                        <ProductCard.FavoriteButton
-                          productId={product.id}
-                          isFavorite={product.isFavorite}
-                          horizontal
-                          productsQueryKey={productsQueryKey}
-                        />
-                      </ProductCard.FavoriteButtonHContainer>
                       <ProductCard.Content>
                         <ProductCard.Name>{product.name}</ProductCard.Name>
                         <ProductCard.Price
@@ -179,6 +172,14 @@ const Products = () => {
                           discountPrice={product.discountPrice}
                         />
                       </ProductCard.Content>
+                      <ProductCard.FavoriteButtonHContainer>
+                        <ProductCard.FavoriteButton
+                          productId={product.id}
+                          isFavorite={product.isFavorite}
+                          horizontal={isGrid}
+                          productsQueryKey={productsQueryKey}
+                        />
+                      </ProductCard.FavoriteButtonHContainer>
                     </ProductCard>
                   ))}
                 </div>
