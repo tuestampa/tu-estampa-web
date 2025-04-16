@@ -38,6 +38,7 @@ import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
 import { has } from "lodash";
 import { match, P } from "ts-pattern";
 import { storeVisitedProduct } from "@/modules/products/util/visited-products-storage";
+import NotFound from "@/modules/shared/pages/not-found";
 
 const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
   <p className="text-sm font-semibold">{title}</p>
@@ -57,6 +58,8 @@ const ProductDetails = () => {
 
   const productDetailsQueryResult = getProductDetailsQuery(id!, {
     onSuccess: (data) => {
+      if (!data) return;
+
       storeVisitedProduct(data);
 
       form.setValue("storeId", data.store.id);
@@ -134,258 +137,272 @@ const ProductDetails = () => {
   return (
     <>
       <QueryMatcher queryResult={productDetailsQueryResult}>
-        {(product) => (
-          <div className="container px-4 mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* IMAGES */}
-              <ProductImagesCarousel images={product.images} />
+        {(product) =>
+          product === null ? (
+            <NotFound />
+          ) : (
+            <div className="container px-4 mx-auto">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* IMAGES */}
+                <ProductImagesCarousel images={product.images} />
 
-              {/* INFORMATION */}
-              <Form {...form}>
-                <div className="space-y-5">
-                  {/* NAME */}
-                  <div className="flex items-start justify-between space-x-3">
-                    <h2 className="text-xl sm:text-2xl lg:text-3xl text-primary font-semibold">
-                      {product.name}
-                    </h2>
+                {/* INFORMATION */}
+                <Form {...form}>
+                  <div className="space-y-5">
+                    {/* NAME */}
+                    <div className="flex items-start justify-between space-x-3">
+                      <h2 className="text-xl sm:text-2xl lg:text-3xl text-primary font-semibold">
+                        {product.name}
+                      </h2>
 
-                    <ProductFavoriteButton
-                      productId={product.id}
-                      isFavorite={product.isFavorite}
-                    />
-                  </div>
+                      <ProductFavoriteButton
+                        productId={product.id}
+                        isFavorite={product.isFavorite}
+                      />
+                    </div>
 
-                  {/* DESCRIPTION */}
-                  <p className="text-sm sm:text-base">{product.description}</p>
+                    {/* DESCRIPTION */}
+                    <p className="text-sm sm:text-base">
+                      {product.description}
+                    </p>
 
-                  {/* TIENDA */}
-                  <div className="flex items-center">
-                    <img
-                      src={product.store.logo}
-                      alt=""
-                      className="w-10 h-10"
-                    />
-                    <Link
-                      to={`/tiendas/${slugify(product.store.name)}/${
-                        product.store.id
-                      }`}
-                      className="text-sm ml-2 text-blue-500"
-                    >
-                      {product.store.name}
-                    </Link>
-                  </div>
+                    {/* TIENDA */}
+                    <div className="flex items-center">
+                      <img
+                        src={product.store.logo}
+                        alt=""
+                        className="w-10 h-10"
+                      />
+                      <Link
+                        to={`/tiendas/${slugify(product.store.name)}/${
+                          product.store.id
+                        }`}
+                        className="text-sm ml-2 text-blue-500"
+                      >
+                        {product.store.name}
+                      </Link>
+                    </div>
 
-                  {/* ATTRIBUTES */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {product.type === "variable" &&
-                      product.attributes.map((attribute) => (
-                        <div key={attribute.id} className="space-y-2">
-                          <ProductDetailsSectionTitle title={attribute.name} />
+                    {/* ATTRIBUTES */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {product.type === "variable" &&
+                        product.attributes.map((attribute) => (
+                          <div key={attribute.id} className="space-y-2">
+                            <ProductDetailsSectionTitle
+                              title={attribute.name}
+                            />
 
-                          <RadioGroup
-                            defaultValue=""
-                            className="flex"
-                            onValueChange={(optionId) => {
-                              const option = attribute.options.find(
-                                (option) => option.id === optionId
-                              )!;
+                            <RadioGroup
+                              defaultValue=""
+                              className="flex"
+                              onValueChange={(optionId) => {
+                                const option = attribute.options.find(
+                                  (option) => option.id === optionId
+                                )!;
 
-                              const options = form.getValues("product.options");
+                                const options =
+                                  form.getValues("product.options");
 
-                              options.set(option.attributeId, option);
+                                options.set(option.attributeId, option);
 
-                              form.setValue("product.options", options);
+                                form.setValue("product.options", options);
 
-                              if (options.size !== product.attributes.length) {
-                                return;
-                              }
+                                if (
+                                  options.size !== product.attributes.length
+                                ) {
+                                  return;
+                                }
 
-                              const optionsArray = [...options.values()];
+                                const optionsArray = [...options.values()];
 
-                              const variantIndex = product.variants.findIndex(
-                                (variant) =>
-                                  optionsArray.every((optionName) =>
-                                    variant.attributesCombination.some(
-                                      (attributeOption) =>
-                                        attributeOption.id === optionName.id
+                                const variantIndex = product.variants.findIndex(
+                                  (variant) =>
+                                    optionsArray.every((optionName) =>
+                                      variant.attributesCombination.some(
+                                        (attributeOption) =>
+                                          attributeOption.id === optionName.id
+                                      )
                                     )
-                                  )
-                              );
+                                );
 
-                              if (variantIndex < 0) {
-                                toast({
-                                  title: "Variación de producto",
-                                  description:
-                                    "Variación no valida, escoge una distinta.",
-                                  className: "bg-red-500 text-white",
-                                  duration: 500,
+                                if (variantIndex < 0) {
+                                  toast({
+                                    title: "Variación de producto",
+                                    description:
+                                      "Variación no valida, escoge una distinta.",
+                                    className: "bg-red-500 text-white",
+                                    duration: 500,
+                                  });
+                                  return;
+                                }
+
+                                const variant = product.variants[variantIndex];
+
+                                form.setValue("product.variant", {
+                                  index: variantIndex,
+                                  stock: variant.stock,
+                                  attributesCombination:
+                                    variant.attributesCombination.map(
+                                      (attrOption) =>
+                                        options.get(attrOption.attributeId)!
+                                    ),
                                 });
-                                return;
-                              }
+                              }}
+                            >
+                              {attribute.options.map((option) => {
+                                return (
+                                  <div
+                                    key={option.id}
+                                    className="flex items-center"
+                                  >
+                                    <RadioGroupItem
+                                      value={option.id}
+                                      id={option.id}
+                                      className="peer sr-only"
+                                    />
+                                    <RadioGroupAttributeLabel
+                                      htmlFor={option.id}
+                                      type={attribute.type}
+                                      option={option}
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </RadioGroup>
+                          </div>
+                        ))}
+                    </div>
 
-                              const variant = product.variants[variantIndex];
-
-                              form.setValue("product.variant", {
-                                index: variantIndex,
-                                stock: variant.stock,
-                                attributesCombination:
-                                  variant.attributesCombination.map(
-                                    (attrOption) =>
-                                      options.get(attrOption.attributeId)!
-                                  ),
-                              });
-                            }}
-                          >
-                            {attribute.options.map((option) => {
-                              return (
+                    {/* TECHNIQUE */}
+                    <div className="space-y-2">
+                      <ProductDetailsSectionTitle title="Técnica" />
+                      <FormField
+                        control={form.control}
+                        name="printingTechnique"
+                        render={({ field }) => (
+                          <>
+                            <RadioGroup
+                              defaultValue={field.value}
+                              onValueChange={field.onChange}
+                              className="grid grid-cols-2 gap-3"
+                            >
+                              {product.printingTechniques.map((item) => (
                                 <div
-                                  key={option.id}
+                                  key={item.id}
                                   className="flex items-center"
                                 >
                                   <RadioGroupItem
-                                    value={option.id}
-                                    id={option.id}
+                                    value={item.id}
+                                    id={item.id}
                                     className="peer sr-only"
                                   />
-                                  <RadioGroupAttributeLabel
-                                    htmlFor={option.id}
-                                    type={attribute.type}
-                                    option={option}
-                                  />
+                                  <RadioGroupButtonLabel htmlFor={item.id}>
+                                    {item.name}
+                                  </RadioGroupButtonLabel>
                                 </div>
-                              );
-                            })}
-                          </RadioGroup>
-                        </div>
-                      ))}
-                  </div>
-
-                  {/* TECHNIQUE */}
-                  <div className="space-y-2">
-                    <ProductDetailsSectionTitle title="Técnica" />
-                    <FormField
-                      control={form.control}
-                      name="printingTechnique"
-                      render={({ field }) => (
-                        <>
-                          <RadioGroup
-                            defaultValue={field.value}
-                            onValueChange={field.onChange}
-                            className="grid grid-cols-2 gap-3"
-                          >
-                            {product.printingTechniques.map((item) => (
-                              <div key={item.id} className="flex items-center">
-                                <RadioGroupItem
-                                  value={item.id}
-                                  id={item.id}
-                                  className="peer sr-only"
-                                />
-                                <RadioGroupButtonLabel htmlFor={item.id}>
-                                  {item.name}
-                                </RadioGroupButtonLabel>
-                              </div>
-                            ))}
-                          </RadioGroup>
-                          <FormMessage />
-                        </>
-                      )}
-                    />
-                  </div>
-
-                  {/* PRICE */}
-                  <div className="space-y-2">
-                    <ProductDetailsPrice
-                      product={product}
-                      quantity={quantity}
-                    />
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row justify-between space-y-3 sm:space-y-0 sm:space-x-3">
-                    {/* QUANTITY */}
-                    <div className="flex items-center">
-                      <SectionTitle className="mb-0 mr-3">
-                        Unidades
-                      </SectionTitle>
-
-                      <FormField
-                        control={form.control}
-                        name="quantity"
-                        render={({ field }) => (
-                          <QuantityInput
-                            value={field.value}
-                            onValueChange={(quantity) => {
-                              field.onChange(quantity);
-
-                              const lowestPriceForQuantity =
-                                getLowestPriceForQuantity(
-                                  product.prices,
-                                  quantity
-                                );
-
-                              if (!lowestPriceForQuantity) {
-                                return;
-                              }
-
-                              form.setValue(
-                                "product.discountPrice",
-                                lowestPriceForQuantity.price
-                              );
-
-                              form.setValue(
-                                "product.manufacturingDays",
-                                lowestPriceForQuantity.manufacturingDays
-                              );
-                            }}
-                          />
+                              ))}
+                            </RadioGroup>
+                            <FormMessage />
+                          </>
                         )}
                       />
                     </div>
 
-                    <Button
-                      type="button"
-                      size="lg"
-                      className="uppercase h-12"
-                      onClick={() => {
-                        const priceWithMinQuantity = sortPriceListByQuantity(
-                          product.prices,
-                          "asc"
-                        )[0];
+                    {/* PRICE */}
+                    <div className="space-y-2">
+                      <ProductDetailsPrice
+                        product={product}
+                        quantity={quantity}
+                      />
+                    </div>
 
-                        if (quantity < priceWithMinQuantity.quantity) {
-                          return toast({
-                            title: "Continuar con la compra",
-                            description: `La cantidad mínima es ${priceWithMinQuantity.quantity} unidades.`,
-                            className: "bg-red-500 text-white",
-                          });
-                        }
+                    <div className="flex flex-col sm:flex-row justify-between space-y-3 sm:space-y-0 sm:space-x-3">
+                      {/* QUANTITY */}
+                      <div className="flex items-center">
+                        <SectionTitle className="mb-0 mr-3">
+                          Unidades
+                        </SectionTitle>
 
-                        handleContinueShopping();
-                      }}
-                    >
-                      <IoMdCart className="mr-2 text-xl" />
-                      Continuar con la compra
-                    </Button>
+                        <FormField
+                          control={form.control}
+                          name="quantity"
+                          render={({ field }) => (
+                            <QuantityInput
+                              value={field.value}
+                              onValueChange={(quantity) => {
+                                field.onChange(quantity);
 
-                    <ProductCustomizationModal
-                      form={form}
-                      isOpen={isOpen}
-                      onOpenChange={(isOpen) => {
-                        if (!isOpen) {
-                          close();
-                        }
-                      }}
-                    />
+                                const lowestPriceForQuantity =
+                                  getLowestPriceForQuantity(
+                                    product.prices,
+                                    quantity
+                                  );
+
+                                if (!lowestPriceForQuantity) {
+                                  return;
+                                }
+
+                                form.setValue(
+                                  "product.discountPrice",
+                                  lowestPriceForQuantity.price
+                                );
+
+                                form.setValue(
+                                  "product.manufacturingDays",
+                                  lowestPriceForQuantity.manufacturingDays
+                                );
+                              }}
+                            />
+                          )}
+                        />
+                      </div>
+
+                      <Button
+                        type="button"
+                        size="lg"
+                        className="uppercase h-12"
+                        onClick={() => {
+                          const priceWithMinQuantity = sortPriceListByQuantity(
+                            product.prices,
+                            "asc"
+                          )[0];
+
+                          if (quantity < priceWithMinQuantity.quantity) {
+                            return toast({
+                              title: "Continuar con la compra",
+                              description: `La cantidad mínima es ${priceWithMinQuantity.quantity} unidades.`,
+                              className: "bg-red-500 text-white",
+                            });
+                          }
+
+                          handleContinueShopping();
+                        }}
+                      >
+                        <IoMdCart className="mr-2 text-xl" />
+                        Continuar con la compra
+                      </Button>
+
+                      <ProductCustomizationModal
+                        form={form}
+                        isOpen={isOpen}
+                        onOpenChange={(isOpen) => {
+                          if (!isOpen) {
+                            close();
+                          }
+                        }}
+                      />
+                    </div>
                   </div>
-                </div>
-              </Form>
-            </div>
-          </div>
-        )}
-      </QueryMatcher>
+                </Form>
+              </div>
 
-      <div className="mt-8">
-        <ProductDetailsQuestions productId={id!} />
-      </div>
+              <div className="mt-8">
+                <ProductDetailsQuestions productId={product.id} />
+              </div>
+            </div>
+          )
+        }
+      </QueryMatcher>
     </>
   );
 };
