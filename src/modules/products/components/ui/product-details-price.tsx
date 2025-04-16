@@ -8,10 +8,6 @@ import {
 } from "@/modules/shared/lib";
 import ProductQuantityDiscountPrice from "./product-quantity-discount-price";
 
-const SimplePrice = ({ price }: { price: number }) => (
-  <p className="text-4xl">{formatMoney(price)}</p>
-);
-
 const DiscountPrice = ({
   discountPrice,
   price,
@@ -54,7 +50,7 @@ const ProductDetailsPrice = ({
   return (
     <div className="space-y-3">
       <div
-        className={cn("grid grid-cols-3 gap-3 mb-4", {
+        className={cn("sm:grid grid-cols-3 gap-3 mb-4", {
           "grid-cols-1": pricesFromLowestToHighest.length === 1,
           "grid-cols-2": pricesFromLowestToHighest.length === 2,
         })}
