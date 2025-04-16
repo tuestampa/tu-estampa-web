@@ -141,7 +141,7 @@ const ProductDetails = () => {
           product === null ? (
             <NotFound />
           ) : (
-            <div className="container px-4 mx-auto">
+            <div className="container mx-auto">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* IMAGES */}
                 <ProductImagesCarousel images={product.images} />

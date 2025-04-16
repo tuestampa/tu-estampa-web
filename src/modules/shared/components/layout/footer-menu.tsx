@@ -38,7 +38,7 @@ const FooterMenu = ({ className, ...props }: FooterMenuProps) => {
   return (
     <div
       className={cn(
-        "w-full px-4 md:px-6 lg:px-8",
+        "w-full",
         "py-8 md:py-10 lg:py-12",
         "grid gap-y-6 md:gap-y-8 gap-x-4 md:gap-x-6",
         "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",

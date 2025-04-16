@@ -21,7 +21,7 @@ const ProductDetailsQuestions = ({ productId }: { productId: string }) => {
     });
 
   return (
-    <div className="container mt-20">
+    <div>
       <SectionTitle className="flex items-center">
         <FaRegCircleQuestion className="mr-2" /> Preguntas y respuestas
       </SectionTitle>
