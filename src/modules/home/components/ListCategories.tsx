@@ -5,15 +5,15 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import { Swiper as SwiperType } from "swiper";
 import "swiper/css";
-import remeras from "/src/assets/REMERAS.jpg";
-import buzos from "/src/assets/BUZOS.jpg";
-import gorras from "/src/assets/GORRAS.jpg";
-import cuadernos from "/src/assets/CUADERNOS.jpg";
-import lapiceras from "/src/assets/LAPICERAS.jpg";
-import tazas from "/src/assets/TAZAS.jpg";
 import { useRef } from "react";
 import SwiperPrevButton from "@/modules/shared/components/ui/swiper-prev-button";
 import SwiperNextButton from "@/modules/shared/components/ui/swiper-next-button";
+import remeras from "@/assets/list-categories/remeras.webp";
+import buzos from "@/assets/list-categories/buzos.webp";
+import gorras from "@/assets/list-categories/gorras.webp";
+import cuadernos from "@/assets/list-categories/cuadernos.webp";
+import lapiceras from "@/assets/list-categories/lapiceras.webp";
+import mate from "@/assets/list-categories/mate.webp";
 
 const categories = [
   {
@@ -47,10 +47,10 @@ const categories = [
     slug: "lapiceras",
   },
   {
-    id: "2d1185a1-707a-463e-b8b3-a9697f118f29",
-    name: "Tazas",
-    image: tazas,
-    slug: "tazas",
+    id: "7e8ec3bd-eb8d-48b6-aa2d-c7af7f9b0095",
+    name: "Mate",
+    image: mate,
+    slug: "mate",
   },
 ];
 
