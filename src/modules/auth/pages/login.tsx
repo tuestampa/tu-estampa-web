@@ -56,7 +56,7 @@ const Login = () => {
 
       <p className="w-full max-w-md mx-auto px-4 sm:px-6 md:px-8 text-xs mt-4 flex items-center justify-between">
         <Link
-          to="/recuperar-contrasena"
+          to="/olvide-mi-contrasena"
           state={{ type: activeTab }}
           className="text-primary font-semibold"
         >

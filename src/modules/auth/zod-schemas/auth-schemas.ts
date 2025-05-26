@@ -47,3 +47,9 @@ export const forgotPasswordFormSchema = z.object({
   email: z.string().email("Ingrese un email válido"),
 });
 export type ForgotPasswordFormSchema = z.infer<typeof forgotPasswordFormSchema>;
+
+export const resetPasswordFormSchema = z.object({
+  password: z.string().min(8, "La contraseña debe tener mínimo 8 caracteres"),
+  token: z.string().min(1, "El token es requerido"),
+});
+export type ResetPasswordFormSchema = z.infer<typeof resetPasswordFormSchema>;

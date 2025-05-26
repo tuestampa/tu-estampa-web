@@ -33,6 +33,7 @@ import VerifyEmail from "../auth/pages/verify-email";
 import EmailNotVerified from "../auth/pages/email-not-verified";
 import { GoogleLogin } from "@/modules/auth/pages/google-login";
 import ForgotPassword from "@/modules/auth/pages/forgot-password";
+import ResetPassword from "@/modules/auth/pages/reset-password";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -88,7 +89,8 @@ export const router = createBrowserRouter(
           <Route path="registro" element={<Register />} />
           <Route path="login" element={<Login />} />
           <Route path="/google" element={<GoogleLogin />} />
-          <Route path="recuperar-contrasena" element={<ForgotPassword />} />
+          <Route path="olvide-mi-contrasena" element={<ForgotPassword />} />
+          <Route path="restablecer-contrasena" element={<ResetPassword />} />
         </Route>
       </Route>
     </>

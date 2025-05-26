@@ -5,6 +5,7 @@ import {
   LoginFormSchema,
   RegisterFormSchema,
   RegisterStoreFormSchema,
+  ResetPasswordFormSchema,
 } from "../zod-schemas/auth-schemas";
 import { AuthInfo } from "../dtos/auth-info";
 import { OkResponse } from "@/modules/shared/dtos/ok-response";
@@ -73,4 +74,10 @@ export async function sendForgotPasswordEmail(
   data: ForgotPasswordFormSchema
 ): Promise<void> {
   await axios.post("/v1/auth/forgot-password", data);
+}
+
+export async function resetPassword(
+  data: ResetPasswordFormSchema
+): Promise<void> {
+  await axios.post("/v1/auth/reset-password", data);
 }
