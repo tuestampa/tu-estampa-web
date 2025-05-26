@@ -81,3 +81,15 @@ export async function resetPassword(
 ): Promise<void> {
   await axios.post("/v1/auth/reset-password", data);
 }
+
+export async function sendForgotPasswordEmailStore(
+  data: ForgotPasswordFormSchema
+): Promise<void> {
+  await axios.post(`${env.VITE_STORES_API_URL}/v1/auth/forgot-password`, data);
+}
+
+export async function resetPasswordStore(
+  data: ResetPasswordFormSchema
+): Promise<void> {
+  await axios.post(`${env.VITE_STORES_API_URL}/v1/auth/reset-password`, data);
+}

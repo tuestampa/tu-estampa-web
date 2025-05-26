@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
-import { resetPassword } from "../api/auth";
+import { resetPassword, resetPasswordStore } from "../api/auth";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
 import { useForm } from "react-hook-form";
 import {
@@ -23,6 +23,7 @@ import AuthTitleSection from "@/modules/auth/components/ui/auth-title-section";
 
 const querySchema = z.object({
   token: z.string().min(1),
+  type: z.union([z.literal("customer"), z.literal("store")]),
 });
 
 export default function ResetPassword() {
@@ -32,6 +33,7 @@ export default function ResetPassword() {
 
   const parsedQuerySchema = querySchema.safeParse({
     token: searchParams.get("token"),
+    type: searchParams.get("type"),
   });
 
   if (!parsedQuerySchema.success) {
@@ -57,12 +59,31 @@ export default function ResetPassword() {
         description: "Contraseña restablecida correctamente.",
         className: "bg-green-500 text-white",
       });
-      navigate("/login");
+      navigate("/login", { state: { type: parsedQuerySchema.data.type } });
+    },
+  });
+
+  const resetPasswordStoreMutation = useMutation({
+    mutationFn: resetPasswordStore,
+    onError: handleFormError((key: any, message) =>
+      form.setError(key, { message })
+    ),
+    onSuccess: () => {
+      toast({
+        title: "Recuperación de contraseña",
+        description: "Contraseña restablecida correctamente.",
+        className: "bg-green-500 text-white",
+      });
+      navigate("/login", { state: { type: parsedQuerySchema.data.type } });
     },
   });
 
   const handleSubmit = (values: ResetPasswordFormSchema) => {
-    resetPasswordMutation.mutate(values);
+    if (parsedQuerySchema.data.type === "store") {
+      resetPasswordStoreMutation.mutate(values);
+    } else {
+      resetPasswordMutation.mutate(values);
+    }
   };
 
   return (
@@ -100,7 +121,13 @@ export default function ResetPassword() {
             />
           )}
 
-          <Button type="submit" isLoading={resetPasswordMutation.isPending}>
+          <Button
+            type="submit"
+            isLoading={
+              resetPasswordMutation.isPending ||
+              resetPasswordStoreMutation.isPending
+            }
+          >
             Restablecer
           </Button>
         </form>
