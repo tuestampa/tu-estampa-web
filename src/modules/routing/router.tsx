@@ -32,6 +32,7 @@ import PostPayment from "../checkout/pages/post-payment";
 import VerifyEmail from "../auth/pages/verify-email";
 import EmailNotVerified from "../auth/pages/email-not-verified";
 import { GoogleLogin } from "@/modules/auth/pages/google-login";
+import ForgotPassword from "@/modules/auth/pages/forgot-password";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -83,13 +84,11 @@ export const router = createBrowserRouter(
           <Route path="favoritos" element={<Favorites />} />
         </Route>
 
-        <Route path="" element={<AuthLayout />}>
+        <Route path="" element={<GuestOnlyRoute element={<AuthLayout />} />}>
           <Route path="registro" element={<Register />} />
-          <Route
-            path="login"
-            element={<GuestOnlyRoute element={<Login />} />}
-          />
+          <Route path="login" element={<Login />} />
           <Route path="/google" element={<GoogleLogin />} />
+          <Route path="recuperar-contrasena" element={<ForgotPassword />} />
         </Route>
       </Route>
     </>

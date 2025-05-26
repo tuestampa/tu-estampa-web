@@ -1,6 +1,7 @@
 import axios from "@/modules/shared/components/axios";
 import originalAxios from "axios";
 import {
+  ForgotPasswordFormSchema,
   LoginFormSchema,
   RegisterFormSchema,
   RegisterStoreFormSchema,
@@ -66,4 +67,10 @@ export async function verifyEmail(data: {
 
 export async function resendVerificationEmail(): Promise<void> {
   await axios.post("/v1/auth/resend-verification-email");
+}
+
+export async function sendForgotPasswordEmail(
+  data: ForgotPasswordFormSchema
+): Promise<void> {
+  await axios.post("/v1/auth/forgot-password", data);
 }

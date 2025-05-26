@@ -42,3 +42,8 @@ export const registerStoreFormSchema = z.object({
 });
 
 export type RegisterStoreFormSchema = z.infer<typeof registerStoreFormSchema>;
+
+export const forgotPasswordFormSchema = z.object({
+  email: z.string().email("Ingrese un email válido"),
+});
+export type ForgotPasswordFormSchema = z.infer<typeof forgotPasswordFormSchema>;
