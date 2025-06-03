@@ -30,7 +30,7 @@ const ProductQuantityDiscountPrice = ({
         )}
       >
         <PiGreaterThanOrEqualBold />
-        {price.quantity} u.
+        {price.quantity} unidades
       </div>
       <div className="h-28 flex flex-col gap-2 items-center justify-center text-primary">
         <div className="flex items-baseline gap-2">
