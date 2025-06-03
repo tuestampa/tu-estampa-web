@@ -26,7 +26,9 @@ const LoadingCategoriesFallback = () => {
 };
 
 const TopNavigationBar = () => {
-  const categoriesQueryResult = useCategoriesQuery();
+  const categoriesQueryResult = useCategoriesQuery({
+    criteria: { filters: [{ field: "isActive", operator: "=", value: true }] },
+  });
 
   return (
     <div
