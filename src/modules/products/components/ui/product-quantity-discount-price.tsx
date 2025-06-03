@@ -30,14 +30,12 @@ const ProductQuantityDiscountPrice = ({
         )}
       >
         <PiGreaterThanOrEqualBold />
-        {price.quantity} u.
+        {price.quantity} unidades
       </div>
       <div className="h-28 flex flex-col gap-2 items-center justify-center text-primary">
         <div className="flex items-baseline gap-2">
-          <span className="text-xl md:text-4xl">
-            {formatMoney(price.price)}
-          </span>
-          <span className="md:text-2xl">c/u</span>
+          <span className="text-xl">{formatMoney(price.price)}</span>
+          <span className="md:text-lg">c/u</span>
         </div>
         <span className="text-black text-sm">
           {price.manufacturingDays} días de fabricación

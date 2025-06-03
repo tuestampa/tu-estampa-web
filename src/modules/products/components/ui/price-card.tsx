@@ -22,7 +22,7 @@ const PriceCard: React.FC<PriceCardProps> = ({
           highlight ? "bg-primary text-white" : "bg-gray-100 text-gray-700"
         }`}
       >
-        {minUnits} a {maxUnits} u.
+        {minUnits} a {maxUnits} unidades
       </div>
       <div className="text-primary text-3xl font-semibold py-4">
         ${price.toFixed(2)} <span className="text-base">c/u</span>

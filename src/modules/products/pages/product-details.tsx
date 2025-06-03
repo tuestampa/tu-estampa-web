@@ -38,6 +38,8 @@ import { useDisclosure } from "@/modules/shared/hooks/use-disclosure";
 import { has } from "lodash";
 import { match, P } from "ts-pattern";
 import { storeVisitedProduct } from "@/modules/products/util/visited-products-storage";
+import NotFound from "@/modules/shared/pages/not-found";
+import ProductDetailsSkeleton from "@/modules/products/components/ui/product-details-skeleton";
 
 const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
   <p className="text-sm font-semibold">{title}</p>
@@ -57,6 +59,8 @@ const ProductDetails = () => {
 
   const productDetailsQueryResult = getProductDetailsQuery(id!, {
     onSuccess: (data) => {
+      if (!data) return;
+
       storeVisitedProduct(data);
 
       form.setValue("storeId", data.store.id);
@@ -132,10 +136,15 @@ const ProductDetails = () => {
   };
 
   return (
-    <>
-      <QueryMatcher queryResult={productDetailsQueryResult}>
-        {(product) => (
-          <div className="container px-4 mx-auto">
+    <QueryMatcher
+      queryResult={productDetailsQueryResult}
+      loadingFallback={<ProductDetailsSkeleton />}
+    >
+      {(product) =>
+        product === null ? (
+          <NotFound />
+        ) : (
+          <div className="container mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* IMAGES */}
               <ProductImagesCarousel images={product.images} />
@@ -379,14 +388,14 @@ const ProductDetails = () => {
                 </div>
               </Form>
             </div>
-          </div>
-        )}
-      </QueryMatcher>
 
-      <div className="mt-8">
-        <ProductDetailsQuestions productId={id!} />
-      </div>
-    </>
+            <div className="mt-8">
+              <ProductDetailsQuestions productId={product.id} />
+            </div>
+          </div>
+        )
+      }
+    </QueryMatcher>
   );
 };
 

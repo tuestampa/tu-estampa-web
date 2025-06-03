@@ -25,9 +25,7 @@ export default function HotOffersGrid({
               alt={firstDiscount.name}
               className="w-full flex-grow object-contain"
             />
-            <h3 className="text-lg mb-2">
-              {firstDiscount.name || "El producto"}
-            </h3>
+            <h3 className="text-lg mb-2">{firstDiscount.name}</h3>
             <div className="flex flex-col gap-1">
               <p className="text-2xl font-bold text-orange-500">
                 {formatMoney(firstDiscount.discountPrice)}
@@ -48,7 +46,7 @@ export default function HotOffersGrid({
                 alt={product.name}
                 className="w-full aspect-square object-contain"
               />
-              <h3 className="text-sm mb-2">{product.name}</h3>
+              <h3 className="text-sm my-2 line-clamp-2">{product.name}</h3>
               <p className="text-lg font-bold text-orange-500">
                 {formatMoney(product.discountPrice)}
               </p>
@@ -73,7 +71,9 @@ export default function HotOffersGrid({
                 />
               </div>
               <div className="p-2">
-                <h3 className="text-sm mb-2">{product.name}</h3>
+                <h3 className="text-sm my-2 line-clamp-2">
+                  {product.name} {product.name}
+                </h3>
                 <p className="text-lg font-bold text-orange-500">
                   {formatMoney(product.discountPrice)}
                 </p>

@@ -40,13 +40,15 @@ export function getProductDetailsQuery(
   {
     onSuccess,
   }: {
-    onSuccess?: (data: Awaited<ReturnType<typeof getProductDetails>>) => void;
+    onSuccess?: (
+      data: Awaited<ReturnType<typeof getProductDetails>> | null
+    ) => void;
   } = {}
 ) {
   return useQuery({
     queryKey: ["products", id],
     queryFn: async () => {
-      const res = await getProductDetails(id);
+      const res = await getProductDetails(id).catch(() => null);
 
       onSuccess?.(res);
 
