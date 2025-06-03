@@ -69,7 +69,7 @@ const StoreProducts = () => {
           <div className="container text-center">Tienda no encontrada</div>
         ) : (
           <>
-            <div className="h-96 relative flex items-center justify-center">
+            <div className="aspect-[12/4] relative flex items-center justify-center">
               <img
                 src={store.banner}
                 alt="Banner de tienda"
@@ -79,7 +79,7 @@ const StoreProducts = () => {
               <img
                 src={store.logo}
                 alt=""
-                className="relative h-52 aspect-square rounded-md shadow-md"
+                className="relative h-2/4 max-h-52 aspect-square rounded-md shadow-md"
               />
             </div>
 
