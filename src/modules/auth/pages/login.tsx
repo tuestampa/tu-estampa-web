@@ -54,11 +54,20 @@ const Login = () => {
         </TabsContent>
       </Tabs>
 
-      <p className="text-xs mt-4 ml-20 sm:text-left justify-center text-center">
-        {" "}
-        {/* Agregar la clase text-center */}
-        ¿No tienes una cuenta?{" "}
-        <Link to="/registro" state={{ type: activeTab }} className="text-primary font-semibold">
+      <p className="w-full max-w-md mx-auto px-4 sm:px-6 md:px-8 text-xs mt-4 flex items-center justify-between">
+        <Link
+          to="/olvide-mi-contrasena"
+          state={{ type: activeTab }}
+          className="text-primary font-semibold"
+        >
+          Olvide mi contraseña
+        </Link>
+
+        <Link
+          to="/registro"
+          state={{ type: activeTab }}
+          className="text-primary font-semibold"
+        >
           Registrate
         </Link>
       </p>

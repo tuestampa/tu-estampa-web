@@ -1,9 +1,11 @@
 import axios from "@/modules/shared/components/axios";
 import originalAxios from "axios";
 import {
+  ForgotPasswordFormSchema,
   LoginFormSchema,
   RegisterFormSchema,
   RegisterStoreFormSchema,
+  ResetPasswordFormSchema,
 } from "../zod-schemas/auth-schemas";
 import { AuthInfo } from "../dtos/auth-info";
 import { OkResponse } from "@/modules/shared/dtos/ok-response";
@@ -66,4 +68,28 @@ export async function verifyEmail(data: {
 
 export async function resendVerificationEmail(): Promise<void> {
   await axios.post("/v1/auth/resend-verification-email");
+}
+
+export async function sendForgotPasswordEmail(
+  data: ForgotPasswordFormSchema
+): Promise<void> {
+  await axios.post("/v1/auth/forgot-password", data);
+}
+
+export async function resetPassword(
+  data: ResetPasswordFormSchema
+): Promise<void> {
+  await axios.post("/v1/auth/reset-password", data);
+}
+
+export async function sendForgotPasswordEmailStore(
+  data: ForgotPasswordFormSchema
+): Promise<void> {
+  await axios.post(`${env.VITE_STORES_API_URL}/v1/auth/forgot-password`, data);
+}
+
+export async function resetPasswordStore(
+  data: ResetPasswordFormSchema
+): Promise<void> {
+  await axios.post(`${env.VITE_STORES_API_URL}/v1/auth/reset-password`, data);
 }
