@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, UseQueryOptions } from "@tanstack/react-query";
 import {
+  GetShippingQuotationsSchema,
   QuotePickupCostSchema,
   QuoteShippingCostSchema,
 } from "../zod-schemas/shipping-zod-schemas";
@@ -7,9 +8,12 @@ import {
   getOneShipping,
   getPickupQuotation,
   getShippingQuotations,
+  getShippingQuotationsV2,
   getShippings,
 } from "../api/shipping-api";
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
+import { ShippingQuotationV2Dto } from "@/modules/shipping/dtos/shipping-dtos";
+import { OmitQueryFnFromQueryOptions } from "@/modules/shared/dtos/omit-query-fn-from-query-options";
 
 export function useShippingQuotationsQuery(params: QuoteShippingCostSchema) {
   const key = ["shippingQuotations", params] as const;
@@ -23,6 +27,29 @@ export function useShippingQuotationsQuery(params: QuoteShippingCostSchema) {
       refetchOnMount: false,
       refetchOnReconnect: false,
       refetchOnWindowFocus: false,
+    }),
+    key,
+  ] as const;
+}
+
+export function useShippingQuotationsV2Query(
+  dto: GetShippingQuotationsSchema,
+  options?: OmitQueryFnFromQueryOptions<
+    UseQueryOptions<ShippingQuotationV2Dto[]>
+  >
+) {
+  const key = ["shipping-quotations-v2", dto] as const;
+
+  return [
+    useQuery({
+      queryKey: key,
+      queryFn: () => getShippingQuotationsV2(dto),
+      refetchInterval: false,
+      refetchIntervalInBackground: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      refetchOnWindowFocus: false,
+      ...options,
     }),
     key,
   ] as const;

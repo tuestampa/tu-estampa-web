@@ -102,6 +102,12 @@ const Checkout = () => {
             className: "bg-red-500 text-white",
           })
         );
+      } else {
+        toast({
+          title: "Finalizar Compra",
+          description: "Ha ocurrido un error, inténtalo de nuevo",
+          className: "bg-red-500 text-white",
+        });
       }
     },
     onSuccess: (data) => {
@@ -115,7 +121,7 @@ const Checkout = () => {
           ?.focus();
 
         resetShoppingCart();
-        navigate(`/mi-cuenta/pedidos`);
+        navigate("/mi-cuenta/pedidos");
       }
     },
   });

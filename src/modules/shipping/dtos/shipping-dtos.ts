@@ -136,3 +136,12 @@ export interface ShippingDetails {
   };
   tracking: { date: string; message: string; code: string }[];
 }
+
+export interface ShippingQuotationV2Dto {
+  carrier: string;
+  service: string;
+  cost: number;
+  fee: number;
+  feePercentage: number;
+  costWithFee: number;
+}
