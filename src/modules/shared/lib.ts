@@ -179,3 +179,7 @@ export function orderByToSort(orderBy: OrderBy) {
     .with("greaterPrice", () => ({ field: "price", direction: "desc" }))
     .exhaustive();
 }
+
+export function exhaustiveSwitch(value: never): never {
+  throw new Error(`Shouldn't get here: ${JSON.stringify(value)}`);
+}

@@ -19,7 +19,10 @@ import { IoMdCart } from "react-icons/io";
 import { useLogoPositionsQuery } from "../../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { UseFormReturn } from "react-hook-form";
-import { ShoppingCartSchema } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
+import {
+  CreateShoppingCartSchema,
+  ShoppingCartSchema,
+} from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
 import {
   FormControl,
   FormField,
@@ -29,7 +32,11 @@ import {
 import LoadingInput from "@/modules/shared/components/forms/loading-field";
 import LoadingInputError from "@/modules/shared/components/forms/loading-field-error";
 import { useNavigate } from "react-router-dom";
-import { useShoppingCartStore } from "@/modules/shopping-cart/stores/shopping-cart-store";
+import { useMutation } from "@tanstack/react-query";
+import { createShippingCart } from "@/modules/shopping-cart/api/shopping-cart-api";
+import { exhaustiveSwitch } from "@/modules/shared/lib";
+import { AxiosError } from "axios";
+import { useToast } from "@/modules/shared/components/ui/use-toast";
 
 export interface ProductCustomizationModalProps {
   form: UseFormReturn<ShoppingCartSchema>;
@@ -44,11 +51,71 @@ const ProductCustomizationModal = ({
 }: ProductCustomizationModalProps) => {
   const [logoPositionsQueryResult] = useLogoPositionsQuery();
   const navigate = useNavigate();
-  const initShoppingCart = useShoppingCartStore((state) => state.init);
+  const { toast } = useToast();
+
+  const createShippingCartMutation = useMutation({
+    mutationFn: createShippingCart,
+    onSuccess: (data) => {
+      navigate(`/${data.orderNumber}/checkout`);
+    },
+    onError: (error) => {
+      if (
+        error instanceof AxiosError &&
+        error.response?.status === 400 &&
+        error.response?.data.errors
+      ) {
+        Object.values(
+          error.response.data.errors as Record<string, string[]>
+        ).forEach((fieldErrors) =>
+          toast({
+            title: "Error de compra",
+            description: fieldErrors[0],
+            className: "bg-red-500 text-white",
+          })
+        );
+      } else {
+        toast({
+          title: "Error de compra",
+          description: "Ha ocurrido un error, inténtalo de nuevo",
+          className: "bg-red-500 text-white",
+        });
+      }
+    },
+  });
 
   const handleContinue = form.handleSubmit((values) => {
-    initShoppingCart(values);
-    navigate("/checkout");
+    let item: CreateShoppingCartSchema["items"][number];
+
+    switch (values.product.type) {
+      case "simple":
+        item = {
+          type: "simple",
+          productId: values.product.id,
+          quantity: values.quantity,
+          logo: values.customization.logo,
+          logoPosition: values.customization.logoPosition,
+          printingTechniqueId: values.printingTechnique,
+        };
+        break;
+      case "variable":
+        item = {
+          type: "variable",
+          productId: values.product.id,
+          quantity: values.quantity,
+          logo: values.customization.logo,
+          logoPosition: values.customization.logoPosition,
+          printingTechniqueId: values.printingTechnique,
+          variantIndex: values.product.variant.index,
+        };
+        break;
+      default:
+        exhaustiveSwitch(values.product);
+    }
+
+    createShippingCartMutation.mutate({
+      storeId: values.storeId,
+      items: [item],
+    });
   });
 
   return (
