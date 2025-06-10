@@ -183,3 +183,12 @@ export function orderByToSort(orderBy: OrderBy) {
 export function exhaustiveSwitch(value: never): never {
   throw new Error(`Shouldn't get here: ${JSON.stringify(value)}`);
 }
+
+export function nullOn404Error(error: any) {
+  console.error("[nullOn404Error]", error.response);
+  if (error.response?.status === 404) {
+    return null;
+  }
+
+  throw error;
+}

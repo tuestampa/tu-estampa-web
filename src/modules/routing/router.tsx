@@ -25,6 +25,7 @@ import Favorites from "../my-account/pages/favorites/favorites";
 import Shipping from "../my-account/pages/shipping/shipping";
 import ProductDetails from "../products/pages/product-details";
 import Checkout from "../checkout/pages/checkout";
+import CheckoutV2 from "../checkout/pages/checkout-v2";
 import Orders from "../my-account/pages/orders/orders";
 import StoreProducts from "../products/pages/store-products";
 import Stores from "../stores/pages/stores";
@@ -52,6 +53,10 @@ export const router = createBrowserRouter(
         <Route
           path="/checkout"
           element={<ProtectedRoute element={<Checkout />} />}
+        />
+        <Route
+          path=":orderNumber/checkout"
+          element={<ProtectedRoute element={<CheckoutV2 />} />}
         />
         <Route
           path="/checkout/:orderId"

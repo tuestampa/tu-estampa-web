@@ -1,5 +1,10 @@
 import axios from "@/modules/shared/components/axios";
-import { OkResponse } from "@/modules/shared/dtos/ok-response";
+import { okResponse, OkResponse } from "@/modules/shared/dtos/ok-response";
+import { apiAsset } from "@/modules/shared/util/url";
+import {
+  ShoppingCartDto,
+  shoppingCartDto,
+} from "@/modules/shopping-cart/dtos/shopping-cart-dtos";
 import { CreateShoppingCartSchema } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
 
 export async function createShippingCart(data: CreateShoppingCartSchema) {
@@ -28,4 +33,25 @@ export async function createShippingCart(data: CreateShoppingCartSchema) {
   );
 
   return res.data.data;
+}
+
+export async function getOneShoppingCart(
+  orderNumber: string
+): Promise<ShoppingCartDto> {
+  const res = await axios.get(`/v1/orders/shopping-carts/${orderNumber}`);
+
+  const parsed = okResponse(shoppingCartDto).parse(res.data).data;
+
+  return {
+    ...parsed,
+    store: {
+      ...parsed.store,
+      logo: apiAsset(parsed.store.logo),
+    },
+    items: parsed.items.map((item) => ({
+      ...item,
+      productImage: apiAsset(item.productImage),
+      logo: apiAsset(item.logo),
+    })),
+  };
 }

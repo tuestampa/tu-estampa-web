@@ -181,7 +181,11 @@ const ProductCustomizationModal = ({
           />
         </div>
         <DialogFooter>
-          <Button type="button" onClick={handleContinue}>
+          <Button
+            type="button"
+            onClick={handleContinue}
+            isLoading={createShippingCartMutation.isPending}
+          >
             <IoMdCart className="mr-2 text-xl" />
             Continuar
           </Button>
