@@ -72,6 +72,9 @@ export const checkoutSchemaV2 = z.object({
     phoneNumber: z
       .string({ invalid_type_error: "Ingresa tu teléfono" })
       .min(1, "El teléfono no puede estar vacío"),
+    dni: z
+      .string({ invalid_type_error: "Ingresa tu dni o cuid" })
+      .min(1, "El dni no puede estar vacío"),
     city: z.string().min(1, "Ingresa la ciudad"),
   }),
   paymentMethod: z.enum(["mercado_pago"]),
@@ -80,6 +83,7 @@ export const checkoutSchemaV2 = z.object({
     z.object({
       type: z.literal("shipping"),
       address: z.object({
+        id: z.string().uuid(),
         street: z.string().min(1, "Ingresa la calle"),
         city: z.string().min(1, "Ingresa la ciudad"),
         state: z.string().min(1, "Ingresa el estado"),
@@ -96,3 +100,31 @@ export const checkoutSchemaV2 = z.object({
 });
 
 export type CheckoutSchemaV2 = z.infer<typeof checkoutSchemaV2>;
+export const defaultCheckoutV2Values = (
+  initial?: Partial<CheckoutSchemaV2>
+): CheckoutSchemaV2 => ({
+  orderNumber: "",
+  billingInfo: {
+    email: "",
+    firstName: "",
+    lastName: "",
+    dni: "",
+    phoneNumber: "",
+    city: "",
+  },
+  paymentMethod: "mercado_pago",
+  deliveryMethod: {
+    type: "shipping",
+    address: {
+      id: "",
+      street: "",
+      city: "",
+      state: "",
+      postalCode: "",
+      country: "",
+    },
+    carrier: "DPD",
+    service: "Standard",
+  },
+  ...initial,
+});

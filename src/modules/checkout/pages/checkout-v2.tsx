@@ -22,18 +22,15 @@ import {
 } from "@/modules/shared/components/ui/radio-group";
 import RadioGroupShippingLabel from "@/modules/shared/components/forms/radio-group-shipping-label";
 import { useOneShoppingCart } from "@/modules/shopping-cart/queries/shopping-cart-queries";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import {
-  checkoutFormSchema,
-  CheckoutFormSchema,
   CheckoutSchemaV2,
   checkoutSchemaV2,
-  defaultCheckoutValues,
+  defaultCheckoutV2Values,
 } from "@/modules/checkout/zod-schemas/checkout-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IoMdCart } from "react-icons/io";
-import CheckoutAddressFormField from "@/modules/checkout/components/forms/checkout-address-form-field";
 import {
   Tooltip,
   TooltipContent,
@@ -41,53 +38,60 @@ import {
   TooltipTrigger,
 } from "@/modules/shared/components/ui/tooltip";
 import { PlusIcon } from "@radix-ui/react-icons";
-import CheckoutShippingQuotationPicker from "@/modules/checkout/components/forms/checkout-shipping-quotation-picker";
-import CheckoutPickupQuotation from "@/modules/checkout/components/forms/checkout-pickup-quotation";
 import { usePaymentMethods } from "@/modules/payment-methods/queries/payment-methods-queries";
-import { FaStore } from "react-icons/fa6";
-import { FaShippingFast } from "react-icons/fa";
-import { calculateTotal, formatMoney } from "@/modules/shared/lib";
+import { formatMoney } from "@/modules/shared/lib";
 import RadioGroupAttributeLabel from "@/modules/shared/components/forms/radio-group-attribute-label";
 import { useState } from "react";
 import CheckoutPickupAddressDialog from "@/modules/checkout/components/forms/checkout-pickup-address-dialog";
-import { useShippingQuotationsV2Query } from "@/modules/shipping/queries/shipping-queries";
 import { shippingOptions } from "@/modules/shipping/data";
 import { GetShippingQuotationsSchema } from "@/modules/shipping/zod-schemas/shipping-zod-schemas";
 import { useMutation } from "@tanstack/react-query";
 import { getShippingQuotationsV2 } from "@/modules/shipping/api/shipping-api";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
 import CheckoutAddressFormFieldV2 from "@/modules/checkout/components/forms/checkout-address-form-field-v2";
-
-function ShippingCostResolver({
-  from,
-  to,
-  items,
-}: GetShippingQuotationsSchema) {
-  const [shippingQuotationsResult] = useShippingQuotationsV2Query({
-    from,
-    to,
-    items,
-  });
-}
+import { Address } from "@/modules/my-account/dtos/address";
+import CircularSpinner from "@/modules/shared/components/ui/circular-spinner";
+import { checkoutV2 } from "@/modules/checkout/api/checkout-api";
 
 export default function Checkout() {
   const { orderNumber } = useParams();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [shoppingCartResult] = useOneShoppingCart(orderNumber!);
   const [paymentMethodsQueryResult] = usePaymentMethods();
   const [shippingCost, setShippingCost] = useState(0);
 
   const form = useForm<CheckoutSchemaV2>({
     resolver: zodResolver(checkoutSchemaV2),
+    defaultValues: defaultCheckoutV2Values({ orderNumber: orderNumber! }),
   });
 
   const deliveryMethod = form.watch("deliveryMethod");
 
-  const getShippingQuotationsMutation = useMutation({
-    mutationFn: getShippingQuotationsV2,
-    onSuccess: (data) => {
-      const shippingQuotation = data.at(0);
+  const checkoutMutation = useMutation({
+    mutationFn: checkoutV2,
+    onSuccess: (response) => {
+      if (response.mercadoPagoPreference) {
+        window
+          .open(
+            response.mercadoPagoPreference.initPoint,
+            "_blank",
+            "noopener,noreferrer"
+          )
+          ?.focus();
+      }
 
+      navigate("/mi-cuenta/pedidos");
+    },
+    onError: (error) => {
+      console.error("[checkoutMutation]", error);
+    },
+  });
+
+  const getShippingQuotationMutation = useMutation({
+    mutationFn: (dto: GetShippingQuotationsSchema) =>
+      getShippingQuotationsV2(dto).then((data) => data.at(0) ?? null),
+    onSuccess: (shippingQuotation) => {
       if (!shippingQuotation) {
         toast({
           title: "Sin opciones de envío",
@@ -97,15 +101,63 @@ export default function Checkout() {
         return;
       }
 
-      setShippingCost(shippingQuotation.cost);
+      setShippingCost(shippingQuotation.costWithFee);
     },
     onError: (error) => {
-      console.error(error);
+      console.error("[getShippingQuotationMutation]", error);
     },
   });
 
+  function handleAddressChange(address: Address | null) {
+    if (!address) {
+      form.setValue("deliveryMethod.address", {
+        id: "",
+        street: "",
+        city: "",
+        state: "",
+        postalCode: "",
+        country: "",
+      });
+      return;
+    }
+
+    const customerAddress = {
+      id: address.id,
+      street: `${address.lineOne}${
+        address.lineTwo ? `, ${address.lineTwo}` : ""
+      }`,
+      city: address.city.name,
+      state: address.city.id,
+      postalCode: address.postalCode,
+      country: "AR",
+    };
+    form.setValue("deliveryMethod.address", customerAddress);
+    form.setValue("billingInfo.city", address.city.id);
+
+    if (deliveryMethod.type === "shipping" && shoppingCartResult.data) {
+      getShippingQuotationMutation.mutate({
+        from: {
+          street: `${shoppingCartResult.data.store.address.lineOne}${
+            shoppingCartResult.data.store.address.lineTwo
+              ? `, ${shoppingCartResult.data.store.address.lineTwo}`
+              : ""
+          }`,
+          city: shoppingCartResult.data.store.address.city.name,
+          state: shoppingCartResult.data.store.address.city.id,
+          postalCode: shoppingCartResult.data.store.address.postalCode,
+          country: "AR",
+        },
+        to: customerAddress,
+        items: shoppingCartResult.data.items.map((item) => ({
+          id: item.productId,
+          quantity: item.quantity,
+        })),
+      });
+    }
+  }
+
   const handleSubmit = form.handleSubmit((values) => {
-    console.log(values);
+    checkoutMutation.mutate(values);
   });
 
   return (
@@ -243,6 +295,15 @@ export default function Checkout() {
 
                                 if (value === "pickup") {
                                   setShippingCost(0);
+                                } else if (value === "shipping") {
+                                  form.setValue(
+                                    "deliveryMethod.carrier",
+                                    "DPD"
+                                  );
+                                  form.setValue(
+                                    "deliveryMethod.service",
+                                    "Standard"
+                                  );
                                 }
                               }}
                               defaultValue={field.value}
@@ -280,15 +341,16 @@ export default function Checkout() {
                     {deliveryMethod.type === "shipping" && (
                       <div className="space-y-3">
                         <div className="flex items-end space-x-2">
-                          {/* <CheckoutAddressFormField form={form} /> */}
                           <FormField
                             control={form.control}
-                            name="deliveryMethod.address"
+                            name="deliveryMethod.address.id"
                             render={({ field }) => (
-                              <FormItem>
+                              <FormItem className="w-full">
                                 <FormControl>
                                   <CheckoutAddressFormFieldV2
                                     defaultValue={field.value}
+                                    onValueChange={field.onChange}
+                                    onAddressChange={handleAddressChange}
                                   />
                                 </FormControl>
                                 <FormMessage />
@@ -319,35 +381,32 @@ export default function Checkout() {
                           </TooltipProvider>
                         </div>
 
-                        {deliveryMethod.addressId && (
-                          <ShippingCostResolver />
-                          // <CheckoutShippingQuotationPicker
-                          //   onSelect={(quotation) => {
-                          //     form.setValue(
-                          //       "shipping.carrier",
-                          //       quotation.carrier.id
-                          //     );
-                          //     // updateShippingCost(quotation.valueWithFee);
-                          //   }}
-                          //   quotationsParams={{
-                          //     postalCode: form.getValues(
-                          //       "shipping.addressPostalCode"
-                          //     ),
-                          //     provinceId: form.getValues(
-                          //       "shipping.addressCityId"
-                          //     ),
-                          //     items: [
-                          //       {
-                          //         productId: shoppingCart.product.id,
-                          //         manufacturingDays:
-                          //           shoppingCart.product.manufacturingDays,
-                          //         quantity: shoppingCart.quantity,
-                          //       },
-                          //     ],
-                          //     storeId: shoppingCart.storeId,
-                          //   }}
-                          // />
+                        {getShippingQuotationMutation.isPending && (
+                          <p className="flex items-center gap-2 text-[0.8rem] text-muted-foreground">
+                            Calculando costo de envio
+                            <CircularSpinner className="size-5" />
+                          </p>
                         )}
+                        {!getShippingQuotationMutation.isPending &&
+                          getShippingQuotationMutation.data && (
+                            <p className="flex items-center gap-2 text-[0.8rem] text-muted-foreground">
+                              El costo de envio es
+                              <strong className="font-semibold">
+                                {formatMoney(
+                                  getShippingQuotationMutation.data?.costWithFee
+                                )}
+                              </strong>
+                            </p>
+                          )}
+                        {!getShippingQuotationMutation.isPending &&
+                          getShippingQuotationMutation.error && (
+                            <p className="flex items-center gap-2 text-[0.8rem] text-destructive">
+                              {/* @ts-expect-error */}
+                              {getShippingQuotationMutation.error.response?.data
+                                ?.error ??
+                                "Ha ocurrido un error intente más tarde"}
+                            </p>
+                          )}
                       </div>
                     )}
 
@@ -366,7 +425,7 @@ export default function Checkout() {
                       {(data) => (
                         <FormField
                           control={form.control}
-                          name="payment.type"
+                          name="paymentMethod"
                           render={({ field }) => (
                             <FormItem>
                               <FormControl>
@@ -407,7 +466,7 @@ export default function Checkout() {
                       <Button
                         size="lg"
                         className="uppercase h-12"
-                        //   isLoading={checkoutMutation.isPending}
+                        isLoading={checkoutMutation.isPending}
                       >
                         <IoMdCart className="mr-2 text-xl" />
                         Finalizar compra
