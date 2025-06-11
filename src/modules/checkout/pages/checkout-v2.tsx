@@ -27,6 +27,8 @@ import { useForm } from "react-hook-form";
 import {
   checkoutFormSchema,
   CheckoutFormSchema,
+  CheckoutSchemaV2,
+  checkoutSchemaV2,
   defaultCheckoutValues,
 } from "@/modules/checkout/zod-schemas/checkout-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -49,33 +51,58 @@ import RadioGroupAttributeLabel from "@/modules/shared/components/forms/radio-gr
 import { useState } from "react";
 import CheckoutPickupAddressDialog from "@/modules/checkout/components/forms/checkout-pickup-address-dialog";
 import { useShippingQuotationsV2Query } from "@/modules/shipping/queries/shipping-queries";
+import { shippingOptions } from "@/modules/shipping/data";
+import { GetShippingQuotationsSchema } from "@/modules/shipping/zod-schemas/shipping-zod-schemas";
+import { useMutation } from "@tanstack/react-query";
+import { getShippingQuotationsV2 } from "@/modules/shipping/api/shipping-api";
+import { useToast } from "@/modules/shared/components/ui/use-toast";
+import CheckoutAddressFormFieldV2 from "@/modules/checkout/components/forms/checkout-address-form-field-v2";
 
-const shippingOptions = [
-  {
-    type: "shipping",
-    label: "Quiero que me lo envien",
-    icon: <FaShippingFast className="text-3xl" />,
-  },
-  {
-    type: "pickup",
-    label: "Retiro en tienda",
-    icon: <FaStore className="text-3xl" />,
-  },
-] as const;
+function ShippingCostResolver({
+  from,
+  to,
+  items,
+}: GetShippingQuotationsSchema) {
+  const [shippingQuotationsResult] = useShippingQuotationsV2Query({
+    from,
+    to,
+    items,
+  });
+}
 
 export default function Checkout() {
   const { orderNumber } = useParams();
+  const { toast } = useToast();
   const [shoppingCartResult] = useOneShoppingCart(orderNumber!);
   const [paymentMethodsQueryResult] = usePaymentMethods();
   const [shippingCost, setShippingCost] = useState(0);
 
-  const form = useForm<CheckoutFormSchema>({
-    resolver: zodResolver(checkoutFormSchema),
-    defaultValues: defaultCheckoutValues(),
+  const form = useForm<CheckoutSchemaV2>({
+    resolver: zodResolver(checkoutSchemaV2),
   });
 
-  const shippingType = form.watch("shipping.type");
-  const addressId = form.watch("shipping.addressId");
+  const deliveryMethod = form.watch("deliveryMethod");
+
+  const getShippingQuotationsMutation = useMutation({
+    mutationFn: getShippingQuotationsV2,
+    onSuccess: (data) => {
+      const shippingQuotation = data.at(0);
+
+      if (!shippingQuotation) {
+        toast({
+          title: "Sin opciones de envío",
+          description:
+            "No se encontraron opciones de envío para la ubicación seleccionada",
+        });
+        return;
+      }
+
+      setShippingCost(shippingQuotation.cost);
+    },
+    onError: (error) => {
+      console.error(error);
+    },
+  });
 
   const handleSubmit = form.handleSubmit((values) => {
     console.log(values);
@@ -109,7 +136,7 @@ export default function Checkout() {
                   <CardContent>
                     <FormField
                       control={form.control}
-                      name="email"
+                      name="billingInfo.email"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Correo electrónico</FormLabel>
@@ -141,7 +168,7 @@ export default function Checkout() {
                   <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <FormField
                       control={form.control}
-                      name="firstName"
+                      name="billingInfo.firstName"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Nombre</FormLabel>
@@ -155,7 +182,7 @@ export default function Checkout() {
 
                     <FormField
                       control={form.control}
-                      name="lastName"
+                      name="billingInfo.lastName"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Apellido</FormLabel>
@@ -169,7 +196,7 @@ export default function Checkout() {
 
                     <FormField
                       control={form.control}
-                      name="dni"
+                      name="billingInfo.dni"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>DNI o CUIL</FormLabel>
@@ -183,7 +210,7 @@ export default function Checkout() {
 
                     <FormField
                       control={form.control}
-                      name="phoneNumber"
+                      name="billingInfo.phoneNumber"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Teléfono</FormLabel>
@@ -206,7 +233,7 @@ export default function Checkout() {
 
                     <FormField
                       control={form.control}
-                      name="shipping.type"
+                      name="deliveryMethod.type"
                       render={({ field }) => (
                         <FormItem>
                           <FormControl>
@@ -250,10 +277,24 @@ export default function Checkout() {
                     />
 
                     {/* DIRECCIÓN DE ENVIO */}
-                    {shippingType === "shipping" && (
+                    {deliveryMethod.type === "shipping" && (
                       <div className="space-y-3">
                         <div className="flex items-end space-x-2">
-                          <CheckoutAddressFormField form={form} />
+                          {/* <CheckoutAddressFormField form={form} /> */}
+                          <FormField
+                            control={form.control}
+                            name="deliveryMethod.address"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormControl>
+                                  <CheckoutAddressFormFieldV2
+                                    defaultValue={field.value}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
 
                           <TooltipProvider>
                             <Tooltip>
@@ -278,38 +319,39 @@ export default function Checkout() {
                           </TooltipProvider>
                         </div>
 
-                        {addressId && (
-                          <CheckoutShippingQuotationPicker
-                            onSelect={(quotation) => {
-                              form.setValue(
-                                "shipping.carrier",
-                                quotation.carrier.id
-                              );
-                              // updateShippingCost(quotation.valueWithFee);
-                            }}
-                            quotationsParams={{
-                              postalCode: form.getValues(
-                                "shipping.addressPostalCode"
-                              ),
-                              provinceId: form.getValues(
-                                "shipping.addressCityId"
-                              ),
-                              items: [
-                                {
-                                  productId: shoppingCart.product.id,
-                                  manufacturingDays:
-                                    shoppingCart.product.manufacturingDays,
-                                  quantity: shoppingCart.quantity,
-                                },
-                              ],
-                              storeId: shoppingCart.storeId,
-                            }}
-                          />
+                        {deliveryMethod.addressId && (
+                          <ShippingCostResolver />
+                          // <CheckoutShippingQuotationPicker
+                          //   onSelect={(quotation) => {
+                          //     form.setValue(
+                          //       "shipping.carrier",
+                          //       quotation.carrier.id
+                          //     );
+                          //     // updateShippingCost(quotation.valueWithFee);
+                          //   }}
+                          //   quotationsParams={{
+                          //     postalCode: form.getValues(
+                          //       "shipping.addressPostalCode"
+                          //     ),
+                          //     provinceId: form.getValues(
+                          //       "shipping.addressCityId"
+                          //     ),
+                          //     items: [
+                          //       {
+                          //         productId: shoppingCart.product.id,
+                          //         manufacturingDays:
+                          //           shoppingCart.product.manufacturingDays,
+                          //         quantity: shoppingCart.quantity,
+                          //       },
+                          //     ],
+                          //     storeId: shoppingCart.storeId,
+                          //   }}
+                          // />
                         )}
                       </div>
                     )}
 
-                    {shippingType === "pickup" && (
+                    {deliveryMethod.type === "pickup" && (
                       <CheckoutPickupAddressDialog store={shoppingCart.store} />
                     )}
                   </CardContent>

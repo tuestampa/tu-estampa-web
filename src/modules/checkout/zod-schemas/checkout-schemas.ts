@@ -58,3 +58,41 @@ export const defaultCheckoutValues = (): CheckoutFormSchema => ({
   },
   payment: { type: "mercado_pago" },
 });
+
+export const checkoutSchemaV2 = z.object({
+  orderNumber: z.string().min(1, "Ingresa un numero de orden"),
+  billingInfo: z.object({
+    email: z.string().email("Ingresa un email válido"),
+    firstName: z
+      .string({ invalid_type_error: "Ingresa tu nombre" })
+      .min(1, "El nombre no puede estar vacío"),
+    lastName: z
+      .string({ invalid_type_error: "Ingresa tu apellido" })
+      .min(1, "El apellido no puede estar vacío"),
+    phoneNumber: z
+      .string({ invalid_type_error: "Ingresa tu teléfono" })
+      .min(1, "El teléfono no puede estar vacío"),
+    city: z.string().min(1, "Ingresa la ciudad"),
+  }),
+  paymentMethod: z.enum(["mercado_pago"]),
+  deliveryMethod: z.discriminatedUnion("type", [
+    z.object({ type: z.literal("pickup") }),
+    z.object({
+      type: z.literal("shipping"),
+      address: z.object({
+        street: z.string().min(1, "Ingresa la calle"),
+        city: z.string().min(1, "Ingresa la ciudad"),
+        state: z.string().min(1, "Ingresa el estado"),
+        postalCode: z
+          .string()
+          .min(1, "Ingresa el codigo postal")
+          .max(10, "El codigo postal no puede tener mas de 10 caracteres"),
+        country: z.string().min(1, "Ingresa el pais"),
+      }),
+      carrier: z.string().min(1, "Ingresa el carrier"),
+      service: z.string().min(1, "Ingresa el servicio"),
+    }),
+  ]),
+});
+
+export type CheckoutSchemaV2 = z.infer<typeof checkoutSchemaV2>;
