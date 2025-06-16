@@ -112,24 +112,22 @@ export default function Checkout() {
     if (!address) {
       form.setValue("deliveryMethod.address", {
         id: "",
-        street: "",
+        lineOne: "",
+        lineTwo: "",
         city: "",
-        state: "",
+        countryId: "",
         postalCode: "",
-        country: "",
       });
       return;
     }
 
     const customerAddress = {
       id: address.id,
-      street: `${address.lineOne}${
-        address.lineTwo ? `, ${address.lineTwo}` : ""
-      }`,
-      city: address.city.name,
-      state: address.city.id,
+      lineOne: address.lineOne,
+      lineTwo: address.lineTwo,
+      city: address.city.id,
       postalCode: address.postalCode,
-      country: "AR",
+      countryId: "AR",
     };
     form.setValue("deliveryMethod.address", customerAddress);
     form.setValue("billingInfo.city", address.city.id);
@@ -147,7 +145,15 @@ export default function Checkout() {
           postalCode: shoppingCartResult.data.store.address.postalCode,
           country: "AR",
         },
-        to: customerAddress,
+        to: {
+          street: `${address.lineOne}${
+            address.lineTwo ? `, ${address.lineTwo}` : ""
+          }`,
+          city: address.city.name,
+          state: address.city.id,
+          postalCode: address.postalCode,
+          country: "AR",
+        },
         items: shoppingCartResult.data.items.map((item) => ({
           id: item.productId,
           quantity: item.quantity,

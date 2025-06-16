@@ -83,15 +83,26 @@ export const checkoutSchemaV2 = z.object({
     z.object({
       type: z.literal("shipping"),
       address: z.object({
-        id: z.string().uuid(),
-        street: z.string().min(1, "Ingresa la calle"),
-        city: z.string().min(1, "Ingresa la ciudad"),
-        state: z.string().min(1, "Ingresa el estado"),
+        id: z.string().uuid("Selecciona la dirección de envió"),
+        lineOne: z
+          .string()
+          .min(1, "La dirección es requerida")
+          .max(255, "El máximo de caracteres es 255"),
+        lineTwo: z
+          .string()
+          .min(1, "La dirección 2 no puede estar vacia")
+          .max(255, "El máximo de caracteres es 255")
+          .nullable()
+          .default(null),
+        city: z
+          .string()
+          .min(1, "La ciudad no puede estar vacía")
+          .max(150, "El máximo de caracteres es 150"),
+        countryId: z.string(),
         postalCode: z
           .string()
-          .min(1, "Ingresa el codigo postal")
-          .max(10, "El codigo postal no puede tener mas de 10 caracteres"),
-        country: z.string().min(1, "Ingresa el pais"),
+          .min(1, "El código postal no puede estar vacío")
+          .max(10, "El máximo de caracteres es 10"),
       }),
       carrier: z.string().min(1, "Ingresa el carrier"),
       service: z.string().min(1, "Ingresa el servicio"),
@@ -117,11 +128,11 @@ export const defaultCheckoutV2Values = (
     type: "shipping",
     address: {
       id: "",
-      street: "",
+      lineOne: "",
+      lineTwo: "",
       city: "",
-      state: "",
+      countryId: "",
       postalCode: "",
-      country: "",
     },
     carrier: "DPD",
     service: "Standard",
