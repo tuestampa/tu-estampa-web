@@ -10,6 +10,7 @@ import { Checkbox } from "@/modules/shared/components/ui/checkbox";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -273,8 +274,11 @@ export default function Checkout() {
                         <FormItem>
                           <FormLabel>Teléfono</FormLabel>
                           <FormControl>
-                            <Input {...field} />
+                            <Input type="number" {...field} />
                           </FormControl>
+                          <FormDescription>
+                            Sin prefijo del pais y solo numeros
+                          </FormDescription>
                           <FormMessage />
                         </FormItem>
                       )}
