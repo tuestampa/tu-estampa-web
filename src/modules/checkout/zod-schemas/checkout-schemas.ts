@@ -121,7 +121,7 @@ export const defaultCheckoutV2Values = (
     firstName: "",
     lastName: "",
     dni: "",
-    phoneNumber: "",
+    phoneNumber: "" as unknown as number,
     city: "",
   },
   paymentMethod: "mercado_pago",
