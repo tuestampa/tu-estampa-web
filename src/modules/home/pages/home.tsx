@@ -90,19 +90,19 @@ const Home = () => {
                 id: "1e3776c4-fa0b-415a-bb63-3496b5de463b",
                 name: "Mochilas",
                 image:
-                  "https://admin-api.tuestampa.com/categories-ads/b35383ff-fb45-4737-87a8-174e765ed6df.webp",
+                  "https://admin-api.tuestampa.com/categories-ads/46a44985-1f7e-42fb-a76c-21ae0d0a6a15.webp",
               },
               {
                 id: "98ceea20-d05a-4ad0-9cb8-ca8ad097ff3d",
                 name: "Paraguas",
                 image:
-                  "https://admin-api.tuestampa.com/categories-ads/bef40a06-ef8c-4da4-a30c-29c8e267262a.webp",
+                  "https://admin-api.tuestampa.com/categories-ads/0c59ab12-1c2b-4246-9163-df22966ad31c.webp",
               },
               {
                 id: "439213ab-41a2-4f8d-83f5-2e69b8ecfdbe",
                 name: "Bolsas",
                 image:
-                  "https://admin-api.tuestampa.com/categories-ads/317c2faf-d33c-4d24-951a-ca1bffe08df0.webp",
+                  "https://admin-api.tuestampa.com/categories-ads/0dc0ad79-0c31-4828-96e9-8af2ff148dff.webp",
               },
             ]}
           />
