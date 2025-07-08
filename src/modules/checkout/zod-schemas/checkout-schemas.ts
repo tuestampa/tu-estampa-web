@@ -72,7 +72,10 @@ export const checkoutSchemaV2 = z.object({
     phoneNumber: z
       .string({ invalid_type_error: "Ingresa tu teléfono" })
       .min(6, "El teléfono debe tener al menos 6 caracteres")
-      .pipe(z.number({ invalid_type_error: "Ingresa tu teléfono" }).int()),
+      .pipe(
+        z.coerce.number({ invalid_type_error: "Ingresa tu teléfono" }).int()
+      )
+      .transform((value) => value.toString()),
     dni: z
       .string({ invalid_type_error: "Ingresa tu dni o cuid" })
       .min(1, "El dni no puede estar vacío"),
@@ -121,7 +124,7 @@ export const defaultCheckoutV2Values = (
     firstName: "",
     lastName: "",
     dni: "",
-    phoneNumber: "" as unknown as number,
+    phoneNumber: "",
     city: "",
   },
   paymentMethod: "mercado_pago",
