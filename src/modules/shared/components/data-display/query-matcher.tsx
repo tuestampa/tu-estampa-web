@@ -1,9 +1,8 @@
-import { P, match } from "ts-pattern";
 import LoadingSurface from "../ui/loading-surface";
 import { Button } from "../ui/button";
 import { ReloadIcon } from "@radix-ui/react-icons";
 import { UseQueryResult } from "@tanstack/react-query";
-import { cn } from "../../lib";
+import { cn, exhaustiveSwitch } from "../../lib";
 
 export interface QueryMatcherProps<T> {
   queryResult: UseQueryResult<T>;
@@ -45,23 +44,22 @@ const QueryMatcher = <T,>({
   loadingFallback = <LoadingSurface className="h-56" />,
   errorFallback = (props) => <ErrorFallback {...props} />,
 }: QueryMatcherProps<T>) => {
-  return match(queryResult)
-    .with({ status: "pending" }, () => loadingFallback)
-    .with(
-      {
-        status: "error",
-        refetch: P.select("refetch"),
-        error: P.select("error"),
-      },
-      ({ refetch, error }) =>
-        typeof errorFallback === "function"
-          ? errorFallback({ refetch, error })
-          : errorFallback
-    )
-    .with({ status: "success", data: P.select() }, (data) =>
-      children(data as T)
-    )
-    .exhaustive();
+  switch (queryResult.status) {
+    case "pending":
+      return loadingFallback;
+    case "error":
+      console.error("[QueryMatcher] ", queryResult.error);
+      return typeof errorFallback === "function"
+        ? errorFallback({
+            refetch: queryResult.refetch,
+            error: queryResult.error,
+          })
+        : errorFallback;
+    case "success":
+      return children(queryResult.data as T);
+    default:
+      exhaustiveSwitch(queryResult);
+  }
 };
 
 export default QueryMatcher;

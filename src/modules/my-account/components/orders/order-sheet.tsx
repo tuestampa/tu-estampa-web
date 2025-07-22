@@ -112,7 +112,7 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                         .with({ type: "shipping" }, () => (
                           <p>
                             <Link
-                              to={`/mi-cuenta/mis-envios?${order.shipping.id}`}
+                              to={`/mi-cuenta/mis-envios?id=${order.shipping.id}`}
                               className="text-primary"
                             >
                               Ir al envio

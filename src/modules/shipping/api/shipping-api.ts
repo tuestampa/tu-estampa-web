@@ -4,10 +4,12 @@ import {
   Shipping,
   ShippingDetails,
   ShippingMethod,
+  ShippingQuotationV2Dto,
   ShippingResponse,
 } from "../dtos/shipping-dtos";
 import { OkResponse } from "@/modules/shared/dtos/ok-response";
 import {
+  GetShippingQuotationsSchema,
   QuotePickupCostSchema,
   QuoteShippingCostSchema,
 } from "../zod-schemas/shipping-zod-schemas";
@@ -32,6 +34,17 @@ export async function getShippingQuotations(params: QuoteShippingCostSchema) {
         type: "shipping" satisfies ShippingResponse["type"],
       },
     }
+  );
+
+  return data.data;
+}
+
+export async function getShippingQuotationsV2(
+  dto: GetShippingQuotationsSchema
+) {
+  const { data } = await axios.post<OkResponse<ShippingQuotationV2Dto[]>>(
+    "/v2/shipping/quotations",
+    dto
   );
 
   return data.data;

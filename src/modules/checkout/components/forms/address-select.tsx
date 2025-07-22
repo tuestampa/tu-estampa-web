@@ -16,7 +16,7 @@ AddressSelectContent.displayName = "AddressSelectContent";
 
 const AddressSelectTrigger = ({ address }: { address?: Address }) => {
   return (
-    <SelectTrigger>
+    <SelectTrigger className="text-left">
       {match(address)
         .with(P.nonNullable, (address) => <span>{address.name}</span>)
         .otherwise(() => (
