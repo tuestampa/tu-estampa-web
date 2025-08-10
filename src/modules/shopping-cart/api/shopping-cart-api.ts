@@ -55,3 +55,13 @@ export async function getOneShoppingCart(
     })),
   };
 }
+
+export async function getActiveShoppingCartId() {
+  const { data } = await axios.get("/v1/orders/shopping-carts/active");
+
+  const parsed = okResponse(
+    shoppingCartDto.pick({ id: true, orderNumber: true })
+  ).parse(data).data;
+
+  return parsed;
+}
