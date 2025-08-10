@@ -32,7 +32,7 @@ import {
 import LoadingInput from "@/modules/shared/components/forms/loading-field";
 import LoadingInputError from "@/modules/shared/components/forms/loading-field-error";
 import { useNavigate } from "react-router-dom";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createShippingCart } from "@/modules/shopping-cart/api/shopping-cart-api";
 import { exhaustiveSwitch } from "@/modules/shared/lib";
 import { AxiosError } from "axios";
@@ -49,6 +49,7 @@ const ProductCustomizationModal = ({
   isOpen,
   onOpenChange,
 }: ProductCustomizationModalProps) => {
+  const queryClient = useQueryClient();
   const [logoPositionsQueryResult] = useLogoPositionsQuery();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -56,6 +57,7 @@ const ProductCustomizationModal = ({
   const createShippingCartMutation = useMutation({
     mutationFn: createShippingCart,
     onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["shopping-carts"] });
       navigate(`/${data.orderNumber}/checkout`);
     },
     onError: (error) => {
