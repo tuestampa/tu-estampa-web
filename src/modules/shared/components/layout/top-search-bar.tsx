@@ -16,7 +16,8 @@ import { useState } from "react";
 import { useToast } from "../ui/use-toast";
 import { useMediaQuery } from "@/modules/shared/hooks/use-media-query";
 import { FaCircleUser } from "react-icons/fa6";
-import ShoppingCartLink from "@/modules/shopping-cart/components/shopping-card-link";
+import ShoppingCartLink from "@/modules/shopping-cart/components/shopping-cart-link";
+import FavoritesLink from "@/modules/shared/components/layout/favorites-link";
 
 const TopSearchBarInput = () => {
   const { toast } = useToast();
@@ -72,6 +73,8 @@ const TopSearchBar = () => {
             <ShoppingCartLink />
 
             <Notifications />
+
+            <FavoritesLink />
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

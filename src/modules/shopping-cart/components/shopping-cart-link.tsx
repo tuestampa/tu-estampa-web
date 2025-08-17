@@ -25,6 +25,7 @@ export default function ShoppingCartLink() {
               ? `/${shoppingCart.orderNumber}/checkout`
               : "/carrito-vacio"
           }
+          title="Ir al carrito"
         >
           <IoMdCart className="text-primary text-xl sm:text-2xl" />
         </Link>
