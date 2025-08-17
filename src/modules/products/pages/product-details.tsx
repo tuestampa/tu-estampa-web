@@ -31,6 +31,7 @@ import { IoMdCart } from "react-icons/io";
 import { toast } from "@/modules/shared/components/ui/use-toast";
 import {
   getLowestPriceForQuantity,
+  getProductMinQuantity,
   slugify,
   sortPriceListByQuantity,
 } from "@/modules/shared/lib";
@@ -63,7 +64,9 @@ const ProductDetails = () => {
 
       storeVisitedProduct(data);
 
+      const minQuantity = getProductMinQuantity(data.prices);
       form.setValue("storeId", data.store.id);
+      form.setValue("quantity", minQuantity);
 
       if (data.type === "simple") {
         form.setValue("product", {
@@ -140,10 +143,18 @@ const ProductDetails = () => {
       queryResult={productDetailsQueryResult}
       loadingFallback={<ProductDetailsSkeleton />}
     >
-      {(product) =>
-        product === null ? (
-          <NotFound />
-        ) : (
+      {(product) => {
+        if (product === null) {
+          return <NotFound />;
+        }
+
+        const priceWithMinQuantity = sortPriceListByQuantity(
+          product.prices,
+          "asc"
+        )[0];
+        const minQuantity = priceWithMinQuantity.quantity;
+
+        return (
           <div className="container mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* IMAGES */}
@@ -321,6 +332,7 @@ const ProductDetails = () => {
                         name="quantity"
                         render={({ field }) => (
                           <QuantityInput
+                            minQuantity={minQuantity}
                             value={field.value}
                             onValueChange={(quantity) => {
                               field.onChange(quantity);
@@ -355,11 +367,6 @@ const ProductDetails = () => {
                       size="lg"
                       className="uppercase h-12"
                       onClick={() => {
-                        const priceWithMinQuantity = sortPriceListByQuantity(
-                          product.prices,
-                          "asc"
-                        )[0];
-
                         if (quantity < priceWithMinQuantity.quantity) {
                           return toast({
                             title: "Continuar con la compra",
@@ -393,8 +400,8 @@ const ProductDetails = () => {
               <ProductDetailsQuestions productId={product.id} />
             </div>
           </div>
-        )
-      }
+        );
+      }}
     </QueryMatcher>
   );
 };

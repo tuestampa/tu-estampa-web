@@ -171,6 +171,11 @@ export function getLowestPriceForQuantity(
   return matchedPrice ?? null;
 }
 
+export function getProductMinQuantity(prices: ProductDetail["prices"]): number {
+  const matchedPrice = sortPriceListByQuantity(prices, "asc")[0];
+  return matchedPrice ? matchedPrice.quantity : 1;
+}
+
 export function orderByToSort(orderBy: OrderBy) {
   return match(orderBy)
     .returnType<Sort>()
