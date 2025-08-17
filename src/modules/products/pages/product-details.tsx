@@ -41,6 +41,12 @@ import { match, P } from "ts-pattern";
 import { storeVisitedProduct } from "@/modules/products/util/visited-products-storage";
 import NotFound from "@/modules/shared/pages/not-found";
 import ProductDetailsSkeleton from "@/modules/products/components/ui/product-details-skeleton";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/modules/shared/components/ui/popover";
+import { InfoCircledIcon } from "@radix-ui/react-icons";
 
 const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
   <p className="text-sm font-semibold">{title}</p>
@@ -300,8 +306,21 @@ const ProductDetails = () => {
                                   id={item.id}
                                   className="peer sr-only"
                                 />
-                                <RadioGroupButtonLabel htmlFor={item.id}>
-                                  {item.name}
+                                <RadioGroupButtonLabel
+                                  htmlFor={item.id}
+                                  className="space-x-2"
+                                >
+                                  <span>{item.name}</span>
+                                  {item.description && (
+                                    <Popover>
+                                      <PopoverTrigger>
+                                        <InfoCircledIcon className="size-4" />
+                                      </PopoverTrigger>
+                                      <PopoverContent>
+                                        <p>{item.description}</p>
+                                      </PopoverContent>
+                                    </Popover>
+                                  )}
                                 </RadioGroupButtonLabel>
                               </div>
                             ))}
