@@ -89,6 +89,7 @@ export default function Checkout() {
     onError: (error) => {
       if (!isAxiosError(error) || !error.response) {
         toast({
+          variant: "destructive",
           title: "Error en el checkout",
           description:
             "Ocurrió un error al procesar el checkout. Intenta de nuevo más tarde.",
@@ -98,6 +99,7 @@ export default function Checkout() {
 
       if (error.response.status === 404) {
         toast({
+          variant: "destructive",
           title: "Error en el checkout",
           description: "El carrito de compras no existe o ha expirado.",
         });
@@ -109,6 +111,7 @@ export default function Checkout() {
           if (!isArray(errors) || errors.length === 0) continue;
 
           toast({
+            variant: "destructive",
             title: "Error en el checkout",
             description: errors[0],
           });
@@ -117,6 +120,7 @@ export default function Checkout() {
       }
 
       toast({
+        variant: "destructive",
         title: "Error en el checkout",
         description:
           "Ocurrió un error al procesar el checkout. Intenta de nuevo más tarde.",
