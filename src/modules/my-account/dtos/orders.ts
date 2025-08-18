@@ -78,6 +78,7 @@ export interface OrderDetails {
       id: string;
       name: string;
     };
+    notes: string | null;
   }[];
   shipping: {
     id: string;
