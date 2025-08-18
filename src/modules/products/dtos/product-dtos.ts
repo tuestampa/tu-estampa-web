@@ -73,6 +73,10 @@ export type ProductDetail = {
     name: string;
     description: string | null;
   }[];
+  logoPositions: {
+    id: string;
+    name: string;
+  }[];
   discount: Discount | null;
   store: {
     id: string;

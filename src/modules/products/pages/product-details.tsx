@@ -411,6 +411,7 @@ const ProductDetails = () => {
                     </Button>
 
                     <ProductCustomizationModal
+                      positions={product.logoPositions}
                       form={form}
                       isOpen={isOpen}
                       onOpenChange={(isOpen) => {

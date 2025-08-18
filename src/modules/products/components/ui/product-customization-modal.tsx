@@ -16,8 +16,6 @@ import {
   SelectValue,
 } from "@/modules/shared/components/ui/select";
 import { IoMdCart } from "react-icons/io";
-import { useLogoPositionsQuery } from "../../queries/product-queries";
-import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { UseFormReturn } from "react-hook-form";
 import {
   CreateShoppingCartSchema,
@@ -29,8 +27,6 @@ import {
   FormItem,
   FormMessage,
 } from "@/modules/shared/components/ui/form";
-import LoadingInput from "@/modules/shared/components/forms/loading-field";
-import LoadingInputError from "@/modules/shared/components/forms/loading-field-error";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createShippingCart } from "@/modules/shopping-cart/api/shopping-cart-api";
@@ -42,15 +38,16 @@ export interface ProductCustomizationModalProps {
   form: UseFormReturn<ShoppingCartSchema>;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  positions: { id: string; name: string }[];
 }
 
 const ProductCustomizationModal = ({
   form,
   isOpen,
   onOpenChange,
+  positions,
 }: ProductCustomizationModalProps) => {
   const queryClient = useQueryClient();
-  const [logoPositionsQueryResult] = useLogoPositionsQuery();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -153,29 +150,21 @@ const ProductCustomizationModal = ({
             render={({ field }) => (
               <FormItem>
                 <FormControl>
-                  <QueryMatcher
-                    queryResult={logoPositionsQueryResult}
-                    loadingFallback={<LoadingInput />}
-                    errorFallback={(props) => <LoadingInputError {...props} />}
+                  <Select
+                    defaultValue={field.value}
+                    onValueChange={field.onChange}
                   >
-                    {({ results: positions }) => (
-                      <Select
-                        defaultValue={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Posición del logo" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {positions.map((position) => (
-                            <SelectItem key={position.id} value={position.id}>
-                              {position.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  </QueryMatcher>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Posición del logo" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {positions.map((position) => (
+                        <SelectItem key={position.id} value={position.id}>
+                          {position.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </FormControl>
                 <FormMessage />
               </FormItem>
