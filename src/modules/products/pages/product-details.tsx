@@ -130,7 +130,7 @@ const ProductDetails = () => {
 
       if (quantity > stock) {
         toast({
-          title: "Continuar con la compra",
+          title: "Personalizar mi producto",
           description: `Solo hay ${stock} unidades en stock, selecciona una cantidad menor.`,
           className: "bg-red-500 text-white",
         });
@@ -144,7 +144,7 @@ const ProductDetails = () => {
       )
     ) {
       toast({
-        title: "Continuar con la compra",
+        title: "Personalizar mi producto",
         description:
           "Selecciona los atributos (talla, color, etc) del producto.",
         className: "bg-red-500 text-white",
@@ -397,7 +397,7 @@ const ProductDetails = () => {
                       onClick={() => {
                         if (quantity < priceWithMinQuantity.quantity) {
                           return toast({
-                            title: "Continuar con la compra",
+                            title: "Personalizar mi producto",
                             description: `La cantidad mínima es ${priceWithMinQuantity.quantity} unidades.`,
                             className: "bg-red-500 text-white",
                           });
@@ -407,7 +407,7 @@ const ProductDetails = () => {
                       }}
                     >
                       <IoMdCart className="mr-2 text-xl" />
-                      Continuar con la compra
+                      Personalizar mi producto
                     </Button>
 
                     <ProductCustomizationModal
