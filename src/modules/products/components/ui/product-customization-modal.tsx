@@ -23,6 +23,7 @@ import {
 } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
 import {
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -134,7 +135,7 @@ const ProductCustomizationModal = ({
               control={form.control}
               name="customization.logo"
               render={({ field }) => (
-                <FormItem className="w-full max-w-52">
+                <FormItem className="flex flex-col items-center">
                   <FormControl>
                     <ImageFormField
                       className="max-w-52"
@@ -142,6 +143,10 @@ const ProductCustomizationModal = ({
                       {...field}
                     />
                   </FormControl>
+                  <FormDescription>
+                    El tamaño máximo es de 5MB y los formatos permitidos son:
+                    .jpg, .jpeg, .png
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

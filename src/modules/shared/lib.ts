@@ -63,6 +63,7 @@ export function formatDistanceEs(date: string | number | Date) {
 }
 
 export const THREE_MB_SIZE = 1024 * 1024 * 3; // 3MB
+export const FIVE_MB_SIZE = 1024 * 1024 * 5; // 5MB
 
 export const FORM_ACCEPTED_IMAGE_TYPES = [
   "image/jpeg",
