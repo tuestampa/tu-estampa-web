@@ -23,6 +23,9 @@ export async function createShippingCart(data: CreateShoppingCartSchema) {
       `items[${index}][printingTechniqueId]`,
       item.printingTechniqueId
     );
+    if (item.notes) {
+      formData.set(`items[${index}][notes]`, item.notes);
+    }
 
     formData.append("logos", item.logo);
   }

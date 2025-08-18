@@ -115,6 +115,7 @@ export const shoppingCartSchema = z.object({
     logoPosition: z
       .string({ invalid_type_error: "Selecciona la posición del logo" })
       .uuid("Selecciona la posición del logo"),
+    notes: z.string().max(500, "Máximo 500 caracteres").optional(),
   }),
   shippingCost: z.number().min(0, "Ingresa el costo de envio"),
   storeId: z.string().uuid("Ingresa un id válido"),
@@ -171,6 +172,7 @@ export const createShoppingCartSchema = z.object({
           printingTechniqueId: z
             .string()
             .uuid("Ingresa un id técnica de impresión válida"),
+          notes: z.string().max(500, "Máximo 500 caracteres").optional(),
         })
         .and(
           z.discriminatedUnion("type", [

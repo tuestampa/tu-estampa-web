@@ -25,6 +25,7 @@ import {
   FormControl,
   FormField,
   FormItem,
+  FormLabel,
   FormMessage,
 } from "@/modules/shared/components/ui/form";
 import { useNavigate } from "react-router-dom";
@@ -33,6 +34,7 @@ import { createShippingCart } from "@/modules/shopping-cart/api/shopping-cart-ap
 import { exhaustiveSwitch } from "@/modules/shared/lib";
 import { AxiosError } from "axios";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
+import { Textarea } from "@/modules/shared/components/ui/text-area";
 
 export interface ProductCustomizationModalProps {
   form: UseFormReturn<ShoppingCartSchema>;
@@ -94,6 +96,7 @@ const ProductCustomizationModal = ({
           logo: values.customization.logo,
           logoPosition: values.customization.logoPosition,
           printingTechniqueId: values.printingTechnique,
+          notes: values.customization.notes,
         };
         break;
       case "variable":
@@ -104,6 +107,7 @@ const ProductCustomizationModal = ({
           logo: values.customization.logo,
           logoPosition: values.customization.logoPosition,
           printingTechniqueId: values.printingTechnique,
+          notes: values.customization.notes,
           variantIndex: values.product.variant.index,
         };
         break;
@@ -119,7 +123,7 @@ const ProductCustomizationModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Logotipo</DialogTitle>
           <DialogDescription>Sube tu logotipo personalizado</DialogDescription>
@@ -149,13 +153,14 @@ const ProductCustomizationModal = ({
             name="customization.logoPosition"
             render={({ field }) => (
               <FormItem>
+                <FormLabel>Posición del logo</FormLabel>
                 <FormControl>
                   <Select
                     defaultValue={field.value}
                     onValueChange={field.onChange}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Posición del logo" />
+                      <SelectValue placeholder="Selecciona una posición" />
                     </SelectTrigger>
                     <SelectContent>
                       {positions.map((position) => (
@@ -165,6 +170,20 @@ const ProductCustomizationModal = ({
                       ))}
                     </SelectContent>
                   </Select>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="customization.notes"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Notas sobre la personalización (opcional)</FormLabel>
+                <FormControl>
+                  <Textarea {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
