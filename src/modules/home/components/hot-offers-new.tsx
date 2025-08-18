@@ -15,11 +15,11 @@ export default function HotOffersGrid({
 
   return (
     <div className="container">
-      <div className="bg-orange-500 p-3 md:p-4 rounded-lg">
+      <div className="bg-secondary p-3 md:p-4 rounded-lg">
         {/* Desktop Layout */}
         <div className="hidden md:grid grid-cols-4 gap-4">
           {/* Featured Product - Takes up full height on the left */}
-          <Card className="col-span-2 row-span-2 flex flex-col border border-orange-500 p-3">
+          <Card className="col-span-2 row-span-2 flex flex-col border border-secondary p-3">
             <img
               src={firstDiscount.image || "/placeholder.svg"}
               alt={firstDiscount.name}
@@ -27,12 +27,12 @@ export default function HotOffersGrid({
             />
             <h3 className="text-lg mb-2">{firstDiscount.name}</h3>
             <div className="flex flex-col gap-1">
-              <p className="text-2xl font-bold text-orange-500">
+              <p className="text-2xl font-bold text-secondary">
                 {formatMoney(firstDiscount.discountPrice)}
               </p>
             </div>
             <Link to={`/producto/${firstDiscount.id}`}>
-              <Button className="mt-4 bg-orange-500 hover:bg-orange-600 px-10">
+              <Button className="mt-4 px-10" variant="secondary">
                 Comprar
               </Button>
             </Link>
@@ -47,11 +47,11 @@ export default function HotOffersGrid({
                 className="w-full aspect-square object-contain"
               />
               <h3 className="text-sm my-2 line-clamp-2">{product.name}</h3>
-              <p className="text-lg font-bold text-orange-500">
+              <p className="text-lg font-bold text-secondary">
                 {formatMoney(product.discountPrice)}
               </p>
               <Link to={`/producto/${product.id}`}>
-                <Button className="px-10 mt-2 bg-orange-500 hover:bg-orange-600">
+                <Button className="px-10 mt-2" variant="secondary">
                   Comprar
                 </Button>
               </Link>
@@ -74,10 +74,10 @@ export default function HotOffersGrid({
                 <h3 className="text-sm my-2 line-clamp-2">
                   {product.name} {product.name}
                 </h3>
-                <p className="text-lg font-bold text-orange-500">
+                <p className="text-lg font-bold text-secondary">
                   {formatMoney(product.discountPrice)}
                 </p>
-                <Button className="w-full mt-2 bg-orange-500 hover:bg-orange-600">
+                <Button className="w-full mt-2 bg-secondary hover:bg-orange-600">
                   Comprar
                 </Button>
               </div>

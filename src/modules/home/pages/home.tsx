@@ -110,11 +110,9 @@ const Home = () => {
           {/* SubCategorias */}
           <CategoryList />
 
-          {/* Ofertas Picantes */}
+          {/* Best sellers */}
           <div className="container my-4 md:mt-8">
-            <p className="font-bold text-2xl text-gray-900">
-              Ofertas Picantes 🔥
-            </p>
+            <p className="font-bold text-2xl text-gray-900">Best sellers 🔥</p>
           </div>
           <HotOffersGrid productDiscounts={productDiscounts} />
         </>
