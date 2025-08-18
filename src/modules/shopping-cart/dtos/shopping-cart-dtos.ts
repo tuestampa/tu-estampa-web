@@ -29,6 +29,10 @@ export const shoppingCartDto = z.object({
         id: z.string(),
         name: z.string(),
       }),
+      logoPosition: z.object({
+        id: z.string(),
+        name: z.string(),
+      }),
     })
   ),
   store: z.object({

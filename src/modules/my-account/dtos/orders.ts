@@ -74,6 +74,10 @@ export interface OrderDetails {
       id: string;
       name: string;
     };
+    logoPosition: {
+      id: string;
+      name: string;
+    };
   }[];
   shipping: {
     id: string;

@@ -523,8 +523,12 @@ export default function Checkout() {
                         </p>
                       ))}
                       <p>Diseño Elegido</p>
+
                       <img src={item.logo} alt="" className="max-w-48" />
-                      <p>Técnica: Impresión DGT</p>
+
+                      <p>Técnica: {item.printingTechnique.name}</p>
+                      <p>Posición del logo: {item.logoPosition.name}</p>
+
                       <p>
                         Tiempo de fabricación: {item.manufacturingDays} días de
                         fabricación

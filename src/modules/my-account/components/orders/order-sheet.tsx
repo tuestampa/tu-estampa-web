@@ -190,6 +190,9 @@ const OrderSheet = ({ open, onOpenChange, orderId }: OrderSheetProps) => {
                         <p className="italic">
                           Técnica: {item.printingTechnique.name}
                         </p>
+                        <p className="italic">
+                          Posición del logo: {item.logoPosition.name}
+                        </p>
                       </div>
                       <span className="text-ellipsis text-center">
                         {item.quantity} u. &times;{" "}
