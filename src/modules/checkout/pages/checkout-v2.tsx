@@ -529,10 +529,9 @@ export default function Checkout() {
                       <p>Técnica: {item.printingTechnique.name}</p>
                       <p>Posición del logo: {item.logoPosition.name}</p>
 
-                      <p>
-                        Tiempo de fabricación: {item.manufacturingDays} días de
-                        fabricación
-                      </p>
+                      <p>{item.manufacturingDays} días de fabricación</p>
+
+                      {item.notes && <p>Notas: {item.notes}</p>}
                     </div>
                     <img
                       src={item.productImage}
