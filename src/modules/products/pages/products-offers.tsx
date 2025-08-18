@@ -4,7 +4,7 @@ import ProductOrderViewTypePicker, {
   OrderBy,
 } from "../components/ui/product-order-view-type-picker";
 import { cn, orderByToSort } from "@/modules/shared/lib";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { useProductsQuery } from "../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import Pagination from "@/modules/shared/components/data-display/pagination";
@@ -13,16 +13,21 @@ import { StrictCriteria } from "@/modules/shared/util/criteria";
 import { ProductFilterOption } from "../dtos/product-dtos";
 import ProductFilterBadgeList from "../components/ui/product-filter-badge-list";
 import LoadingGrid from "@/modules/shared/components/ui/loading-grid";
+import { parseAsJson, useQueryState } from "nuqs";
+import { strictCriteriaSchema } from "@/modules/shared/zod-schemas/criteria-schemas";
 
 const ProductsOffers = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
 
-  const [criteria, setCriteria] = useState<StrictCriteria>({
-    size: 12,
-    page: 1,
-    sorts: [{ field: "createdAt", direction: "desc" }],
-    filters: [{ field: "hasDiscount", operator: "=", value: true }],
-  });
+  const [criteria, setCriteria] = useQueryState(
+    "criteria",
+    parseAsJson(strictCriteriaSchema.parse).withDefault({
+      size: 12,
+      page: 1,
+      sorts: [{ field: "createdAt", direction: "desc" }],
+      filters: [{ field: "hasDiscount", operator: "=", value: "true" }],
+    })
+  );
 
   const [productsQueryResult, productsQueryKey] = useProductsQuery({
     criteria,
