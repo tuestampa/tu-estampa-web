@@ -74,14 +74,22 @@ const ProductDetails = () => {
       form.setValue("storeId", data.store.id);
       form.setValue("quantity", minQuantity);
 
+      const lowestPriceForQuantity = getLowestPriceForQuantity(
+        data.prices,
+        minQuantity
+      );
+
+      const discountPrice = lowestPriceForQuantity?.price ?? null;
+      const manufacturingDays = lowestPriceForQuantity?.manufacturingDays ?? 0;
+
       if (data.type === "simple") {
         form.setValue("product", {
           id: data.id,
           name: data.name,
           image: data.images[0],
           price: data.basePrice.price,
-          discountPrice: null,
-          manufacturingDays: 0,
+          discountPrice,
+          manufacturingDays,
           type: "simple",
           stock: data.stock,
         });
@@ -91,8 +99,8 @@ const ProductDetails = () => {
           name: data.name,
           image: data.images[0],
           price: data.basePrice.price,
-          discountPrice: null,
-          manufacturingDays: 0,
+          discountPrice,
+          manufacturingDays,
           type: "variable",
           options: new Map(),
           variant: {} as unknown as any,
