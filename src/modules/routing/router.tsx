@@ -48,7 +48,7 @@ export const router = createBrowserRouter(
         <Route path="/envios" element={<ShippingInfo />} />
         <Route path="/ofertas" element={<ProductsOffers />} />
         <Route path="/comprar" element={<Products />} />
-        <Route path="/comprar/:name/:categoryId" element={<Products />} />
+        <Route path="/comprar/:name" element={<Products />} />
         <Route path="/producto/:id" element={<ProductDetails />} />
         <Route
           path=":orderNumber/checkout"

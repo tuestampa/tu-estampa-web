@@ -18,6 +18,7 @@ import { useMediaQuery } from "@/modules/shared/hooks/use-media-query";
 import { FaCircleUser } from "react-icons/fa6";
 import ShoppingCartLink from "@/modules/shopping-cart/components/shopping-cart-link";
 import FavoritesLink from "@/modules/shared/components/layout/favorites-link";
+import { makeEncodedStrictCriteria } from "@/modules/shared/util/criteria";
 
 const TopSearchBarInput = () => {
   const { toast } = useToast();
@@ -37,7 +38,11 @@ const TopSearchBarInput = () => {
 
     setSearch("");
 
-    navigate(`/comprar?search=${encodeURIComponent(search)}`);
+    navigate(
+      `/comprar?criteria=${makeEncodedStrictCriteria({
+        filters: [{ field: "search", operator: "contains", value: search }],
+      })}`
+    );
   };
 
   return (

@@ -24,6 +24,26 @@ const ProductFilterBadgeList = ({
       <div className="flex gap-2 px-4 md:px-0">
         {filters
           .map((filter, i) => {
+            if (filter.field === "search") {
+              return (
+                <Badge
+                  key={filter.field}
+                  variant="secondary"
+                  className="whitespace-nowrap"
+                >
+                  <span className="mr-1">Busqueda: {filter.value}</span>
+                  <button
+                    type="button"
+                    className="inline-flex h-4 w-4 items-center justify-center rounded-full hover:bg-muted/50"
+                    onClick={() => onRemove?.(i)}
+                    aria-label={`Remove ${filter.value} filter`}
+                  >
+                    <TfiWand className="h-3 w-3" />
+                  </button>
+                </Badge>
+              );
+            }
+
             const productFilterIndex = productFiltersQueryResult.data.findIndex(
               (pf) => pf.options.some((option) => option.field === filter.field)
             );

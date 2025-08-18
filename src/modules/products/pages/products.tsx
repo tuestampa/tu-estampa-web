@@ -8,27 +8,27 @@ import { useProductsQuery } from "../queries/product-queries";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { cn, orderByToSort } from "@/modules/shared/lib";
 import Pagination from "@/modules/shared/components/data-display/pagination";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { StrictCriteria } from "@/modules/shared/util/criteria";
 import { ProductFilterOption } from "../dtos/product-dtos";
-import { useParams, useSearchParams } from "react-router-dom";
 import { LuSearchX } from "react-icons/lu";
 import ProductFilterBadgeList from "../components/ui/product-filter-badge-list";
 import LoadingGrid from "@/modules/shared/components/ui/loading-grid";
+import { parseAsJson, useQueryState } from "nuqs";
+import { strictCriteriaSchema } from "@/modules/shared/zod-schemas/criteria-schemas";
 
 const Products = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
-  const { categoryId } = useParams();
-  const [searchParams] = useSearchParams();
 
-  const search = searchParams.get("search");
-
-  const [criteria, setCriteria] = useState<StrictCriteria>({
-    size: 12,
-    page: 1,
-    sorts: [{ field: "createdAt", direction: "desc" }],
-    filters: [],
-  });
+  const [criteria, setCriteria] = useQueryState(
+    "criteria",
+    parseAsJson(strictCriteriaSchema.parse).withDefault({
+      size: 12,
+      page: 1,
+      sorts: [{ field: "createdAt", direction: "desc" }],
+      filters: [],
+    })
+  );
 
   const [productsQueryResult, productsQueryKey] = useProductsQuery({
     criteria,
@@ -81,25 +81,6 @@ const Products = () => {
       filters: criteria.filters.filter((_, i) => i !== index),
     }));
   };
-
-  useEffect(() => {
-    if (search) {
-      setCriteria((criteria) => ({
-        ...criteria,
-        filters: [{ field: "search", operator: "contains", value: search }],
-      }));
-    } else if (categoryId) {
-      setCriteria((criteria) => ({
-        ...criteria,
-        filters: [{ field: "category.id", operator: "=", value: categoryId }],
-      }));
-    } else {
-      setCriteria((criteria) => ({
-        ...criteria,
-        filters: [],
-      }));
-    }
-  }, [search, categoryId]);
 
   return (
     <div className="container">

@@ -14,6 +14,7 @@ import gorras from "@/assets/list-categories/gorras.webp";
 import cuadernos from "@/assets/list-categories/cuadernos.webp";
 import lapiceras from "@/assets/list-categories/lapiceras.webp";
 import mate from "@/assets/list-categories/mate.webp";
+import { makeEncodedStrictCriteria } from "@/modules/shared/util/criteria";
 
 const categories = [
   {
@@ -91,7 +92,13 @@ const CategoryList = () => {
           {categories.map((category) => (
             <SwiperSlide key={category.id}>
               <Link
-                to={`/comprar/${category.slug}/${category.id}`}
+                to={`/comprar/${
+                  category.slug
+                }?criteria=${makeEncodedStrictCriteria({
+                  filters: [
+                    { field: "category.id", operator: "=", value: category.id },
+                  ],
+                })}`}
                 className="block text-center"
               >
                 <div className="bg-white rounded-lg p-4 shadow-md mb-4 hover:shadow-lg transition-shadow">

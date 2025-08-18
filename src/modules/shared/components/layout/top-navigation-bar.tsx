@@ -11,6 +11,7 @@ import { useCategoriesQuery } from "@/modules/categories/queries/category-querie
 import QueryMatcher, { ErrorFallback } from "../data-display/query-matcher";
 import generateArray from "../../util/generate-array";
 import { Skeleton } from "../ui/skeleton";
+import { makeEncodedStrictCriteria } from "@/modules/shared/util/criteria";
 
 const navLinks = [
   { uri: "/ofertas", text: "Ofertas", hideOnPhone: false },
@@ -66,7 +67,17 @@ const TopNavigationBar = () => {
               categories.map((category) => (
                 <DropdownMenuItem key={category.id} asChild>
                   <Link
-                    to={`/comprar/${slugify(category.name)}/${category.id}`}
+                    to={`/comprar/${slugify(
+                      category.name
+                    )}?criteria=${makeEncodedStrictCriteria({
+                      filters: [
+                        {
+                          field: "category.id",
+                          operator: "=",
+                          value: category.id,
+                        },
+                      ],
+                    })}`}
                     className="w-full"
                   >
                     {category.name}
