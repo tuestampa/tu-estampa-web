@@ -53,6 +53,8 @@ import CheckoutAddressFormFieldV2 from "@/modules/checkout/components/forms/chec
 import { Address } from "@/modules/my-account/dtos/address";
 import CircularSpinner from "@/modules/shared/components/ui/circular-spinner";
 import { checkoutV2 } from "@/modules/checkout/api/checkout-api";
+import { isAxiosError } from "axios";
+import { isArray } from "lodash";
 
 export default function Checkout() {
   const { orderNumber } = useParams();
@@ -85,7 +87,40 @@ export default function Checkout() {
       navigate("/mi-cuenta/pedidos");
     },
     onError: (error) => {
-      console.error("[checkoutMutation]", error);
+      if (!isAxiosError(error) || !error.response) {
+        toast({
+          title: "Error en el checkout",
+          description:
+            "Ocurrió un error al procesar el checkout. Intenta de nuevo más tarde.",
+        });
+        return;
+      }
+
+      if (error.response.status === 404) {
+        toast({
+          title: "Error en el checkout",
+          description: "El carrito de compras no existe o ha expirado.",
+        });
+        return;
+      }
+
+      if (error.response.status === 400) {
+        for (const errors of Object.values(error.response.data.errors)) {
+          if (!isArray(errors) || errors.length === 0) continue;
+
+          toast({
+            title: "Error en el checkout",
+            description: errors[0],
+          });
+        }
+        return;
+      }
+
+      toast({
+        title: "Error en el checkout",
+        description:
+          "Ocurrió un error al procesar el checkout. Intenta de nuevo más tarde.",
+      });
     },
   });
 
