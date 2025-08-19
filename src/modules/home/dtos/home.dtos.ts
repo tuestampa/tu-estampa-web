@@ -33,10 +33,19 @@ export interface WeeklyOffer {
   discountPrice: number | null;
 }
 
+export interface Combo {
+  id: string;
+  name: string;
+  image: string;
+  price: number;
+  discountPrice: number | null;
+}
+
 export interface HomeDataDto {
   bannerAds: BannerAdDto[];
   categories: CategoryDto[];
   mostSoldProducts: ProductDiscountDto[];
   productDiscounts: ProductDiscountDto[];
   weeklyOffers: WeeklyOffer[];
+  combos: Combo[];
 }

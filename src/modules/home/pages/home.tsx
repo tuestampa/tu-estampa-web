@@ -35,6 +35,7 @@ const Home = () => {
         productDiscounts,
         mostSoldProducts,
         weeklyOffers,
+        combos,
       }) => (
         <>
           {/* Slider Principal*/}
@@ -134,6 +135,29 @@ const Home = () => {
 
                 <ProductsSlider
                   products={weeklyOffers.map((product) => ({
+                    id: product.id,
+                    name: product.name,
+                    image: product.image,
+                    price: product.price,
+                    discountPrice: product.discountPrice ?? undefined,
+                  }))}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Combos y kits */}
+          {combos.length > 0 && (
+            <div className="my-4 md:mt-8">
+              <div className="container">
+                <div className="flex justify-between">
+                  <p className="font-bold text-2xl text-gray-900">
+                    Combos / Kits para tu empresa
+                  </p>
+                </div>
+
+                <ProductsSlider
+                  products={combos.map((product) => ({
                     id: product.id,
                     name: product.name,
                     image: product.image,
