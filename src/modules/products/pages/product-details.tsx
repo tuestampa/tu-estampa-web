@@ -350,7 +350,7 @@ const ProductDetails = () => {
                   <div className="flex flex-col sm:flex-row justify-between space-y-3 sm:space-y-0 sm:space-x-3">
                     {/* QUANTITY */}
                     <div className="flex flex-col md:flex-row items-center">
-                      <SectionTitle className="mb-2 md:mb-0 mr-3">
+                      <SectionTitle className="mb-2 md:mb-0 md:mr-3">
                         Unidades
                       </SectionTitle>
 
