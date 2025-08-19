@@ -56,5 +56,9 @@ export async function getHomeData(): Promise<HomeDataDto> {
       ...product,
       image: apiAsset(product.image),
     })),
+    weeklyOffers: data.data.weeklyOffers.map((offer) => ({
+      ...offer,
+      image: apiAsset(offer.image),
+    })),
   };
 }

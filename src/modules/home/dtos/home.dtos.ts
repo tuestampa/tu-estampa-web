@@ -25,9 +25,18 @@ export interface ProductDiscountDto {
   discountPrice: number;
 }
 
+export interface WeeklyOffer {
+  id: string;
+  name: string;
+  image: string;
+  price: number;
+  discountPrice: number | null;
+}
+
 export interface HomeDataDto {
   bannerAds: BannerAdDto[];
   categories: CategoryDto[];
   mostSoldProducts: ProductDiscountDto[];
   productDiscounts: ProductDiscountDto[];
+  weeklyOffers: WeeklyOffer[];
 }
