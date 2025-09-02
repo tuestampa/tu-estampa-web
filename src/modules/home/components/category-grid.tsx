@@ -27,6 +27,7 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
                 { field: "category.id", operator: "=", value: category.id },
               ],
             })}`}
+            state={{ categoryName: category.name }}
             className="block"
           >
             <div className={"rounded-lg aspect-[16/9] relative shadow"}>
@@ -51,6 +52,7 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
                 { field: "category.id", operator: "=", value: category.id },
               ],
             })}`}
+            state={{ categoryName: category.name }}
             className="block"
           >
             <div className="rounded-lg aspect-spare relative">

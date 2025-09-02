@@ -99,6 +99,7 @@ const CategoryList = () => {
                     { field: "category.id", operator: "=", value: category.id },
                   ],
                 })}`}
+                state={{ categoryName: category.name }}
                 className="block text-center"
               >
                 <div className="bg-white rounded-lg p-4 shadow-md mb-4 hover:shadow-lg transition-shadow">

@@ -15,6 +15,7 @@ import ProductFilterBadgeList from "../components/ui/product-filter-badge-list";
 import LoadingGrid from "@/modules/shared/components/ui/loading-grid";
 import { parseAsJson, useQueryState } from "nuqs";
 import { strictCriteriaSchema } from "@/modules/shared/zod-schemas/criteria-schemas";
+import Breadcrumbs from "@/modules/shared/components/ui/breadcrumbs";
 
 const ProductsOffers = () => {
   const { viewAsGrid, viewAsList, isGrid, isList } = useViewTypeReduce();
@@ -81,8 +82,14 @@ const ProductsOffers = () => {
     }));
   };
 
+  const breadcrumbs: { label: string; href?: string }[] = [
+    { label: "Inicio", href: "/" },
+    { label: "Ofertas", href: "/ofertas" },
+  ];
+
   return (
     <div className="container">
+      <Breadcrumbs breadcrumbs={breadcrumbs} />
       <div className="grid grid-cols-1 lg:grid-cols-[290px_minmax(0,_1fr)]">
         {/* RESULTS COUNT COLUMN */}
         <div className="hidden lg:flex lg:items-center">

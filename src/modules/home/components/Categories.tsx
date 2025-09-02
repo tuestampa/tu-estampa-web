@@ -60,6 +60,7 @@ const Category = ({ categories }: CategoryProps) => {
                     { field: "category.id", operator: "=", value: category.id },
                   ],
                 })}`}
+                state={{ categoryName: category.name }}
                 className="block"
               >
                 <div className="rounded-lg overflow-hidden">

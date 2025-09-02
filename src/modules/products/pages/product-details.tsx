@@ -47,6 +47,7 @@ import {
   PopoverTrigger,
 } from "@/modules/shared/components/ui/popover";
 import { InfoCircledIcon } from "@radix-ui/react-icons";
+import Breadcrumbs from "@/modules/shared/components/ui/breadcrumbs";
 
 const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
   <p className="text-sm font-semibold">{title}</p>
@@ -170,6 +171,13 @@ const ProductDetails = () => {
 
         return (
           <div className="container mx-auto">
+            <Breadcrumbs
+              breadcrumbs={[
+                { label: "Inicio", href: "/" },
+                { label: "Productos", href: "/productos" },
+                { label: product.name },
+              ]}
+            />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* IMAGES */}
               <ProductImagesCarousel images={product.images} />

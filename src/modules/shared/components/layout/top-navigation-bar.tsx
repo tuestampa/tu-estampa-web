@@ -78,6 +78,7 @@ const TopNavigationBar = () => {
                         },
                       ],
                     })}`}
+                    state={{ categoryName: category.name }}
                     className="w-full"
                   >
                     {category.name}
