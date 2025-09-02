@@ -2,7 +2,7 @@ import { Filter } from "@/modules/shared/util/criteria";
 import { useProductFiltersQuery } from "../../queries/product-queries";
 import { ScrollArea } from "@/modules/shared/components/ui/scroll-area";
 import { Badge } from "@/modules/shared/components/ui/badge";
-import { TfiWand } from "react-icons/tfi";
+import { LuX } from "react-icons/lu";
 
 interface ProductFilterBadgeListProps {
   filters: Filter[];
@@ -38,7 +38,7 @@ const ProductFilterBadgeList = ({
                     onClick={() => onRemove?.(i)}
                     aria-label={`Remove ${filter.value} filter`}
                   >
-                    <TfiWand className="h-3 w-3" />
+                    <LuX className="h-3 w-3" />
                   </button>
                 </Badge>
               );
@@ -68,7 +68,7 @@ const ProductFilterBadgeList = ({
                   onClick={() => onRemove?.(i)}
                   aria-label={`Remove ${productFilter.label} filter`}
                 >
-                  <TfiWand className="h-3 w-3" />
+                  <LuX className="h-3 w-3" />
                 </button>
               </Badge>
             );
