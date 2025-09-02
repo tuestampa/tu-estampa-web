@@ -16,11 +16,15 @@ interface BreadcrumbsProps {
     label: string;
     href?: string;
   }[];
+  className?: string;
 }
 
-export default function Breadcrumbs({ breadcrumbs }: BreadcrumbsProps) {
+export default function Breadcrumbs({
+  breadcrumbs,
+  className,
+}: BreadcrumbsProps) {
   return (
-    <Breadcrumb className="py-3">
+    <Breadcrumb className={cn("py-3", className)}>
       <BreadcrumbList>
         {breadcrumbs.map((breadcrumb, index) => (
           <React.Fragment key={index}>
@@ -33,7 +37,9 @@ export default function Breadcrumbs({ breadcrumbs }: BreadcrumbsProps) {
                 <BreadcrumbLink
                   asChild
                   className={
-                    index === breadcrumbs.length - 1 ? "text-primary" : ""
+                    index === breadcrumbs.length - 1
+                      ? "text-primary"
+                      : "text-gray-400/80"
                   }
                 >
                   <Link to={breadcrumb.href}>{breadcrumb.label}</Link>

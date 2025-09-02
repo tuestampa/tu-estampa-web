@@ -171,13 +171,6 @@ const ProductDetails = () => {
 
         return (
           <div className="container mx-auto">
-            <Breadcrumbs
-              breadcrumbs={[
-                { label: "Inicio", href: "/" },
-                { label: "Productos", href: "/productos" },
-                { label: product.name },
-              ]}
-            />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* IMAGES */}
               <ProductImagesCarousel images={product.images} />
@@ -186,14 +179,25 @@ const ProductDetails = () => {
               <Form {...form}>
                 <div className="space-y-5">
                   {/* NAME */}
-                  <div className="flex items-start justify-between space-x-3">
-                    <h2 className="text-xl sm:text-2xl lg:text-3xl text-primary font-semibold">
-                      {product.name}
-                    </h2>
+                  <div>
+                    <div className="flex items-start justify-between space-x-3">
+                      <h2 className="text-xl sm:text-2xl lg:text-3xl text-primary font-semibold">
+                        {product.name}
+                      </h2>
 
-                    <ProductFavoriteButton
-                      productId={product.id}
-                      isFavorite={product.isFavorite}
+                      <ProductFavoriteButton
+                        productId={product.id}
+                        isFavorite={product.isFavorite}
+                      />
+                    </div>
+
+                    <Breadcrumbs
+                      breadcrumbs={[
+                        { label: "Inicio", href: "/" },
+                        { label: "Productos", href: "/productos" },
+                        { label: product.name },
+                      ]}
+                      className="py-0"
                     />
                   </div>
 
