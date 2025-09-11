@@ -88,7 +88,7 @@ const Products = () => {
 
   const breadcrumbs: { label: string; href?: string }[] = [
     { label: "Inicio", href: "/" },
-    { label: "Productos", href: "/productos" },
+    { label: "Comprar", href: "/comprar" },
   ];
 
   if (categoryName) {

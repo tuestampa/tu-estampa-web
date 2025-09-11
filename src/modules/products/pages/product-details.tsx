@@ -194,7 +194,7 @@ const ProductDetails = () => {
                     <Breadcrumbs
                       breadcrumbs={[
                         { label: "Inicio", href: "/" },
-                        { label: "Productos", href: "/productos" },
+                        { label: "Comprar", href: "/comprar" },
                         { label: product.name },
                       ]}
                       className="py-0"
