@@ -48,6 +48,7 @@ import {
 } from "@/modules/shared/components/ui/popover";
 import { InfoCircledIcon } from "@radix-ui/react-icons";
 import Breadcrumbs from "@/modules/shared/components/ui/breadcrumbs";
+import { useAuth } from "@/modules/auth/context/auth-context";
 
 const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
   <p className="text-sm font-semibold">{title}</p>
@@ -57,6 +58,7 @@ const ProductDetails = () => {
   let { id } = useParams();
 
   const { isOpen, close, open } = useDisclosure();
+  const { isAuthenticated } = useAuth();
 
   const form = useForm<ShoppingCartSchema>({
     resolver: zodResolver(shoppingCartSchema),
@@ -116,6 +118,14 @@ const ProductDetails = () => {
       "printingTechnique",
       "quantity",
     ]);
+
+    if (!isAuthenticated) {
+      toast({
+        title: "Personalizar mi producto",
+        description: "Debes iniciar sesión para continuar",
+      });
+      return;
+    }
 
     if (isValid) {
       const stock = match(form.getValues("product"))

@@ -4,6 +4,14 @@ import qs from "qs";
 import { env } from "../config/env";
 import { toast } from "./ui/use-toast";
 
+export function isAxios404(error: any): error is Axios.AxiosError {
+  return error instanceof Axios.AxiosError && error.response?.status === 404;
+}
+
+export function isAxios401(error: any): error is Axios.AxiosError {
+  return error instanceof Axios.AxiosError && error.response?.status === 401;
+}
+
 const axios = Axios.default.create({
   baseURL: env.VITE_WEB_API_URL,
   paramsSerializer: (params) => qs.stringify(params),

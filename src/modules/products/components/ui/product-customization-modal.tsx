@@ -36,6 +36,8 @@ import { exhaustiveSwitch } from "@/modules/shared/lib";
 import { AxiosError } from "axios";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
 import { Textarea } from "@/modules/shared/components/ui/text-area";
+import { isAxios401 } from "@/modules/shared/components/axios";
+import { deleteAuth } from "@/modules/auth/util/auth-storage";
 
 export interface ProductCustomizationModalProps {
   form: UseFormReturn<ShoppingCartSchema>;
@@ -75,6 +77,16 @@ const ProductCustomizationModal = ({
             className: "bg-red-500 text-white",
           })
         );
+      } else if (isAxios401(error)) {
+        toast({
+          title: "Error de compra",
+          description: "Debes iniciar sesión para continuar",
+          className: "bg-red-500 text-white",
+          onClick: () => {
+            deleteAuth();
+            navigate("/login");
+          },
+        });
       } else {
         toast({
           title: "Error de compra",
