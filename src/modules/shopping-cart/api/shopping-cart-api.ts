@@ -23,6 +23,9 @@ export async function createShippingCart(data: CreateShoppingCartSchema) {
       `items[${index}][printingTechniqueId]`,
       item.printingTechniqueId
     );
+    if (item.notes) {
+      formData.set(`items[${index}][notes]`, item.notes);
+    }
 
     formData.append("logos", item.logo);
   }
@@ -54,4 +57,14 @@ export async function getOneShoppingCart(
       logo: apiAsset(item.logo),
     })),
   };
+}
+
+export async function getActiveShoppingCartId() {
+  const { data } = await axios.get("/v1/orders/shopping-carts/active");
+
+  const parsed = okResponse(
+    shoppingCartDto.pick({ id: true, orderNumber: true })
+  ).parse(data).data;
+
+  return parsed;
 }

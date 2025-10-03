@@ -16,8 +16,6 @@ import {
   SelectValue,
 } from "@/modules/shared/components/ui/select";
 import { IoMdCart } from "react-icons/io";
-import { useLogoPositionsQuery } from "../../queries/product-queries";
-import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import { UseFormReturn } from "react-hook-form";
 import {
   CreateShoppingCartSchema,
@@ -25,37 +23,41 @@ import {
 } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
 import {
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
+  FormLabel,
   FormMessage,
 } from "@/modules/shared/components/ui/form";
-import LoadingInput from "@/modules/shared/components/forms/loading-field";
-import LoadingInputError from "@/modules/shared/components/forms/loading-field-error";
 import { useNavigate } from "react-router-dom";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createShippingCart } from "@/modules/shopping-cart/api/shopping-cart-api";
 import { exhaustiveSwitch } from "@/modules/shared/lib";
 import { AxiosError } from "axios";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
+import { Textarea } from "@/modules/shared/components/ui/text-area";
 
 export interface ProductCustomizationModalProps {
   form: UseFormReturn<ShoppingCartSchema>;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  positions: { id: string; name: string }[];
 }
 
 const ProductCustomizationModal = ({
   form,
   isOpen,
   onOpenChange,
+  positions,
 }: ProductCustomizationModalProps) => {
-  const [logoPositionsQueryResult] = useLogoPositionsQuery();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { toast } = useToast();
 
   const createShippingCartMutation = useMutation({
     mutationFn: createShippingCart,
     onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["shopping-carts"] });
       navigate(`/${data.orderNumber}/checkout`);
     },
     onError: (error) => {
@@ -95,6 +97,7 @@ const ProductCustomizationModal = ({
           logo: values.customization.logo,
           logoPosition: values.customization.logoPosition,
           printingTechniqueId: values.printingTechnique,
+          notes: values.customization.notes,
         };
         break;
       case "variable":
@@ -105,6 +108,7 @@ const ProductCustomizationModal = ({
           logo: values.customization.logo,
           logoPosition: values.customization.logoPosition,
           printingTechniqueId: values.printingTechnique,
+          notes: values.customization.notes,
           variantIndex: values.product.variant.index,
         };
         break;
@@ -120,7 +124,7 @@ const ProductCustomizationModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Logotipo</DialogTitle>
           <DialogDescription>Sube tu logotipo personalizado</DialogDescription>
@@ -131,7 +135,7 @@ const ProductCustomizationModal = ({
               control={form.control}
               name="customization.logo"
               render={({ field }) => (
-                <FormItem className="w-full max-w-52">
+                <FormItem className="flex flex-col items-center">
                   <FormControl>
                     <ImageFormField
                       className="max-w-52"
@@ -139,6 +143,10 @@ const ProductCustomizationModal = ({
                       {...field}
                     />
                   </FormControl>
+                  <FormDescription>
+                    El tamaño máximo es de 5MB y los formatos permitidos son:
+                    .jpg, .jpeg, .png
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -150,30 +158,37 @@ const ProductCustomizationModal = ({
             name="customization.logoPosition"
             render={({ field }) => (
               <FormItem>
+                <FormLabel>Posición del logo</FormLabel>
                 <FormControl>
-                  <QueryMatcher
-                    queryResult={logoPositionsQueryResult}
-                    loadingFallback={<LoadingInput />}
-                    errorFallback={(props) => <LoadingInputError {...props} />}
+                  <Select
+                    defaultValue={field.value}
+                    onValueChange={field.onChange}
                   >
-                    {({ results: positions }) => (
-                      <Select
-                        defaultValue={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Posición del logo" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {positions.map((position) => (
-                            <SelectItem key={position.id} value={position.id}>
-                              {position.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  </QueryMatcher>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecciona una posición" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {positions.map((position) => (
+                        <SelectItem key={position.id} value={position.id}>
+                          {position.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="customization.notes"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Notas sobre la personalización (opcional)</FormLabel>
+                <FormControl>
+                  <Textarea {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

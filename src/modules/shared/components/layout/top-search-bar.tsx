@@ -1,7 +1,6 @@
 import logoWithText from "@/assets/logo_with_text.png";
 import { useAuth } from "@/modules/auth/context/auth-context";
 import { Input } from "@/modules/shared/components/ui/input";
-import { IoMdCart } from "react-icons/io";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,6 +16,9 @@ import { useState } from "react";
 import { useToast } from "../ui/use-toast";
 import { useMediaQuery } from "@/modules/shared/hooks/use-media-query";
 import { FaCircleUser } from "react-icons/fa6";
+import ShoppingCartLink from "@/modules/shopping-cart/components/shopping-cart-link";
+import FavoritesLink from "@/modules/shared/components/layout/favorites-link";
+import { makeEncodedStrictCriteria } from "@/modules/shared/util/criteria";
 
 const TopSearchBarInput = () => {
   const { toast } = useToast();
@@ -36,7 +38,11 @@ const TopSearchBarInput = () => {
 
     setSearch("");
 
-    navigate(`/comprar?search=${encodeURIComponent(search)}`);
+    navigate(
+      `/comprar?criteria=${makeEncodedStrictCriteria({
+        filters: [{ field: "search", operator: "contains", value: search }],
+      })}`
+    );
   };
 
   return (
@@ -69,10 +75,11 @@ const TopSearchBar = () => {
       <div className="ml-auto flex items-center space-x-3">
         {isAuthenticated ? (
           <>
-            <Link to="/checkout">
-              <IoMdCart className="text-primary text-xl sm:text-2xl" />
-            </Link>
+            <ShoppingCartLink />
+
             <Notifications />
+
+            <FavoritesLink />
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

@@ -34,3 +34,20 @@ export type StrictCriteria = {
 export type ConfigWithCriteria<T extends Object = {}> = T & {
   criteria?: Criteria;
 };
+
+export function makeStrictCriteria(
+  params: Partial<StrictCriteria>
+): StrictCriteria {
+  return {
+    size: params.size ?? 12,
+    page: params.page ?? 1,
+    filters: params.filters ?? [],
+    sorts: params.sorts ?? [{ field: "createdAt", direction: "desc" }],
+  };
+}
+
+export function makeEncodedStrictCriteria(
+  params: Partial<StrictCriteria>
+): string {
+  return encodeURIComponent(JSON.stringify(makeStrictCriteria(params)));
+}

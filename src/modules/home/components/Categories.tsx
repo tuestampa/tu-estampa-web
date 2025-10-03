@@ -10,6 +10,7 @@ import { Navigation } from "swiper/modules";
 import SwiperPrevButton from "@/modules/shared/components/ui/swiper-prev-button";
 import SwiperNextButton from "@/modules/shared/components/ui/swiper-next-button";
 import { useRef } from "react";
+import { makeEncodedStrictCriteria } from "@/modules/shared/util/criteria";
 
 const swiperBreakpoints = {
   160: {
@@ -52,7 +53,14 @@ const Category = ({ categories }: CategoryProps) => {
           {categories.map((category) => (
             <SwiperSlide key={category.id}>
               <Link
-                to={`/comprar/${slugify(category.name)}/${category.id}`}
+                to={`/comprar/${slugify(
+                  category.name
+                )}?criteria=${makeEncodedStrictCriteria({
+                  filters: [
+                    { field: "category.id", operator: "=", value: category.id },
+                  ],
+                })}`}
+                state={{ categoryName: category.name }}
                 className="block"
               >
                 <div className="rounded-lg overflow-hidden">

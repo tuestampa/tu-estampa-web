@@ -2,6 +2,7 @@ import { slugify } from "@/modules/shared/lib";
 import { CategoryDto } from "../dtos/home.dtos";
 import { Link } from "react-router-dom";
 import { useMediaQuery } from "@/modules/shared/hooks/use-media-query";
+import { makeEncodedStrictCriteria } from "@/modules/shared/util/criteria";
 
 export interface CategoryGridProps {
   categories: CategoryDto[];
@@ -19,7 +20,14 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
         {topRowCategories.map((category) => (
           <Link
             key={category.id}
-            to={`/comprar/${slugify(category.name)}/${category.id}`}
+            to={`/comprar/${slugify(
+              category.name
+            )}?criteria=${makeEncodedStrictCriteria({
+              filters: [
+                { field: "category.id", operator: "=", value: category.id },
+              ],
+            })}`}
+            state={{ categoryName: category.name }}
             className="block"
           >
             <div className={"rounded-lg aspect-[16/9] relative shadow"}>
@@ -37,7 +45,14 @@ const CategoryGrid = ({ categories }: CategoryGridProps) => {
         {bottomRowCategories.map((category) => (
           <Link
             key={category.id}
-            to={`/comprar/${slugify(category.name)}/${category.id}`}
+            to={`/comprar/${slugify(
+              category.name
+            )}?criteria=${makeEncodedStrictCriteria({
+              filters: [
+                { field: "category.id", operator: "=", value: category.id },
+              ],
+            })}`}
+            state={{ categoryName: category.name }}
             className="block"
           >
             <div className="rounded-lg aspect-spare relative">

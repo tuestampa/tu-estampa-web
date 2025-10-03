@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "./modules/auth/context/auth-context";
 import { Toaster } from "./modules/shared/components/ui/toaster";
 import { AxiosError } from "axios";
+import { NuqsAdapter } from "nuqs/adapters/react-router/v6";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,12 +28,14 @@ const queryClient = new QueryClient({
 const App = () => {
   return (
     <GoogleOAuthProvider clientId="724510993778-3hmtp5igg0skdna0ffu69k92usnmqsjf.apps.googleusercontent.com">
-      <AuthProvider>
-        <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router} />
-          <Toaster />
-        </QueryClientProvider>
-      </AuthProvider>
+      <NuqsAdapter>
+        <AuthProvider>
+          <QueryClientProvider client={queryClient}>
+            <RouterProvider router={router} />
+            <Toaster />
+          </QueryClientProvider>
+        </AuthProvider>
+      </NuqsAdapter>
     </GoogleOAuthProvider>
   );
 };

@@ -9,8 +9,8 @@ import { apiAsset } from "@/modules/shared/util/url";
 import { ConfigWithCriteria } from "@/modules/shared/util/criteria";
 import { PaginatedResult } from "@/modules/shared/dtos/paginated-result";
 import { OkResponse } from "@/modules/shared/dtos/ok-response";
-import { logoPositions } from "../mock-data/products-mock";
 import { sortPriceListByPriceFromHighestToLowest } from "@/modules/shared/lib";
+import { env } from "@/modules/shared/config/env";
 
 export async function getProducts({
   criteria,
@@ -53,12 +53,22 @@ export async function getProductDetails(id: string): Promise<ProductDetail> {
   };
 }
 
-export async function getLogoPositions(): Promise<
-  PaginatedResult<LogoPosition>
-> {
-  const results = logoPositions;
+export async function getLogoPositions({
+  criteria,
+}: ConfigWithCriteria = {}): Promise<PaginatedResult<LogoPosition>> {
+  const {
+    data: { results, ...data },
+  } = await axios.get<PaginatedResult<LogoPosition>>(
+    `${env.VITE_STORES_API_URL}/v1/logo-positions`,
+    {
+      params: criteria,
+    }
+  );
 
-  return { results, page: 1, size: 1000, total: results.length };
+  return {
+    results,
+    ...data,
+  };
 }
 
 export async function getProductFilters(): Promise<ProductFilter[]> {

@@ -148,7 +148,7 @@ const Notifications = () => {
             );
           }}
         >
-          <PopoverTrigger className="relative">
+          <PopoverTrigger className="relative" title="Notificaciones">
             {notifications.some((noti) => !noti.isRead) ? (
               <MdNotificationsActive className="text-primary text-xl sm:text-2xl" />
             ) : (

@@ -29,7 +29,14 @@ const Home = () => {
       queryResult={homeDataResult}
       loadingFallback={<LoadingFallback />}
     >
-      {({ bannerAds, categories, productDiscounts, mostSoldProducts }) => (
+      {({
+        bannerAds,
+        categories,
+        productDiscounts,
+        mostSoldProducts,
+        weeklyOffers,
+        combos,
+      }) => (
         <>
           {/* Slider Principal*/}
           <BannerAdSlider bannerAds={bannerAds} />
@@ -110,13 +117,57 @@ const Home = () => {
           {/* SubCategorias */}
           <CategoryList />
 
-          {/* Ofertas Picantes */}
+          {/* Best sellers */}
           <div className="container my-4 md:mt-8">
-            <p className="font-bold text-2xl text-gray-900">
-              Ofertas Picantes 🔥
-            </p>
+            <p className="font-bold text-2xl text-gray-900">Best sellers 🔥</p>
           </div>
           <HotOffersGrid productDiscounts={productDiscounts} />
+
+          {/* Ofertas de la semana */}
+          {weeklyOffers.length > 0 && (
+            <div className="my-4 md:mt-8">
+              <div className="container">
+                <div className="flex justify-between">
+                  <p className="font-bold text-2xl text-gray-900">
+                    Ofertas de la semana
+                  </p>
+                </div>
+
+                <ProductsSlider
+                  products={weeklyOffers.map((product) => ({
+                    id: product.id,
+                    name: product.name,
+                    image: product.image,
+                    price: product.price,
+                    discountPrice: product.discountPrice ?? undefined,
+                  }))}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Combos y kits */}
+          {combos.length > 0 && (
+            <div className="my-4 md:mt-8">
+              <div className="container">
+                <div className="flex justify-between">
+                  <p className="font-bold text-2xl text-gray-900">
+                    Combos / Kits para tu empresa
+                  </p>
+                </div>
+
+                <ProductsSlider
+                  products={combos.map((product) => ({
+                    id: product.id,
+                    name: product.name,
+                    image: product.image,
+                    price: product.price,
+                    discountPrice: product.discountPrice ?? undefined,
+                  }))}
+                />
+              </div>
+            </div>
+          )}
         </>
       )}
     </QueryMatcher>

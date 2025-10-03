@@ -58,13 +58,13 @@ export function getProductDetailsQuery(
   });
 }
 
-export function useLogoPositionsQuery() {
-  const key = ["logoPositions"] as const;
+export function useLogoPositionsQuery({ criteria }: ConfigWithCriteria = {}) {
+  const key = ["logoPositions", criteria] as const;
 
   return [
     useQuery({
       queryKey: key,
-      queryFn: () => getLogoPositions(),
+      queryFn: () => getLogoPositions({ criteria }),
     }),
     key,
   ] as const;

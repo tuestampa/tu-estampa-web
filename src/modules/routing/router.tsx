@@ -24,7 +24,6 @@ import Conversations from "../my-account/pages/conversations/conversations";
 import Favorites from "../my-account/pages/favorites/favorites";
 import Shipping from "../my-account/pages/shipping/shipping";
 import ProductDetails from "../products/pages/product-details";
-import Checkout from "../checkout/pages/checkout";
 import CheckoutV2 from "../checkout/pages/checkout-v2";
 import Orders from "../my-account/pages/orders/orders";
 import StoreProducts from "../products/pages/store-products";
@@ -36,6 +35,7 @@ import { GoogleLogin } from "@/modules/auth/pages/google-login";
 import NotFound from "@/modules/shared/pages/not-found";
 import ForgotPassword from "@/modules/auth/pages/forgot-password";
 import ResetPassword from "@/modules/auth/pages/reset-password";
+import EmptyShoppingCart from "@/modules/shopping-cart/pages/empty-shopping-cart";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -48,15 +48,15 @@ export const router = createBrowserRouter(
         <Route path="/envios" element={<ShippingInfo />} />
         <Route path="/ofertas" element={<ProductsOffers />} />
         <Route path="/comprar" element={<Products />} />
-        <Route path="/comprar/:name/:categoryId" element={<Products />} />
+        <Route path="/comprar/:name" element={<Products />} />
         <Route path="/producto/:id" element={<ProductDetails />} />
-        <Route
-          path="/checkout"
-          element={<ProtectedRoute element={<Checkout />} />}
-        />
         <Route
           path=":orderNumber/checkout"
           element={<ProtectedRoute element={<CheckoutV2 />} />}
+        />
+        <Route
+          path="/carrito-vacio"
+          element={<ProtectedRoute element={<EmptyShoppingCart />} />}
         />
         <Route
           path="/checkout/:orderId"

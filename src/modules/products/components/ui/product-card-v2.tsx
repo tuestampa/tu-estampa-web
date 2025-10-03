@@ -7,6 +7,7 @@ const ProductImage = ({ image, alt }: { image: string; alt: string }) => (
     src={image}
     alt={alt}
     className="w-full aspect-square object-contain object-center rounded-md"
+    loading="lazy"
   />
 );
 

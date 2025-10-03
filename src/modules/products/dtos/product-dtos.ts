@@ -68,7 +68,15 @@ export type ProductDetail = {
   };
   isFavorite: boolean;
   categories: { id: string; name: string }[];
-  printingTechniques: { id: string; name: string }[];
+  printingTechniques: {
+    id: string;
+    name: string;
+    description: string | null;
+  }[];
+  logoPositions: {
+    id: string;
+    name: string;
+  }[];
   discount: Discount | null;
   store: {
     id: string;

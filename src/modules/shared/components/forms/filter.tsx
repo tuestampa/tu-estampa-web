@@ -22,7 +22,7 @@ const Filter = ({
       <ul className="space-y-1.5">
         {options.map((option) => (
           <li
-            key={option.label}
+            key={option.value}
             className={cn("text-sm text-gray-500", {
               "text-primary": criteriaFilters.some(
                 (cf) => cf.field === option.field && cf.value === option.value

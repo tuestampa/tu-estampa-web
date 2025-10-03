@@ -31,6 +31,7 @@ import { IoMdCart } from "react-icons/io";
 import { toast } from "@/modules/shared/components/ui/use-toast";
 import {
   getLowestPriceForQuantity,
+  getProductMinQuantity,
   slugify,
   sortPriceListByQuantity,
 } from "@/modules/shared/lib";
@@ -40,6 +41,13 @@ import { match, P } from "ts-pattern";
 import { storeVisitedProduct } from "@/modules/products/util/visited-products-storage";
 import NotFound from "@/modules/shared/pages/not-found";
 import ProductDetailsSkeleton from "@/modules/products/components/ui/product-details-skeleton";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/modules/shared/components/ui/popover";
+import { InfoCircledIcon } from "@radix-ui/react-icons";
+import Breadcrumbs from "@/modules/shared/components/ui/breadcrumbs";
 
 const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
   <p className="text-sm font-semibold">{title}</p>
@@ -63,7 +71,17 @@ const ProductDetails = () => {
 
       storeVisitedProduct(data);
 
+      const minQuantity = getProductMinQuantity(data.prices);
       form.setValue("storeId", data.store.id);
+      form.setValue("quantity", minQuantity);
+
+      const lowestPriceForQuantity = getLowestPriceForQuantity(
+        data.prices,
+        minQuantity
+      );
+
+      const discountPrice = lowestPriceForQuantity?.price ?? null;
+      const manufacturingDays = lowestPriceForQuantity?.manufacturingDays ?? 0;
 
       if (data.type === "simple") {
         form.setValue("product", {
@@ -71,8 +89,8 @@ const ProductDetails = () => {
           name: data.name,
           image: data.images[0],
           price: data.basePrice.price,
-          discountPrice: null,
-          manufacturingDays: 0,
+          discountPrice,
+          manufacturingDays,
           type: "simple",
           stock: data.stock,
         });
@@ -82,8 +100,8 @@ const ProductDetails = () => {
           name: data.name,
           image: data.images[0],
           price: data.basePrice.price,
-          discountPrice: null,
-          manufacturingDays: 0,
+          discountPrice,
+          manufacturingDays,
           type: "variable",
           options: new Map(),
           variant: {} as unknown as any,
@@ -113,7 +131,7 @@ const ProductDetails = () => {
 
       if (quantity > stock) {
         toast({
-          title: "Continuar con la compra",
+          title: "Personalizar mi producto",
           description: `Solo hay ${stock} unidades en stock, selecciona una cantidad menor.`,
           className: "bg-red-500 text-white",
         });
@@ -127,7 +145,7 @@ const ProductDetails = () => {
       )
     ) {
       toast({
-        title: "Continuar con la compra",
+        title: "Personalizar mi producto",
         description:
           "Selecciona los atributos (talla, color, etc) del producto.",
         className: "bg-red-500 text-white",
@@ -140,10 +158,18 @@ const ProductDetails = () => {
       queryResult={productDetailsQueryResult}
       loadingFallback={<ProductDetailsSkeleton />}
     >
-      {(product) =>
-        product === null ? (
-          <NotFound />
-        ) : (
+      {(product) => {
+        if (product === null) {
+          return <NotFound />;
+        }
+
+        const priceWithMinQuantity = sortPriceListByQuantity(
+          product.prices,
+          "asc"
+        )[0];
+        const minQuantity = priceWithMinQuantity.quantity;
+
+        return (
           <div className="container mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* IMAGES */}
@@ -153,14 +179,25 @@ const ProductDetails = () => {
               <Form {...form}>
                 <div className="space-y-5">
                   {/* NAME */}
-                  <div className="flex items-start justify-between space-x-3">
-                    <h2 className="text-xl sm:text-2xl lg:text-3xl text-primary font-semibold">
-                      {product.name}
-                    </h2>
+                  <div>
+                    <div className="flex items-start justify-between space-x-3">
+                      <h2 className="text-xl sm:text-2xl lg:text-3xl text-primary font-semibold">
+                        {product.name}
+                      </h2>
 
-                    <ProductFavoriteButton
-                      productId={product.id}
-                      isFavorite={product.isFavorite}
+                      <ProductFavoriteButton
+                        productId={product.id}
+                        isFavorite={product.isFavorite}
+                      />
+                    </div>
+
+                    <Breadcrumbs
+                      breadcrumbs={[
+                        { label: "Inicio", href: "/" },
+                        { label: "Comprar", href: "/comprar" },
+                        { label: product.name },
+                      ]}
+                      className="py-0"
                     />
                   </div>
 
@@ -289,8 +326,21 @@ const ProductDetails = () => {
                                   id={item.id}
                                   className="peer sr-only"
                                 />
-                                <RadioGroupButtonLabel htmlFor={item.id}>
-                                  {item.name}
+                                <RadioGroupButtonLabel
+                                  htmlFor={item.id}
+                                  className="space-x-2"
+                                >
+                                  <span>{item.name}</span>
+                                  {item.description && (
+                                    <Popover>
+                                      <PopoverTrigger>
+                                        <InfoCircledIcon className="size-4" />
+                                      </PopoverTrigger>
+                                      <PopoverContent>
+                                        <p>{item.description}</p>
+                                      </PopoverContent>
+                                    </Popover>
+                                  )}
                                 </RadioGroupButtonLabel>
                               </div>
                             ))}
@@ -311,8 +361,8 @@ const ProductDetails = () => {
 
                   <div className="flex flex-col sm:flex-row justify-between space-y-3 sm:space-y-0 sm:space-x-3">
                     {/* QUANTITY */}
-                    <div className="flex items-center">
-                      <SectionTitle className="mb-0 mr-3">
+                    <div className="flex flex-col md:flex-row items-center">
+                      <SectionTitle className="mb-2 md:mb-0 md:mr-3">
                         Unidades
                       </SectionTitle>
 
@@ -321,6 +371,8 @@ const ProductDetails = () => {
                         name="quantity"
                         render={({ field }) => (
                           <QuantityInput
+                            className="w-full md:w-32"
+                            minQuantity={minQuantity}
                             value={field.value}
                             onValueChange={(quantity) => {
                               field.onChange(quantity);
@@ -355,14 +407,9 @@ const ProductDetails = () => {
                       size="lg"
                       className="uppercase h-12"
                       onClick={() => {
-                        const priceWithMinQuantity = sortPriceListByQuantity(
-                          product.prices,
-                          "asc"
-                        )[0];
-
                         if (quantity < priceWithMinQuantity.quantity) {
                           return toast({
-                            title: "Continuar con la compra",
+                            title: "Personalizar mi producto",
                             description: `La cantidad mínima es ${priceWithMinQuantity.quantity} unidades.`,
                             className: "bg-red-500 text-white",
                           });
@@ -372,10 +419,11 @@ const ProductDetails = () => {
                       }}
                     >
                       <IoMdCart className="mr-2 text-xl" />
-                      Continuar con la compra
+                      Personalizar mi producto
                     </Button>
 
                     <ProductCustomizationModal
+                      positions={product.logoPositions}
                       form={form}
                       isOpen={isOpen}
                       onOpenChange={(isOpen) => {
@@ -393,8 +441,8 @@ const ProductDetails = () => {
               <ProductDetailsQuestions productId={product.id} />
             </div>
           </div>
-        )
-      }
+        );
+      }}
     </QueryMatcher>
   );
 };

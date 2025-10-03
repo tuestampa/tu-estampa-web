@@ -1,3 +1,4 @@
+import { cn } from "@/modules/shared/lib";
 import { useCallback } from "react";
 import { IoMdAdd, IoMdRemove } from "react-icons/io";
 
@@ -9,17 +10,19 @@ const QuantityInputButton = (props: React.ComponentProps<"button">) => (
   />
 );
 
-const MIN_QUANTITY = 1;
-
 interface QuantityInputProps extends React.ComponentProps<"input"> {
   value?: number;
   onValueChange?: (value: number) => void;
+  minQuantity?: number;
+  className?: string;
 }
 
 const QuantityInput = ({
   value,
   onValueChange,
   onChange,
+  minQuantity = 1,
+  className,
   ...props
 }: QuantityInputProps) => {
   const handleChange = useCallback(
@@ -37,20 +40,25 @@ const QuantityInput = ({
   }, [value, onValueChange]);
 
   const handleSubstract = useCallback(() => {
-    if (typeof value !== "undefined" && value > MIN_QUANTITY && onValueChange) {
+    if (typeof value !== "undefined" && value > minQuantity && onValueChange) {
       onValueChange(value - 1);
     }
   }, [value, onValueChange]);
 
   return (
-    <div className="h-9 w-32 flex border shadow rounded-md focus-within:ring-1 ring-primary focus-within:border focus-within:border-primary">
+    <div
+      className={cn(
+        "h-9 w-32 flex border shadow rounded-md focus-within:ring-1 ring-primary focus-within:border focus-within:border-primary",
+        className
+      )}
+    >
       <QuantityInputButton onClick={handleSubstract}>
         <IoMdRemove />
       </QuantityInputButton>
       <input
         {...props}
         type="number"
-        min={MIN_QUANTITY}
+        min={minQuantity}
         className="
           w-full text-sm focus:outline-none text-center
           [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none

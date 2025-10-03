@@ -1,4 +1,4 @@
-import { FORM_ACCEPTED_IMAGE_TYPES, THREE_MB_SIZE } from "@/modules/shared/lib";
+import { FIVE_MB_SIZE, FORM_ACCEPTED_IMAGE_TYPES } from "@/modules/shared/lib";
 import { z } from "zod";
 
 export const shoppingCartSchema = z.object({
@@ -103,9 +103,8 @@ export const shoppingCartSchema = z.object({
   customization: z.object({
     logo: z
       .instanceof(File, { message: "Ingresa una imagen del producto" })
-      .refine((file) => !file || file.size <= THREE_MB_SIZE, {
-        message: "El tamaño máximo es de 3MB",
-        path: ["image"],
+      .refine((file) => !file || file.size <= FIVE_MB_SIZE, {
+        message: "El tamaño máximo es de 5MB",
       })
       .refine((file) => FORM_ACCEPTED_IMAGE_TYPES.includes(file.type), {
         message: `Solo se aceptan los formatos ${FORM_ACCEPTED_IMAGE_TYPES.map(
@@ -115,6 +114,7 @@ export const shoppingCartSchema = z.object({
     logoPosition: z
       .string({ invalid_type_error: "Selecciona la posición del logo" })
       .uuid("Selecciona la posición del logo"),
+    notes: z.string().max(500, "Máximo 500 caracteres").optional(),
   }),
   shippingCost: z.number().min(0, "Ingresa el costo de envio"),
   storeId: z.string().uuid("Ingresa un id válido"),
@@ -156,9 +156,8 @@ export const createShoppingCartSchema = z.object({
           productId: z.string().uuid("Ingresa un id de producto válido"),
           logo: z
             .instanceof(File, { message: "Ingresa una imagen del producto" })
-            .refine((file) => !file || file.size <= THREE_MB_SIZE, {
-              message: "El tamaño máximo es de 3MB",
-              path: ["image"],
+            .refine((file) => !file || file.size >= FIVE_MB_SIZE, {
+              message: "El tamaño máximo es de 5MB",
             })
             .refine((file) => FORM_ACCEPTED_IMAGE_TYPES.includes(file.type), {
               message: `Solo se aceptan los formatos ${FORM_ACCEPTED_IMAGE_TYPES.map(
@@ -171,6 +170,7 @@ export const createShoppingCartSchema = z.object({
           printingTechniqueId: z
             .string()
             .uuid("Ingresa un id técnica de impresión válida"),
+          notes: z.string().max(500, "Máximo 500 caracteres").optional(),
         })
         .and(
           z.discriminatedUnion("type", [

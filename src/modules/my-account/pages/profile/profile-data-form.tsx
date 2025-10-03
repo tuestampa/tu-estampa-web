@@ -30,7 +30,6 @@ const ProfileDataForm = () => {
     defaultValues: defaultProfileValues({
       firstName: user!.firstName,
       lastName: user!.lastName,
-      phoneNumber: "04124422440",
     }),
   });
 
@@ -81,20 +80,6 @@ const ProfileDataForm = () => {
                 <FormLabel>Apellido</FormLabel>
                 <FormControl>
                   <Input placeholder="Ingrese el apellido..." {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="phoneNumber"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Teléfono</FormLabel>
-                <FormControl>
-                  <Input placeholder="Ingrese el teléfono..." {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
