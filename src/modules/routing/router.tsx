@@ -27,7 +27,6 @@ import ProductDetails from "../products/pages/product-details";
 import CheckoutV2 from "../checkout/pages/checkout-v2";
 import Orders from "../my-account/pages/orders/orders";
 import StoreProducts from "../products/pages/store-products";
-import Stores from "../stores/pages/stores";
 import PostPayment from "../checkout/pages/post-payment";
 import VerifyEmail from "../auth/pages/verify-email";
 import EmailNotVerified from "../auth/pages/email-not-verified";
@@ -72,7 +71,6 @@ export const router = createBrowserRouter(
         />
         <Route path="/ideas-de-diseno" element={<DesignIdeas />} />
         <Route path="/ayuda" element={<Help />} />
-        <Route path="/tiendas" element={<Stores />} />
         <Route path="/tiendas/:name/:id" element={<StoreProducts />} />
 
         <Route
