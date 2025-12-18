@@ -135,7 +135,7 @@ const Home = () => {
 
                 <ProductsSlider
                   products={weeklyOffers.map((product) => ({
-                    id: product.id,
+                    id: product.productId,
                     name: product.name,
                     image: product.image,
                     price: product.price,
@@ -158,7 +158,7 @@ const Home = () => {
 
                 <ProductsSlider
                   products={combos.map((product) => ({
-                    id: product.id,
+                    id: product.productId,
                     name: product.name,
                     image: product.image,
                     price: product.price,

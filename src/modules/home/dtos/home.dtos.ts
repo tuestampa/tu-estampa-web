@@ -27,6 +27,7 @@ export interface ProductDiscountDto {
 
 export interface WeeklyOffer {
   id: string;
+  productId: string;
   name: string;
   image: string;
   price: number;
@@ -35,6 +36,7 @@ export interface WeeklyOffer {
 
 export interface Combo {
   id: string;
+  productId: string;
   name: string;
   image: string;
   price: number;
