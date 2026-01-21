@@ -8,7 +8,6 @@ export interface ListingProductDto {
   price: number;
   discountPrice?: number;
   isFavorite: boolean;
-  material: { id: string; name: string };
   createdAt: Date;
 }
 
