@@ -7,7 +7,6 @@ import {
   RadioGroupItem,
 } from "@/modules/shared/components/ui/radio-group";
 import RadioGroupButtonLabel from "@/modules/shared/components/forms/radio-group-button-label";
-import RadioGroupAttributeLabel from "@/modules/shared/components/forms/radio-group-attribute-label";
 import ProductImagesCarousel from "../components/ui/product-images-carousel";
 import ProductDetailsPrice from "../components/ui/product-details-price";
 import SectionTitle from "@/modules/my-account/components/ui/section-title";
@@ -48,6 +47,7 @@ import {
 import { InfoCircledIcon } from "@radix-ui/react-icons";
 import Breadcrumbs from "@/modules/shared/components/ui/breadcrumbs";
 import { useAuth } from "@/modules/auth/context/auth-context";
+import ProductVariantSelect from "@/modules/products/components/ui/product-variant-select";
 
 const ProductDetailsSectionTitle = ({ title }: { title: string }) => (
   <p className="text-sm font-semibold">{title}</p>
@@ -65,6 +65,7 @@ const ProductDetails = () => {
   });
 
   const quantity = form.watch("quantity");
+  const selectedVariant = form.watch("product.variant");
 
   const productDetailsQueryResult = getProductDetailsQuery(id!, {
     onSuccess: (data) => {
@@ -78,7 +79,7 @@ const ProductDetails = () => {
 
       const lowestPriceForQuantity = getLowestPriceForQuantity(
         data.prices,
-        minQuantity
+        minQuantity,
       );
 
       const discountPrice = lowestPriceForQuantity?.price ?? null;
@@ -132,7 +133,7 @@ const ProductDetails = () => {
         .with({ type: "simple", stock: P.select() }, (stock) => stock)
         .with(
           { type: "variable", variant: { stock: P.select() } },
-          (stock) => stock
+          (stock) => stock,
         )
         .exhaustive();
 
@@ -150,7 +151,7 @@ const ProductDetails = () => {
     } else if (
       has(
         form.formState.errors,
-        "product.variant.attributesCombination.message"
+        "product.variant.attributesCombination.message",
       )
     ) {
       toast({
@@ -174,7 +175,7 @@ const ProductDetails = () => {
 
         const priceWithMinQuantity = sortPriceListByQuantity(
           product.prices,
-          "asc"
+          "asc",
         )[0];
         const minQuantity = priceWithMinQuantity.quantity;
 
@@ -215,87 +216,40 @@ const ProductDetails = () => {
 
                   {/* ATTRIBUTES */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {product.type === "variable" &&
-                      product.attributes.map((attribute) => (
-                        <div key={attribute.id} className="space-y-2">
-                          <ProductDetailsSectionTitle title={attribute.name} />
+                    {product.type === "variable" && (
+                      <ProductVariantSelect
+                        variants={product.variants}
+                        attributes={product.attributes}
+                        selectedVariant={selectedVariant}
+                        className="col-span-2"
+                        onVariantChange={(variantIndex, variant) => {
+                          form.setValue("product.variant", {
+                            index: variantIndex,
+                            stock: variant.stock,
+                            attributesCombination:
+                              variant.attributesCombination.map(
+                                (attrOption) => {
+                                  const attribute = product.attributes.find(
+                                    (attr) =>
+                                      attr.id === attrOption.attributeId,
+                                  );
 
-                          <RadioGroup
-                            defaultValue=""
-                            className="flex"
-                            onValueChange={(optionId) => {
-                              const option = attribute.options.find(
-                                (option) => option.id === optionId
-                              )!;
+                                  if (!attribute) {
+                                    throw new Error(
+                                      `Attribute with ID ${attrOption.attributeId} not found`,
+                                    );
+                                  }
 
-                              const options = form.getValues("product.options");
-
-                              options.set(option.attributeId, option);
-
-                              form.setValue("product.options", options);
-
-                              if (options.size !== product.attributes.length) {
-                                return;
-                              }
-
-                              const optionsArray = [...options.values()];
-
-                              const variantIndex = product.variants.findIndex(
-                                (variant) =>
-                                  optionsArray.every((optionName) =>
-                                    variant.attributesCombination.some(
-                                      (attributeOption) =>
-                                        attributeOption.id === optionName.id
-                                    )
-                                  )
-                              );
-
-                              if (variantIndex < 0) {
-                                toast({
-                                  title: "Variación de producto",
-                                  description:
-                                    "Variación no valida, escoge una distinta.",
-                                  className: "bg-red-500 text-white",
-                                  duration: 500,
-                                });
-                                return;
-                              }
-
-                              const variant = product.variants[variantIndex];
-
-                              form.setValue("product.variant", {
-                                index: variantIndex,
-                                stock: variant.stock,
-                                attributesCombination:
-                                  variant.attributesCombination.map(
-                                    (attrOption) =>
-                                      options.get(attrOption.attributeId)!
-                                  ),
-                              });
-                            }}
-                          >
-                            {attribute.options.map((option) => {
-                              return (
-                                <div
-                                  key={option.id}
-                                  className="flex items-center"
-                                >
-                                  <RadioGroupItem
-                                    value={option.id}
-                                    id={option.id}
-                                    className="peer sr-only"
-                                  />
-                                  <RadioGroupAttributeLabel
-                                    htmlFor={option.id}
-                                    type={attribute.type}
-                                    option={option}
-                                  />
-                                </div>
-                              );
-                            })}
-                          </RadioGroup>
-                        </div>
-                      ))}
+                                  return Object.assign(attrOption, {
+                                    attributeType: attribute.type,
+                                    attributeName: attribute.name,
+                                  });
+                                },
+                              ),
+                          });
+                        }}
+                      />
+                    )}
                   </div>
 
                   {/* TECHNIQUE */}
@@ -372,7 +326,7 @@ const ProductDetails = () => {
                               const lowestPriceForQuantity =
                                 getLowestPriceForQuantity(
                                   product.prices,
-                                  quantity
+                                  quantity,
                                 );
 
                               if (!lowestPriceForQuantity) {
@@ -381,12 +335,12 @@ const ProductDetails = () => {
 
                               form.setValue(
                                 "product.discountPrice",
-                                lowestPriceForQuantity.price
+                                lowestPriceForQuantity.price,
                               );
 
                               form.setValue(
                                 "product.manufacturingDays",
-                                lowestPriceForQuantity.manufacturingDays
+                                lowestPriceForQuantity.manufacturingDays,
                               );
                             }}
                           />
