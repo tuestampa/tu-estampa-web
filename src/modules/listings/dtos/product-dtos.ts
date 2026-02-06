@@ -59,7 +59,7 @@ const ProductDimensions = z.object({
 const PrintingTechnique = z.object({
   id: PrintingTechniqueId,
   name: z.string().min(1),
-  description: z.string().nullable(),
+  description: z.string(),
   setupPrice: numberFromString,
   unitPrice: numberFromString,
   baseTime: z.number(),

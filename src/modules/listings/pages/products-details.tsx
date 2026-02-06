@@ -1,6 +1,7 @@
 import { ProductId } from "@/modules/listings/dtos/product-dtos";
 import { useOneProductById } from "@/modules/listings/queries/products-queries";
 import SectionTitle from "@/modules/my-account/components/ui/section-title";
+import PrintingTechniqueSelector from "@/modules/products/components/forms/printing-technique-selector";
 import ProductPriceTiers from "@/modules/products/components/ui/product-price-tiers";
 import ProductDetailsQuestions from "@/modules/products/components/ui/product-details-questions";
 import ProductDetailsSkeleton from "@/modules/products/components/ui/product-details-skeleton";
@@ -9,23 +10,9 @@ import ProductImagesCarousel from "@/modules/products/components/ui/product-imag
 import ProductVariantSelect from "@/modules/products/components/ui/product-variant-select";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import QuantityInput from "@/modules/shared/components/forms/quantity-input";
-import RadioGroupButtonLabel from "@/modules/shared/components/forms/radio-group-button-label";
 import Breadcrumbs from "@/modules/shared/components/ui/breadcrumbs";
 import { Button } from "@/modules/shared/components/ui/button";
-import {
-  Form,
-  FormField,
-  FormMessage,
-} from "@/modules/shared/components/ui/form";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/modules/shared/components/ui/popover";
-import {
-  RadioGroup,
-  RadioGroupItem,
-} from "@/modules/shared/components/ui/radio-group";
+import { Form, FormField } from "@/modules/shared/components/ui/form";
 import { useValidatedParams } from "@/modules/shared/hooks/use-validated-params";
 import { apiAsset } from "@/modules/shared/util/url";
 import {
@@ -34,7 +21,6 @@ import {
   shoppingCartSchema,
 } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { InfoCircledIcon } from "@radix-ui/react-icons";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { IoMdCart } from "react-icons/io";
@@ -71,6 +57,10 @@ export default function ProductsDetails() {
       loadingFallback={<ProductDetailsSkeleton />}
     >
       {(product) => {
+        const selectedTechnique = product.printingTechniques.find(
+          (t) => t.id === selectedPrintingTechniqueId,
+        );
+
         return (
           <div className="container mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -91,6 +81,7 @@ export default function ProductsDetails() {
 
                       <ProductFavoriteButton
                         productId={product.id}
+                        // TODO: Load this field from backend
                         isFavorite={false}
                       />
                     </div>
@@ -154,61 +145,26 @@ export default function ProductsDetails() {
                       control={form.control}
                       name="printingTechnique"
                       render={({ field }) => (
-                        <>
-                          <RadioGroup
-                            value={field.value}
-                            onValueChange={field.onChange}
-                            className="grid grid-cols-2 gap-3"
-                          >
-                            {product.printingTechniques.map((item) => (
-                              <div key={item.id} className="flex items-center">
-                                <RadioGroupItem
-                                  value={item.id}
-                                  id={item.id}
-                                  className="peer sr-only"
-                                />
-                                <RadioGroupButtonLabel
-                                  htmlFor={item.id}
-                                  className="space-x-2"
-                                >
-                                  <span>{item.name}</span>
-                                  {item.description && (
-                                    <Popover>
-                                      <PopoverTrigger>
-                                        <InfoCircledIcon className="size-4" />
-                                      </PopoverTrigger>
-                                      <PopoverContent>
-                                        <p>{item.description}</p>
-                                      </PopoverContent>
-                                    </Popover>
-                                  )}
-                                </RadioGroupButtonLabel>
-                              </div>
-                            ))}
-                          </RadioGroup>
-                          <FormMessage />
-                        </>
+                        <PrintingTechniqueSelector
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          techniques={product.printingTechniques}
+                        />
                       )}
                     />
                   </div>
 
                   {/* PRICE */}
-                  <div className="space-y-2">
-                    {(() => {
-                      const selectedTechnique = product.printingTechniques.find(
-                        (t) => t.id === selectedPrintingTechniqueId,
-                      );
-                      if (!selectedTechnique) return null;
-                      return (
-                        <ProductPriceTiers
-                          discounts={product.discounts}
-                          printingTechnique={selectedTechnique}
-                          quantity={quantity}
-                          basePrice={product.price}
-                        />
-                      );
-                    })()}
-                  </div>
+                  {selectedTechnique && (
+                    <div className="space-y-2">
+                      <ProductPriceTiers
+                        discounts={product.discounts}
+                        printingTechnique={selectedTechnique}
+                        quantity={quantity}
+                        basePrice={product.price}
+                      />
+                    </div>
+                  )}
 
                   <div className="flex flex-col sm:flex-row justify-between space-y-3 sm:space-y-0 sm:space-x-3">
                     {/* QUANTITY */}
