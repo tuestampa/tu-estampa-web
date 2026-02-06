@@ -35,6 +35,7 @@ import NotFound from "@/modules/shared/pages/not-found";
 import ForgotPassword from "@/modules/auth/pages/forgot-password";
 import ResetPassword from "@/modules/auth/pages/reset-password";
 import EmptyShoppingCart from "@/modules/shopping-cart/pages/empty-shopping-cart";
+import ProductsDetails from "@/modules/listings/pages/products-details";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -49,6 +50,7 @@ export const router = createBrowserRouter(
         <Route path="/comprar" element={<Products />} />
         <Route path="/comprar/:name" element={<Products />} />
         <Route path="/producto/:id" element={<ProductDetails />} />
+        <Route path="/listings/producto/:id" element={<ProductsDetails />} />
         <Route
           path=":orderNumber/checkout"
           element={<ProtectedRoute element={<CheckoutV2 />} />}
@@ -99,6 +101,6 @@ export const router = createBrowserRouter(
 
         <Route path="*" element={<NotFound />} />
       </Route>
-    </>
-  )
+    </>,
+  ),
 );

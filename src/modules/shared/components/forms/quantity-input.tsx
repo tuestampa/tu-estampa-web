@@ -14,6 +14,7 @@ interface QuantityInputProps extends React.ComponentProps<"input"> {
   value?: number;
   onValueChange?: (value: number) => void;
   minQuantity?: number;
+  maxQuantity?: number;
   className?: string;
 }
 
@@ -22,34 +23,40 @@ const QuantityInput = ({
   onValueChange,
   onChange,
   minQuantity = 1,
+  maxQuantity = Number.MAX_SAFE_INTEGER,
   className,
   ...props
 }: QuantityInputProps) => {
+  const clampValue = useCallback(
+    (val: number) => Math.min(Math.max(val, minQuantity), maxQuantity),
+    [minQuantity, maxQuantity],
+  );
+
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       onChange?.(e);
-      onValueChange?.(+e.target.value);
+      onValueChange?.(clampValue(+e.target.value));
     },
-    [onChange, onValueChange]
+    [onChange, onValueChange, clampValue],
   );
 
   const handleAdd = useCallback(() => {
     if (typeof value !== "undefined" && onValueChange) {
-      onValueChange(value + 1);
+      onValueChange(clampValue(value + 1));
     }
-  }, [value, onValueChange]);
+  }, [value, onValueChange, clampValue]);
 
   const handleSubstract = useCallback(() => {
-    if (typeof value !== "undefined" && value > minQuantity && onValueChange) {
-      onValueChange(value - 1);
+    if (typeof value !== "undefined" && onValueChange) {
+      onValueChange(clampValue(value - 1));
     }
-  }, [value, onValueChange]);
+  }, [value, onValueChange, clampValue]);
 
   return (
     <div
       className={cn(
         "h-9 w-32 flex border shadow rounded-md focus-within:ring-1 ring-primary focus-within:border focus-within:border-primary",
-        className
+        className,
       )}
     >
       <QuantityInputButton onClick={handleSubstract}>

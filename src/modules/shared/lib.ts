@@ -14,14 +14,29 @@ export function cn(...inputs: ClassValue[]) {
 
 export function calculateDiscountPercentage(
   initialPrice: number,
-  discountPrice: number
+  discountPrice: number,
 ) {
   return Math.abs((discountPrice * 100) / initialPrice - 100);
 }
 
+export function calculateManufacturingDays(
+  printingTechnique: {
+    baseTime: number;
+    occupation: number;
+    dayFactor: number;
+  },
+  quantity: number,
+): number {
+  return Math.ceil(
+    printingTechnique.baseTime +
+      printingTechnique.occupation +
+      printingTechnique.dayFactor * quantity,
+  );
+}
+
 export function totalPagesForPaginatedResult<T>(
   result: PaginatedResult<T>,
-  criteria?: Criteria
+  criteria?: Criteria,
 ) {
   return criteria?.size
     ? Math.floor(result.total / (criteria.size || result.total))
@@ -30,14 +45,14 @@ export function totalPagesForPaginatedResult<T>(
 
 export function formatDate(
   date: string | number | Date,
-  defaultFormat: string = "dd/MM/yyyy HH:mm:ss"
+  defaultFormat: string = "dd/MM/yyyy HH:mm:ss",
 ) {
   return format(date, defaultFormat);
 }
 
 export function parseDateFromDatetimeFormat(
   dateString: string,
-  referenceDate: string | number | Date = new Date()
+  referenceDate: string | number | Date = new Date(),
 ) {
   return parse(dateString, "dd/MM/yyyy HH:mm:ss", referenceDate);
 }
@@ -113,7 +128,7 @@ export function formatMoney(value: number | string) {
 
 export function getProductDiscountPrice(
   discount: Discount | null,
-  quantity: number
+  quantity: number,
 ) {
   return match(discount)
     .returnType<number | null>()
@@ -131,7 +146,7 @@ export function getProductDiscountPrice(
 
 export function sortPriceListByPrice(
   prices: ProductDetail["prices"],
-  direction: "asc" | "desc" = "asc"
+  direction: "asc" | "desc" = "asc",
 ): ProductDetail["prices"] {
   return [...prices].sort((a, b) => {
     return direction === "asc" ? a.price - b.price : b.price - a.price;
@@ -140,7 +155,7 @@ export function sortPriceListByPrice(
 
 export function sortPriceListByQuantity(
   prices: ProductDetail["prices"],
-  direction: "asc" | "desc" = "asc"
+  direction: "asc" | "desc" = "asc",
 ): ProductDetail["prices"] {
   return [...prices].sort((a, b) => {
     return direction === "asc"
@@ -150,23 +165,23 @@ export function sortPriceListByQuantity(
 }
 
 export function sortPriceListByPriceFromLowestToHighest(
-  prices: ProductDetail["prices"]
+  prices: ProductDetail["prices"],
 ) {
   return sortPriceListByPrice(prices, "asc");
 }
 
 export function sortPriceListByPriceFromHighestToLowest(
-  prices: ProductDetail["prices"]
+  prices: ProductDetail["prices"],
 ) {
   return sortPriceListByPrice(prices, "desc");
 }
 
 export function getLowestPriceForQuantity(
   prices: ProductDetail["prices"],
-  quantity: number
+  quantity: number,
 ): ProductDetail["prices"][number] | null {
   const matchedPrice = sortPriceListByPriceFromLowestToHighest(prices).find(
-    (t) => quantity >= t.quantity
+    (t) => quantity >= t.quantity,
   );
 
   return matchedPrice ?? null;

@@ -16,9 +16,11 @@ interface AttributeCombinationItem {
   name: string;
 }
 
+type AttributeWithoutOptions = Omit<Attribute, "options">;
+
 interface VariantAttributesDisplayProps {
   attributesCombination: AttributeCombinationItem[];
-  attributes: Attribute[];
+  attributes: AttributeWithoutOptions[];
   stock: number;
   className?: string;
 }
@@ -80,7 +82,7 @@ interface SelectedVariant {
 
 interface ProductVariantSelectProps {
   variants: Variant[];
-  attributes: Attribute[];
+  attributes: AttributeWithoutOptions[];
   selectedVariant: SelectedVariant | null;
   onVariantChange: (variantIndex: number, variant: Variant) => void;
   className?: string;
