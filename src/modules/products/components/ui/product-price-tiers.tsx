@@ -110,25 +110,26 @@ const ProductPriceTiers = ({
   }
 
   // Calculate prices and manufacturing days for each tier
-  const tiers = discounts.map((discount) => {
-    const discountedPrice = basePrice * (1 - discount.discountPercentage / 100);
-    const manufacturingDays = calculateManufacturingDays(
-      printingTechnique,
-      discount.minQuantity,
-    );
+  const tiers = discounts
+    .map((discount) => {
+      const discountedPrice =
+        basePrice * (1 - discount.discountPercentage / 100);
+      const manufacturingDays = calculateManufacturingDays(
+        printingTechnique,
+        discount.minQuantity,
+      );
 
-    return {
-      minQuantity: discount.minQuantity,
-      price: discountedPrice,
-      manufacturingDays,
-      discountPercentage: discount.discountPercentage,
-    };
-  });
+      return {
+        minQuantity: discount.minQuantity,
+        price: discountedPrice,
+        manufacturingDays,
+        discountPercentage: discount.discountPercentage,
+      };
+    })
+    .sort((a, b) => b.minQuantity - a.minQuantity);
 
   // Find the active tier based on quantity (highest minQuantity that is <= quantity)
-  const activeTier = [...tiers]
-    .sort((a, b) => b.minQuantity - a.minQuantity)
-    .find((tier) => quantity >= tier.minQuantity);
+  const activeTier = tiers.find((tier) => quantity >= tier.minQuantity);
 
   return (
     <div className={cn("space-y-3", className)}>
