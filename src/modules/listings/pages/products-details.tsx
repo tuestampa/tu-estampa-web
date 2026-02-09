@@ -1,4 +1,5 @@
 import { ProductId } from "@/modules/listings/dtos/product-dtos";
+import ProductCustomizationModalV2 from "@/modules/products/components/ui/product-customization-modal-v2";
 import { useOneProductById } from "@/modules/listings/queries/products-queries";
 import SectionTitle from "@/modules/my-account/components/ui/section-title";
 import PrintingTechniqueSelector from "@/modules/products/components/forms/printing-technique-selector";
@@ -21,7 +22,7 @@ import {
   shoppingCartSchema,
 } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { IoMdCart } from "react-icons/io";
 import { z } from "zod";
@@ -35,6 +36,8 @@ export default function ProductsDetails() {
     resolver: zodResolver(shoppingCartSchema),
     defaultValues: defaultShoppingCartValues(),
   });
+
+  const [isCustomizationOpen, setIsCustomizationOpen] = useState(false);
 
   const quantity = form.watch("quantity");
   const selectedVariant = form.watch("product.variant");
@@ -57,8 +60,21 @@ export default function ProductsDetails() {
       loadingFallback={<ProductDetailsSkeleton />}
     >
       {(product) => {
+        const filteredPrintingTechniques = product.printingTechniques.filter(
+          (technique) =>
+            product.printingAreas.some((area) =>
+              area.printingTechniqueIds.some((id) => id === technique.id),
+            ),
+        );
+
         const selectedTechnique = product.printingTechniques.find(
           (t) => t.id === selectedPrintingTechniqueId,
+        );
+
+        const filteredPrintingAreas = product.printingAreas.filter((area) =>
+          area.printingTechniqueIds.some(
+            (id) => id === selectedPrintingTechniqueId,
+          ),
         );
 
         return (
@@ -148,7 +164,7 @@ export default function ProductsDetails() {
                         <PrintingTechniqueSelector
                           value={field.value}
                           onValueChange={field.onChange}
-                          techniques={product.printingTechniques}
+                          techniques={filteredPrintingTechniques}
                         />
                       )}
                     />
@@ -184,23 +200,6 @@ export default function ProductsDetails() {
                             value={field.value}
                             onValueChange={(quantity) => {
                               field.onChange(quantity);
-
-                              // const lowestPriceForQuantity =
-                              //   getLowestPriceForQuantity(
-                              //     product.prices,
-                              //     quantity,
-                              //   );
-                              // if (!lowestPriceForQuantity) {
-                              //   return;
-                              // }
-                              // form.setValue(
-                              //   "product.discountPrice",
-                              //   product.price,
-                              // );
-                              // form.setValue(
-                              //   "product.manufacturingDays",
-                              //   lowestPriceForQuantity.manufacturingDays,
-                              // );
                             }}
                           />
                         )}
@@ -211,31 +210,18 @@ export default function ProductsDetails() {
                       type="button"
                       size="lg"
                       className="uppercase h-12"
-                      onClick={() => {
-                        //   if (quantity < priceWithMinQuantity.quantity) {
-                        //     return toast({
-                        //       title: "Personalizar mi producto",
-                        //       description: `La cantidad mínima es ${priceWithMinQuantity.quantity} unidades.`,
-                        //       className: "bg-red-500 text-white",
-                        //     });
-                        //   }
-                        //   handleContinueShopping();
-                      }}
+                      onClick={() => setIsCustomizationOpen(true)}
                     >
                       <IoMdCart className="mr-2 text-xl" />
                       Personalizar mi producto
                     </Button>
 
-                    {/* <ProductCustomizationModal
-                    positions={product.logoPositions}
-                    form={form}
-                    isOpen={isOpen}
-                    onOpenChange={(isOpen) => {
-                      if (!isOpen) {
-                        close();
-                      }
-                    }}
-                  /> */}
+                    <ProductCustomizationModalV2
+                      printingAreas={filteredPrintingAreas}
+                      form={form}
+                      isOpen={isCustomizationOpen}
+                      onOpenChange={setIsCustomizationOpen}
+                    />
                   </div>
                 </div>
               </Form>

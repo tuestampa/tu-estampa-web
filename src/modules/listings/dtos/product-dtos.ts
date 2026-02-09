@@ -8,14 +8,22 @@ import { z } from "zod";
 // Branded types as string UUIDs
 export const ProductId = z.string().uuid().brand("ProductId");
 export type ProductId = z.infer<typeof ProductId>;
-const ProductPrintingAreaId = z.string().uuid().brand("ProductPrintingAreaId");
+export const ProductPrintingAreaId = z
+  .string()
+  .uuid()
+  .brand("ProductPrintingAreaId");
+export type ProductPrintingAreaId = z.infer<typeof ProductPrintingAreaId>;
 const ProductRangeDiscountId = z
   .string()
   .uuid()
   .brand("ProductRangeDiscountId");
 const AttributeId = z.string().uuid().brand("AttributeId");
 const CategoryId = z.string().uuid().brand("CategoryId");
-const PrintingTechniqueId = z.string().uuid().brand("PrintingTechniqueId");
+export const PrintingTechniqueId = z
+  .string()
+  .uuid()
+  .brand("PrintingTechniqueId");
+export type PrintingTechniqueId = z.infer<typeof PrintingTechniqueId>;
 
 const ProductSource = z.enum(["internal", "zecat"]);
 const ProductReference = z.string();
