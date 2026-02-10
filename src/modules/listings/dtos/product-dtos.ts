@@ -99,19 +99,21 @@ const Attribute = z.object({
   deletedAt: z.string().nullable(),
 });
 
-// Variant Attribute Combination
-const VariantAttributeCombination = z.object({
+const AttributeOptionWithAttribute = z.object({
   id: z.string(),
   name: z.string(),
   value: z.string(),
+  isActive: booleanFromNumber,
   attributeId: AttributeId,
+  attributeName: Attribute.shape.name,
+  attributeType: Attribute.shape.type,
 });
 
-// ProductVariant (attributesCombination comes as JSON string, isActive as 0/1)
+// ProductVariant (isActive as 0/1)
 const ProductVariant = z.object({
   id: z.number().int(),
   stock: z.number().int(),
-  attributesCombination: jsonArray(VariantAttributeCombination),
+  attributeOptions: z.array(AttributeOptionWithAttribute),
   isActive: booleanFromNumber,
   externalId: z.string().nullable(),
 });

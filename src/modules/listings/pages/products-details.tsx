@@ -1,5 +1,4 @@
 import { ProductId } from "@/modules/listings/dtos/product-dtos";
-import ProductCustomizationModalV2 from "@/modules/products/components/ui/product-customization-modal-v2";
 import { useOneProductById } from "@/modules/listings/queries/products-queries";
 import SectionTitle from "@/modules/my-account/components/ui/section-title";
 import PrintingTechniqueSelector from "@/modules/products/components/forms/printing-technique-selector";
@@ -8,7 +7,7 @@ import ProductDetailsQuestions from "@/modules/products/components/ui/product-de
 import ProductDetailsSkeleton from "@/modules/products/components/ui/product-details-skeleton";
 import ProductFavoriteButton from "@/modules/products/components/ui/product-favorite-button";
 import ProductImagesCarousel from "@/modules/products/components/ui/product-images-carousel";
-import ProductVariantSelect from "@/modules/products/components/ui/product-variant-select";
+import ProductVariantSelect from "@/modules/products/components/ui/product-variant-select-v2";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import QuantityInput from "@/modules/shared/components/forms/quantity-input";
 import Breadcrumbs from "@/modules/shared/components/ui/breadcrumbs";
@@ -16,43 +15,56 @@ import { Button } from "@/modules/shared/components/ui/button";
 import { Form, FormField } from "@/modules/shared/components/ui/form";
 import { useValidatedParams } from "@/modules/shared/hooks/use-validated-params";
 import { apiAsset } from "@/modules/shared/util/url";
-import {
-  defaultShoppingCartValues,
-  ShoppingCartSchema,
-  shoppingCartSchema,
-} from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { IoMdCart } from "react-icons/io";
 import { z } from "zod";
+import {
+  createShoppingCartItemSchema,
+  CreateShoppingCartItemSchema,
+  defaultCreateShoppingCartItemValues,
+} from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas-v2";
+import { match } from "ts-pattern";
+import ProductCustomizationModalV2 from "@/modules/products/components/ui/product-customization-modal-v2";
 
 export default function ProductsDetails() {
   const { id } = useValidatedParams(z.object({ id: ProductId }));
 
   const [oneProductQueryResult] = useOneProductById(id);
 
-  const form = useForm<ShoppingCartSchema>({
-    resolver: zodResolver(shoppingCartSchema),
-    defaultValues: defaultShoppingCartValues(),
+  const form = useForm<CreateShoppingCartItemSchema>({
+    resolver: zodResolver(createShoppingCartItemSchema),
+    defaultValues: defaultCreateShoppingCartItemValues(),
   });
 
   const [isCustomizationOpen, setIsCustomizationOpen] = useState(false);
 
   const quantity = form.watch("quantity");
-  const selectedVariant = form.watch("product.variant");
-  const selectedPrintingTechniqueId = form.watch("printingTechnique");
+  const selectedVariantId = form.watch("productVariantId");
+  const selectedPrintingTechniqueId = form.watch("printingTechniqueId");
+
+  const filteredPrintingTechniques = useMemo(() => {
+    if (oneProductQueryResult.status !== "success") {
+      return [];
+    }
+
+    const product = oneProductQueryResult.data;
+
+    return product.printingTechniques.filter((technique) =>
+      product.printingAreas.some((area) =>
+        area.printingTechniqueIds.some((id) => id === technique.id),
+      ),
+    );
+  }, [oneProductQueryResult.status]);
 
   useEffect(() => {
-    if (
-      oneProductQueryResult.status === "success" &&
-      !selectedPrintingTechniqueId
-    ) {
-      const firstTechnique = oneProductQueryResult.data.printingTechniques[0];
+    if (filteredPrintingTechniques.length > 0) {
+      const firstTechnique = filteredPrintingTechniques[0];
 
-      firstTechnique && form.setValue("printingTechnique", firstTechnique.id);
+      firstTechnique && form.setValue("printingTechniqueId", firstTechnique.id);
     }
-  }, [oneProductQueryResult.status, selectedPrintingTechniqueId]);
+  }, [filteredPrintingTechniques, form]);
 
   return (
     <QueryMatcher
@@ -60,12 +72,17 @@ export default function ProductsDetails() {
       loadingFallback={<ProductDetailsSkeleton />}
     >
       {(product) => {
-        const filteredPrintingTechniques = product.printingTechniques.filter(
-          (technique) =>
-            product.printingAreas.some((area) =>
-              area.printingTechniqueIds.some((id) => id === technique.id),
-            ),
-        );
+        const selectedVariant = match(product)
+          .with({ type: "variable" }, (product) => {
+            const selected =
+              product.variants.find(
+                (variant) => variant.id === selectedVariantId,
+              ) || null;
+
+            return selected;
+          })
+          .with({ type: "simple" }, () => null)
+          .exhaustive();
 
         const selectedTechnique = product.printingTechniques.find(
           (t) => t.id === selectedPrintingTechniqueId,
@@ -120,34 +137,10 @@ export default function ProductsDetails() {
                     {product.type === "variable" && (
                       <ProductVariantSelect
                         variants={product.variants}
-                        attributes={product.attributes}
-                        selectedVariant={selectedVariant}
+                        selectedVariantId={selectedVariantId ?? null}
                         className="col-span-2"
-                        onVariantChange={(variantIndex, variant) => {
-                          form.setValue("product.variant", {
-                            index: variantIndex,
-                            stock: variant.stock,
-                            attributesCombination:
-                              variant.attributesCombination.map(
-                                (attrOption) => {
-                                  const attribute = product.attributes.find(
-                                    (attr) =>
-                                      attr.id === attrOption.attributeId,
-                                  );
-
-                                  if (!attribute) {
-                                    throw new Error(
-                                      `Attribute with ID ${attrOption.attributeId} not found`,
-                                    );
-                                  }
-
-                                  return Object.assign(attrOption, {
-                                    attributeType: attribute.type,
-                                    attributeName: attribute.name,
-                                  });
-                                },
-                              ),
-                          });
+                        onVariantChange={(variant) => {
+                          form.setValue("productVariantId", variant.id);
                         }}
                       />
                     )}
@@ -159,7 +152,7 @@ export default function ProductsDetails() {
 
                     <FormField
                       control={form.control}
-                      name="printingTechnique"
+                      name="printingTechniqueId"
                       render={({ field }) => (
                         <PrintingTechniqueSelector
                           value={field.value}
@@ -216,12 +209,12 @@ export default function ProductsDetails() {
                       Personalizar mi producto
                     </Button>
 
-                    <ProductCustomizationModalV2
+                    {/* <ProductCustomizationModalV2
                       printingAreas={filteredPrintingAreas}
                       form={form}
                       isOpen={isCustomizationOpen}
                       onOpenChange={setIsCustomizationOpen}
-                    />
+                    /> */}
                   </div>
                 </div>
               </Form>
