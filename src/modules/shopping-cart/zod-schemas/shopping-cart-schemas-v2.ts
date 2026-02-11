@@ -1,8 +1,6 @@
-import {
-  PrintingTechniqueId,
-  ProductId,
-  ProductPrintingAreaId,
-} from "@/modules/listings/dtos/product-dtos";
+import { ProductId } from "@/modules/listings/value-objects/product-id";
+import { ProductPrintingAreaId } from "@/modules/listings/entities/product-printing-area";
+import { PrintingTechniqueId } from "@/modules/printing-techniques/dtos/printing-technique";
 import { z } from "zod";
 
 const baseShoppingCartItemSchema = z.object({

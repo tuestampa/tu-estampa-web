@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/modules/shared/components/ui/select";
-import { ProductVariant } from "@/modules/listings/dtos/product-dtos";
+import { ProductVariant } from "@/modules/listings/entities/product";
 import { cn } from "@/modules/shared/lib";
 import { z } from "zod";
 

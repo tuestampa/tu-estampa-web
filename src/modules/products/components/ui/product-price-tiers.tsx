@@ -1,13 +1,10 @@
+import { ProductRangeDiscount } from "@/modules/listings/entities/product-range-discount";
 import {
   calculateDiscountPercentage,
   calculateManufacturingDays,
   cn,
   formatMoney,
 } from "@/modules/shared/lib";
-import {
-  PrintingTechnique,
-  ProductRangeDiscount,
-} from "@/modules/listings/dtos/product-dtos";
 import { PiGreaterThanOrEqualBold } from "react-icons/pi";
 import { z } from "zod";
 
@@ -87,7 +84,11 @@ const BasePrice = ({ price }: { price: number }) => (
 
 interface ProductPriceTiersProps {
   discounts: z.infer<typeof ProductRangeDiscount>[];
-  printingTechnique: PrintingTechnique;
+  printingTechnique: {
+    baseTime: number;
+    occupation: number;
+    dayFactor: number;
+  };
   quantity: number;
   basePrice: number;
   className?: string;

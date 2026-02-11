@@ -1,5 +1,5 @@
 import { getOneById } from "@/modules/listings/api/products-api";
-import { ProductId } from "@/modules/listings/dtos/product-dtos";
+import { ProductId } from "../value-objects/product-id";
 import { useQuery } from "@tanstack/react-query";
 
 export function useOneProductById(id: ProductId) {

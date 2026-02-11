@@ -1,4 +1,4 @@
-import { ProductId } from "@/modules/listings/dtos/product-dtos";
+import { ProductId } from "../value-objects/product-id";
 import { useOneProductById } from "@/modules/listings/queries/products-queries";
 import SectionTitle from "@/modules/my-account/components/ui/section-title";
 import PrintingTechniqueSelector from "@/modules/products/components/forms/printing-technique-selector";
@@ -44,27 +44,42 @@ export default function ProductsDetails() {
   const selectedVariantId = form.watch("productVariantId");
   const selectedPrintingTechniqueId = form.watch("printingTechniqueId");
 
-  const filteredPrintingTechniques = useMemo(() => {
+  const filteredPrintingTechniqueConfigs = useMemo(() => {
     if (oneProductQueryResult.status !== "success") {
       return [];
     }
 
     const product = oneProductQueryResult.data;
 
-    return product.printingTechniques.filter((technique) =>
+    return product.printingTechniqueConfigs.filter((technique) =>
       product.printingAreas.some((area) =>
-        area.printingTechniqueIds.some((id) => id === technique.id),
+        area.printingTechniqueIds.some(
+          (id) => id === technique.printingTechniqueId,
+        ),
       ),
     );
   }, [oneProductQueryResult.status]);
 
-  useEffect(() => {
-    if (filteredPrintingTechniques.length > 0) {
-      const firstTechnique = filteredPrintingTechniques[0];
+  const filteredPrintingTechniques = filteredPrintingTechniqueConfigs.map(
+    (config) => ({
+      id: config.printingTechniqueId,
+      name: config.printingTechniqueName,
+      description: config.printingTechniqueDescription,
+      minUnitsForPrinting: config.minUnitsForPrinting,
+    }),
+  );
 
-      firstTechnique && form.setValue("printingTechniqueId", firstTechnique.id);
+  useEffect(() => {
+    if (filteredPrintingTechniqueConfigs.length > 0) {
+      const firstTechnique = filteredPrintingTechniqueConfigs[0];
+
+      firstTechnique &&
+        form.setValue(
+          "printingTechniqueId",
+          firstTechnique.printingTechniqueId,
+        );
     }
-  }, [filteredPrintingTechniques, form]);
+  }, [filteredPrintingTechniqueConfigs, form]);
 
   return (
     <QueryMatcher
@@ -84,8 +99,8 @@ export default function ProductsDetails() {
           .with({ type: "simple" }, () => null)
           .exhaustive();
 
-        const selectedTechnique = product.printingTechniques.find(
-          (t) => t.id === selectedPrintingTechniqueId,
+        const selectedTechnique = product.printingTechniqueConfigs.find(
+          (t) => t.printingTechniqueId === selectedPrintingTechniqueId,
         );
 
         const filteredPrintingAreas = product.printingAreas.filter((area) =>

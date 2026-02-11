@@ -38,7 +38,7 @@ import { useToast } from "@/modules/shared/components/ui/use-toast";
 import { Textarea } from "@/modules/shared/components/ui/text-area";
 import { isAxios401 } from "@/modules/shared/components/axios";
 import { deleteAuth } from "@/modules/auth/util/auth-storage";
-import { type ProductPrintingArea } from "@/modules/listings/dtos/product-dtos";
+import { type ProductPrintingArea } from "@/modules/listings/entities/product-printing-area";
 import { apiAsset } from "@/modules/shared/util/url";
 import { z } from "zod";
 

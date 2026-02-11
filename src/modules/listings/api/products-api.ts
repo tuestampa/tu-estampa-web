@@ -1,7 +1,5 @@
-import {
-  FullListingProduct,
-  ProductId,
-} from "@/modules/listings/dtos/product-dtos";
+import { FullListingProduct } from "@/modules/listings/entities/product";
+import { ProductId } from "../value-objects/product-id";
 import axios from "@/modules/shared/components/axios";
 import { env } from "@/modules/shared/config/env";
 import { OkResponse } from "@/modules/shared/dtos/ok-response";
