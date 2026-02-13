@@ -48,6 +48,46 @@ export const defaultCreateShoppingCartItemValues = (
     data,
   );
 
+// Partial schema for product details page (no logoUrl, notes, productPrintingAreaId)
+const basePartialItemSchema = baseShoppingCartItemSchema.omit({
+  logoUrl: true,
+  notes: true,
+  productPrintingAreaId: true,
+});
+
+const simplePartialItemSchema = basePartialItemSchema.extend({
+  type: z.literal("simple"),
+});
+
+const variablePartialItemSchema = basePartialItemSchema.extend({
+  type: z.literal("variable"),
+  productVariantId: z.coerce
+    .number({ invalid_type_error: "Ingresa el número de variante" })
+    .min(1, "Ingresa el número de variante"),
+});
+
+export const partialShoppingCartItemSchema = z.discriminatedUnion("type", [
+  simplePartialItemSchema,
+  variablePartialItemSchema,
+]);
+
+export type PartialShoppingCartItemSchema = z.infer<
+  typeof partialShoppingCartItemSchema
+>;
+
+export const defaultPartialShoppingCartItemValues = (
+  data: Partial<PartialShoppingCartItemSchema> = {},
+): PartialShoppingCartItemSchema =>
+  Object.assign(
+    {
+      productId: "" as ProductId,
+      quantity: 1,
+      printingTechniqueId: "" as PrintingTechniqueId,
+      type: "simple",
+    } satisfies PartialShoppingCartItemSchema,
+    data,
+  );
+
 export const createShoppingCartSchema = z.object({
   storeId: z.string().uuid("Ingresa un id válido"),
   items: z

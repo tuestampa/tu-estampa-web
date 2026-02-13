@@ -1,4 +1,3 @@
-import ImageFormField from "@/modules/shared/components/forms/image-form-field";
 import { Button } from "@/modules/shared/components/ui/button";
 import {
   Dialog,
@@ -16,23 +15,24 @@ import {
   SelectValue,
 } from "@/modules/shared/components/ui/select";
 import { IoMdCart } from "react-icons/io";
-import { UseFormReturn } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import {
-  CreateShoppingCartSchema,
-  ShoppingCartSchema,
-} from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
+  createShoppingCartItemSchema,
+  CreateShoppingCartItemSchema,
+  defaultCreateShoppingCartItemValues,
+  PartialShoppingCartItemSchema,
+} from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas-v2";
 import {
+  Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/modules/shared/components/ui/form";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createShippingCart } from "@/modules/shopping-cart/api/shopping-cart-api";
-import { exhaustiveSwitch } from "@/modules/shared/lib";
+import { createShoppingCartV2 } from "@/modules/shopping-cart/api/shopping-cart-api";
 import { AxiosError } from "axios";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
 import { Textarea } from "@/modules/shared/components/ui/text-area";
@@ -40,17 +40,21 @@ import { isAxios401 } from "@/modules/shared/components/axios";
 import { deleteAuth } from "@/modules/auth/util/auth-storage";
 import { type ProductPrintingArea } from "@/modules/listings/entities/product-printing-area";
 import { apiAsset } from "@/modules/shared/util/url";
-import { z } from "zod";
+import { Input } from "@/modules/shared/components/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
 
 export interface ProductCustomizationModalV2Props {
-  form: UseFormReturn<ShoppingCartSchema>;
+  partialValues: PartialShoppingCartItemSchema;
+  storeId: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  printingAreas: z.infer<typeof ProductPrintingArea>[];
+  printingAreas: ProductPrintingArea[];
 }
 
 const ProductCustomizationModalV2 = ({
-  form,
+  partialValues,
+  storeId,
   isOpen,
   onOpenChange,
   printingAreas,
@@ -59,11 +63,31 @@ const ProductCustomizationModalV2 = ({
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const createShippingCartMutation = useMutation({
-    mutationFn: createShippingCart,
+  const location = useLocation();
+
+  const form = useForm<CreateShoppingCartItemSchema>({
+    resolver: zodResolver(createShoppingCartItemSchema),
+    defaultValues: defaultCreateShoppingCartItemValues(partialValues),
+  });
+
+  useEffect(() => {
+    for (const [key, value] of Object.entries(partialValues)) {
+      form.setValue(key as keyof CreateShoppingCartItemSchema, value as never);
+    }
+  }, [partialValues, form]);
+
+  const logoUrl = form.watch("logoUrl");
+  const [logoPreviewError, setLogoPreviewError] = useState(false);
+
+  useEffect(() => {
+    setLogoPreviewError(false);
+  }, [logoUrl]);
+
+  const createShoppingCartMutation = useMutation({
+    mutationFn: createShoppingCartV2,
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["shopping-carts"] });
-      navigate(`/${data.orderNumber}/checkout`);
+      navigate(`/carrito-de-compra/${data.id}/checkout`);
     },
     onError: (error) => {
       if (
@@ -87,7 +111,7 @@ const ProductCustomizationModalV2 = ({
           className: "bg-red-500 text-white",
           onClick: () => {
             deleteAuth();
-            navigate("/login");
+            navigate("/login", { state: { redirectTo: location.pathname } });
           },
         });
       } else {
@@ -101,39 +125,9 @@ const ProductCustomizationModalV2 = ({
   });
 
   const handleContinue = form.handleSubmit((values) => {
-    let item: CreateShoppingCartSchema["items"][number];
-
-    switch (values.product.type) {
-      case "simple":
-        item = {
-          type: "simple",
-          productId: values.product.id,
-          quantity: values.quantity,
-          logo: values.customization.logo,
-          logoPosition: values.customization.logoPosition,
-          printingTechniqueId: values.printingTechnique,
-          notes: values.customization.notes,
-        };
-        break;
-      case "variable":
-        item = {
-          type: "variable",
-          productId: values.product.id,
-          quantity: values.quantity,
-          logo: values.customization.logo,
-          logoPosition: values.customization.logoPosition,
-          printingTechniqueId: values.printingTechnique,
-          notes: values.customization.notes,
-          variantIndex: values.product.variant.index,
-        };
-        break;
-      default:
-        exhaustiveSwitch(values.product);
-    }
-
-    createShippingCartMutation.mutate({
-      storeId: values.storeId,
-      items: [item],
+    createShoppingCartMutation.mutate({
+      storeId,
+      items: [values],
     });
   });
 
@@ -142,86 +136,93 @@ const ProductCustomizationModalV2 = ({
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Logotipo</DialogTitle>
-          <DialogDescription>Sube tu logotipo personalizado</DialogDescription>
+          <DialogDescription>
+            Ingresa la URL de tu logotipo personalizado
+          </DialogDescription>
         </DialogHeader>
-        <div className="space-y-3">
-          <div className="flex justify-center">
+        <Form {...form}>
+          <div className="space-y-3">
             <FormField
               control={form.control}
-              name="customization.logo"
+              name="logoUrl"
               render={({ field }) => (
-                <FormItem className="flex flex-col items-center">
+                <FormItem>
+                  <FormLabel>URL del logotipo</FormLabel>
                   <FormControl>
-                    <ImageFormField
-                      className="max-w-52"
-                      imageClassName="object-contain"
+                    <Input
+                      placeholder="https://ejemplo.com/logo.png"
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
-                    El tamaño máximo es de 5MB y los formatos permitidos son:
-                    .jpg, .jpeg, .png
-                  </FormDescription>
+                  {logoUrl && !logoPreviewError && (
+                    <div className="flex justify-center">
+                      <img
+                        src={logoUrl}
+                        alt="Preview del logotipo"
+                        className="max-w-52 max-h-52 object-contain rounded border"
+                        onError={() => setLogoPreviewError(true)}
+                      />
+                    </div>
+                  )}
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="productPrintingAreaId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Área de impresión</FormLabel>
+                  <FormControl>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger className="h-20">
+                        <SelectValue placeholder="Selecciona un área de impresión" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {printingAreas.map((area) => (
+                          <SelectItem key={area.id} value={area.id}>
+                            <div className="flex items-center gap-2">
+                              <img
+                                src={apiAsset(area.imageUrl)}
+                                alt={area.name}
+                                className="size-16 rounded object-cover"
+                              />
+                              <span>{area.name}</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="notes"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    Notas sobre la personalización (opcional)
+                  </FormLabel>
+                  <FormControl>
+                    <Textarea {...field} value={field.value ?? ""} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </div>
-
-          <FormField
-            control={form.control}
-            name="customization.logoPosition"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Área de impresión</FormLabel>
-                <FormControl>
-                  <Select
-                    defaultValue={field.value}
-                    onValueChange={field.onChange}
-                  >
-                    <SelectTrigger className="h-20">
-                      <SelectValue placeholder="Selecciona un área de impresión" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {printingAreas.map((area) => (
-                        <SelectItem key={area.id} value={area.id}>
-                          <div className="flex items-center gap-2">
-                            <img
-                              src={apiAsset(area.imageUrl)}
-                              alt={area.name}
-                              className="size-16 rounded object-cover"
-                            />
-                            <span>{area.name}</span>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="customization.notes"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Notas sobre la personalización (opcional)</FormLabel>
-                <FormControl>
-                  <Textarea {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+        </Form>
         <DialogFooter>
           <Button
             type="button"
             onClick={handleContinue}
-            isLoading={createShippingCartMutation.isPending}
+            isLoading={createShoppingCartMutation.isPending}
           >
             <IoMdCart className="mr-2 text-xl" />
             Continuar

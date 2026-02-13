@@ -21,9 +21,9 @@ import { useForm } from "react-hook-form";
 import { IoMdCart } from "react-icons/io";
 import { z } from "zod";
 import {
-  createShoppingCartItemSchema,
-  CreateShoppingCartItemSchema,
-  defaultCreateShoppingCartItemValues,
+  partialShoppingCartItemSchema,
+  PartialShoppingCartItemSchema,
+  defaultPartialShoppingCartItemValues,
 } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas-v2";
 import { match } from "ts-pattern";
 import ProductCustomizationModalV2 from "@/modules/products/components/ui/product-customization-modal-v2";
@@ -33,9 +33,10 @@ export default function ProductsDetails() {
 
   const [oneProductQueryResult] = useOneProductById(id);
 
-  const form = useForm<CreateShoppingCartItemSchema>({
-    resolver: zodResolver(createShoppingCartItemSchema),
-    defaultValues: defaultCreateShoppingCartItemValues(),
+  const form = useForm<PartialShoppingCartItemSchema>({
+    resolver: zodResolver(partialShoppingCartItemSchema),
+    defaultValues: defaultPartialShoppingCartItemValues(),
+    mode: "onChange",
   });
 
   const [isCustomizationOpen, setIsCustomizationOpen] = useState(false);
@@ -77,9 +78,18 @@ export default function ProductsDetails() {
         form.setValue(
           "printingTechniqueId",
           firstTechnique.printingTechniqueId,
+          { shouldValidate: true },
         );
     }
   }, [filteredPrintingTechniqueConfigs, form]);
+
+  useEffect(() => {
+    if (oneProductQueryResult.status === "success") {
+      const product = oneProductQueryResult.data;
+      form.setValue("type", product.type, { shouldValidate: true });
+      form.setValue("productId", product.id, { shouldValidate: true });
+    }
+  }, [oneProductQueryResult.status, form]);
 
   return (
     <QueryMatcher
@@ -150,13 +160,19 @@ export default function ProductsDetails() {
                   {/* ATTRIBUTES */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {product.type === "variable" && (
-                      <ProductVariantSelect
-                        variants={product.variants}
-                        selectedVariantId={selectedVariantId ?? null}
-                        className="col-span-2"
-                        onVariantChange={(variant) => {
-                          form.setValue("productVariantId", variant.id);
-                        }}
+                      <FormField
+                        control={form.control}
+                        name="productVariantId"
+                        render={({ field }) => (
+                          <ProductVariantSelect
+                            variants={product.variants}
+                            selectedVariantId={field.value ?? null}
+                            className="col-span-2"
+                            onVariantChange={(variant) => {
+                              field.onChange(variant.id);
+                            }}
+                          />
+                        )}
                       />
                     )}
                   </div>
@@ -218,18 +234,20 @@ export default function ProductsDetails() {
                       type="button"
                       size="lg"
                       className="uppercase h-12"
+                      disabled={!form.formState.isValid}
                       onClick={() => setIsCustomizationOpen(true)}
                     >
                       <IoMdCart className="mr-2 text-xl" />
                       Personalizar mi producto
                     </Button>
 
-                    {/* <ProductCustomizationModalV2
+                    <ProductCustomizationModalV2
+                      partialValues={form.getValues()}
+                      storeId={product.storeId}
                       printingAreas={filteredPrintingAreas}
-                      form={form}
                       isOpen={isCustomizationOpen}
                       onOpenChange={setIsCustomizationOpen}
-                    /> */}
+                    />
                   </div>
                 </div>
               </Form>

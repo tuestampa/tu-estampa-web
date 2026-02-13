@@ -1,4 +1,5 @@
 import axios from "@/modules/shared/components/axios";
+import { env } from "@/modules/shared/config/env";
 import { okResponse, OkResponse } from "@/modules/shared/dtos/ok-response";
 import { apiAsset } from "@/modules/shared/util/url";
 import {
@@ -6,6 +7,7 @@ import {
   shoppingCartDto,
 } from "@/modules/shopping-cart/dtos/shopping-cart-dtos";
 import { CreateShoppingCartSchema } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
+import { CreateShoppingCartSchema as CreateShoppingCartSchemaV2 } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas-v2";
 
 export async function createShippingCart(data: CreateShoppingCartSchema) {
   const formData = new FormData();
@@ -21,7 +23,7 @@ export async function createShippingCart(data: CreateShoppingCartSchema) {
     formData.set(`items[${index}][logoPositionId]`, item.logoPosition);
     formData.set(
       `items[${index}][printingTechniqueId]`,
-      item.printingTechniqueId
+      item.printingTechniqueId,
     );
     if (item.notes) {
       formData.set(`items[${index}][notes]`, item.notes);
@@ -32,14 +34,14 @@ export async function createShippingCart(data: CreateShoppingCartSchema) {
 
   const res = await axios.post<OkResponse<{ id: string; orderNumber: string }>>(
     "/v1/orders/shopping-carts",
-    formData
+    formData,
   );
 
   return res.data.data;
 }
 
 export async function getOneShoppingCart(
-  orderNumber: string
+  orderNumber: string,
 ): Promise<ShoppingCartDto> {
   const res = await axios.get(`/v1/orders/shopping-carts/${orderNumber}`);
 
@@ -59,11 +61,20 @@ export async function getOneShoppingCart(
   };
 }
 
+export async function createShoppingCartV2(data: CreateShoppingCartSchemaV2) {
+  const res = await axios.post<OkResponse<{ id: string }>>(
+    `${env.VITE_UNIFIED_API_URL}/v2/shopping-carts`,
+    data,
+  );
+
+  return res.data.data;
+}
+
 export async function getActiveShoppingCartId() {
   const { data } = await axios.get("/v1/orders/shopping-carts/active");
 
   const parsed = okResponse(
-    shoppingCartDto.pick({ id: true, orderNumber: true })
+    shoppingCartDto.pick({ id: true, orderNumber: true }),
   ).parse(data).data;
 
   return parsed;
