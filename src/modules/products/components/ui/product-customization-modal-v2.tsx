@@ -33,6 +33,7 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createShoppingCartV2 } from "@/modules/shopping-cart/api/shopping-cart-api";
+import { useUploadMedia } from "@/modules/media/queries/media-queries";
 import { AxiosError } from "axios";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
 import { Textarea } from "@/modules/shared/components/ui/text-area";
@@ -40,9 +41,10 @@ import { isAxios401 } from "@/modules/shared/components/axios";
 import { deleteAuth } from "@/modules/auth/util/auth-storage";
 import { type ProductPrintingArea } from "@/modules/listings/entities/product-printing-area";
 import { apiAsset } from "@/modules/shared/util/url";
-import { Input } from "@/modules/shared/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { CgSpinner } from "react-icons/cg";
+import { FIVE_MB_SIZE } from "@/modules/shared/lib";
 
 export interface ProductCustomizationModalV2Props {
   partialValues: PartialShoppingCartItemSchema;
@@ -77,11 +79,33 @@ const ProductCustomizationModalV2 = ({
   }, [partialValues, form]);
 
   const logoUrl = form.watch("logoUrl");
-  const [logoPreviewError, setLogoPreviewError] = useState(false);
+  const [localPreview, setLocalPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    setLogoPreviewError(false);
-  }, [logoUrl]);
+  const uploadMutation = useUploadMedia({
+    onSuccess: (data) => {
+      form.setValue("logoUrl", data.url, { shouldValidate: true });
+    },
+  });
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > FIVE_MB_SIZE) {
+      toast({
+        title: "Archivo muy grande",
+        description: "La imagen no debe superar los 5MB",
+        className: "bg-red-500 text-white",
+      });
+      e.target.value = "";
+      return;
+    }
+
+    setLocalPreview(URL.createObjectURL(file));
+    form.setValue("logoUrl", "", { shouldValidate: false });
+    uploadMutation.mutate(file);
+  };
 
   const createShoppingCartMutation = useMutation({
     mutationFn: createShoppingCartV2,
@@ -137,7 +161,7 @@ const ProductCustomizationModalV2 = ({
         <DialogHeader>
           <DialogTitle>Logotipo</DialogTitle>
           <DialogDescription>
-            Ingresa la URL de tu logotipo personalizado
+            Sube tu logotipo personalizado
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -145,22 +169,50 @@ const ProductCustomizationModalV2 = ({
             <FormField
               control={form.control}
               name="logoUrl"
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
-                  <FormLabel>URL del logotipo</FormLabel>
+                  <FormLabel>Imagen del logotipo</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="https://ejemplo.com/logo.png"
-                      {...field}
-                    />
+                    <div>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleFileChange}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={uploadMutation.isPending}
+                        className="w-full rounded-md border border-dashed border-gray-300 p-4 text-sm text-muted-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {uploadMutation.isPending
+                          ? "Subiendo imagen..."
+                          : logoUrl
+                            ? "Cambiar imagen"
+                            : "Seleccionar imagen"}
+                      </button>
+                    </div>
                   </FormControl>
-                  {logoUrl && !logoPreviewError && (
+                  {uploadMutation.isPending && localPreview && (
+                    <div className="flex justify-center relative">
+                      <img
+                        src={localPreview}
+                        alt="Preview del logotipo"
+                        className="max-w-52 max-h-52 object-contain rounded border opacity-50"
+                      />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <CgSpinner className="text-4xl animate-spin text-primary" />
+                      </div>
+                    </div>
+                  )}
+                  {logoUrl && !uploadMutation.isPending && (
                     <div className="flex justify-center">
                       <img
-                        src={logoUrl}
+                        src={localPreview ?? logoUrl}
                         alt="Preview del logotipo"
                         className="max-w-52 max-h-52 object-contain rounded border"
-                        onError={() => setLogoPreviewError(true)}
                       />
                     </div>
                   )}
@@ -223,6 +275,7 @@ const ProductCustomizationModalV2 = ({
             type="button"
             onClick={handleContinue}
             isLoading={createShoppingCartMutation.isPending}
+            disabled={uploadMutation.isPending}
           >
             <IoMdCart className="mr-2 text-xl" />
             Continuar
