@@ -36,9 +36,9 @@ const CheckoutShippingQuotationPicker = ({
   // FIX: I'm getting quotations for a list of items,
   // but since we only sell one item a time
   // I'm gonna get the biggest manufacturing days property
-  const biggestManufacturingDays = [...quotationsParams.items].sort(
-    (a, b) => b.manufacturingDays - a.manufacturingDays
-  )[0].manufacturingDays;
+  // const biggestManufacturingDays = [...quotationsParams.items].sort(
+  //   (a, b) => b.manufacturingDays - a.manufacturingDays
+  // )[0].manufacturingDays;
 
   return (
     <Dialog>
