@@ -6,12 +6,17 @@ import { AuthProvider } from "./modules/auth/context/auth-context";
 import { Toaster } from "./modules/shared/components/ui/toaster";
 import { AxiosError } from "axios";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v6";
+import { ZodError } from "zod";
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: (failureCount, error) => {
         if (error instanceof AxiosError && error.response?.status === 401) {
+          return false;
+        }
+
+        if (error instanceof ZodError) {
           return false;
         }
 

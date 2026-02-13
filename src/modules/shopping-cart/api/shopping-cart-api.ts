@@ -9,6 +9,7 @@ import {
 import { CreateShoppingCartSchema } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
 import { CreateShoppingCartSchema as CreateShoppingCartSchemaV2 } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas-v2";
 import { createShoppingCartResponseDto } from "../dtos/create-shopping-cart-response";
+import { ShoppingCart } from "@/modules/shopping-cart/entities/shopping-cart";
 
 export async function createShippingCart(data: CreateShoppingCartSchema) {
   const formData = new FormData();
@@ -69,6 +70,14 @@ export async function createShoppingCartV2(data: CreateShoppingCartSchemaV2) {
   );
 
   return createShoppingCartResponseDto.parse(res.data);
+}
+
+export async function getOneShoppingCartById(shoppingCartId: string) {
+  const res = await axios.get(
+    `${env.VITE_UNIFIED_API_URL}/v2/shopping-carts/${shoppingCartId}`,
+  );
+
+  return okResponse(ShoppingCart).parse(res.data).data;
 }
 
 export async function getActiveShoppingCartId() {

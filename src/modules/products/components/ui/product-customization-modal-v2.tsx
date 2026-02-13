@@ -102,7 +102,7 @@ const ProductCustomizationModalV2 = ({
 
   const createShoppingCartMutation = useCreateShoppingCartV2({
     onSuccess: (response) => {
-      navigate(`/carrito-de-compra/${response.data}/checkout`);
+      navigate(`/carritos-de-compra/${response.data}/checkout`);
     },
   });
 

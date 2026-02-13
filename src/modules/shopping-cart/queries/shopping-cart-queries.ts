@@ -2,6 +2,7 @@ import {
   createShoppingCartV2,
   getActiveShoppingCartId,
   getOneShoppingCart,
+  getOneShoppingCartById,
 } from "@/modules/shopping-cart/api/shopping-cart-api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
@@ -31,6 +32,19 @@ export function useActiveShoppingCartId() {
     useQuery({
       queryKey,
       queryFn: () => getActiveShoppingCartId().catch(() => null),
+    }),
+    queryKey,
+  ] as const;
+}
+
+export function useOneShoppingCartById(shoppingCartId: string) {
+  const queryKey = ["shopping-carts", "by-id", shoppingCartId] as const;
+
+  return [
+    useQuery({
+      queryKey,
+      queryFn: () => getOneShoppingCartById(shoppingCartId),
+      refetchOnWindowFocus: false,
     }),
     queryKey,
   ] as const;

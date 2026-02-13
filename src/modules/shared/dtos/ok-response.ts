@@ -4,8 +4,10 @@ export interface OkResponse<T> {
   data: T;
 }
 
-export function okResponse<T>(schema: z.ZodType<T>) {
-  return z.object({
-    data: schema,
-  });
+export function okResponse<
+  Output,
+  Def extends z.ZodTypeDef = z.ZodTypeDef,
+  Input = Output,
+>(schema: z.ZodType<Output, Def, Input>) {
+  return z.object({ data: schema });
 }
