@@ -6,11 +6,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/modules/shared/components/ui/select";
-import { ProductVariant } from "@/modules/listings/entities/product";
 import { cn } from "@/modules/shared/lib";
-import { z } from "zod";
-
-type ProductVariantType = z.infer<typeof ProductVariant>;
+import { ProductVariant } from "@/modules/listings/entities/product-variant";
 
 interface AttributeOption {
   id: string;
@@ -64,9 +61,9 @@ const VariantAttributesDisplay = ({
 };
 
 interface ProductVariantSelectProps {
-  variants: ProductVariantType[];
+  variants: ProductVariant[];
   selectedVariantId: number | null;
-  onVariantChange: (variant: ProductVariantType) => void;
+  onVariantChange: (variant: ProductVariant) => void;
   className?: string;
 }
 
