@@ -30,15 +30,11 @@ import {
   FormLabel,
   FormMessage,
 } from "@/modules/shared/components/ui/form";
-import { useLocation, useNavigate } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createShoppingCartV2 } from "@/modules/shopping-cart/api/shopping-cart-api";
+import { useNavigate } from "react-router-dom";
 import { useUploadMedia } from "@/modules/media/queries/media-queries";
-import { AxiosError } from "axios";
+import { useCreateShoppingCartV2 } from "@/modules/shopping-cart/queries/shopping-cart-queries";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
 import { Textarea } from "@/modules/shared/components/ui/text-area";
-import { isAxios401 } from "@/modules/shared/components/axios";
-import { deleteAuth } from "@/modules/auth/util/auth-storage";
 import { type ProductPrintingArea } from "@/modules/listings/entities/product-printing-area";
 import { apiAsset } from "@/modules/shared/util/url";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -61,11 +57,8 @@ const ProductCustomizationModalV2 = ({
   onOpenChange,
   printingAreas,
 }: ProductCustomizationModalV2Props) => {
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { toast } = useToast();
-
-  const location = useLocation();
 
   const form = useForm<CreateShoppingCartItemSchema>({
     resolver: zodResolver(createShoppingCartItemSchema),
@@ -74,7 +67,7 @@ const ProductCustomizationModalV2 = ({
 
   useEffect(() => {
     for (const [key, value] of Object.entries(partialValues)) {
-      form.setValue(key as keyof CreateShoppingCartItemSchema, value as never);
+      form.setValue(key as keyof CreateShoppingCartItemSchema, value as any);
     }
   }, [partialValues, form]);
 
@@ -107,44 +100,9 @@ const ProductCustomizationModalV2 = ({
     uploadMutation.mutate(file);
   };
 
-  const createShoppingCartMutation = useMutation({
-    mutationFn: createShoppingCartV2,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["shopping-carts"] });
-      navigate(`/carrito-de-compra/${data.id}/checkout`);
-    },
-    onError: (error) => {
-      if (
-        error instanceof AxiosError &&
-        error.response?.status === 400 &&
-        error.response?.data.errors
-      ) {
-        Object.values(
-          error.response.data.errors as Record<string, string[]>,
-        ).forEach((fieldErrors) =>
-          toast({
-            title: "Error de compra",
-            description: fieldErrors[0],
-            className: "bg-red-500 text-white",
-          }),
-        );
-      } else if (isAxios401(error)) {
-        toast({
-          title: "Error de compra",
-          description: "Debes iniciar sesión para continuar",
-          className: "bg-red-500 text-white",
-          onClick: () => {
-            deleteAuth();
-            navigate("/login", { state: { redirectTo: location.pathname } });
-          },
-        });
-      } else {
-        toast({
-          title: "Error de compra",
-          description: "Ha ocurrido un error, inténtalo de nuevo",
-          className: "bg-red-500 text-white",
-        });
-      }
+  const createShoppingCartMutation = useCreateShoppingCartV2({
+    onSuccess: (response) => {
+      navigate(`/carrito-de-compra/${response.data}/checkout`);
     },
   });
 
@@ -160,9 +118,7 @@ const ProductCustomizationModalV2 = ({
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Logotipo</DialogTitle>
-          <DialogDescription>
-            Sube tu logotipo personalizado
-          </DialogDescription>
+          <DialogDescription>Sube tu logotipo personalizado</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <div className="space-y-3">
