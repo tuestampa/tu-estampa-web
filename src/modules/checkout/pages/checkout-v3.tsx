@@ -23,7 +23,7 @@ import {
 } from "@/modules/shared/components/ui/radio-group";
 import RadioGroupShippingLabel from "@/modules/shared/components/forms/radio-group-shipping-label";
 import { useOneShoppingCartById } from "@/modules/shopping-cart/queries/shopping-cart-queries";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import {
   CheckoutSchemaV3,
@@ -48,7 +48,6 @@ import { shippingOptions } from "@/modules/shipping/data";
 import { GetShippingQuotationsSchema } from "@/modules/shipping/zod-schemas/shipping-zod-schemas";
 import { useMutation } from "@tanstack/react-query";
 import { getShippingQuotationsV2 } from "@/modules/shipping/api/shipping-api";
-import { checkoutV3 } from "@/modules/checkout/api/checkout-api";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
 import CheckoutAddressFormFieldV2 from "@/modules/checkout/components/forms/checkout-address-form-field-v2";
 import { Address } from "@/modules/my-account/dtos/address";
@@ -57,7 +56,7 @@ import { useValidatedParams } from "@/modules/shared/hooks/use-validated-params"
 import { z } from "zod";
 import { ShoppingCartId } from "@/modules/shopping-cart/value-objects/shopping-cart-id";
 import { getMainImage } from "@/modules/listings/utils/product-utils";
-import { isAxiosError } from "axios";
+import { useCheckout } from '@/modules/checkout/queries/checkout-queries';
 
 const MOCK_STORE = {
   id: "00000000-0000-0000-0000-000000000001",
@@ -79,7 +78,6 @@ export default function CheckoutV3() {
     z.object({ shoppingCartId: ShoppingCartId }),
   );
   const { toast } = useToast();
-  const navigate = useNavigate();
   const [shoppingCartResult] = useOneShoppingCartById(shoppingCartId!);
   const [paymentMethodsQueryResult] = usePaymentMethods();
   const [shippingCost, setShippingCost] = useState(0);
@@ -92,62 +90,7 @@ export default function CheckoutV3() {
 
   const deliveryMethod = form.watch("deliveryMethod");
 
-  const checkoutMutation = useMutation({
-    mutationFn: checkoutV3,
-    onSuccess: (response) => {
-      if (response.initiatePaymentResult.providerInitPoint) {
-        window
-          .open(
-            response.initiatePaymentResult.providerInitPoint,
-            "_blank",
-            "noopener,noreferrer",
-          )
-          ?.focus();
-      }
-
-      navigate("/mi-cuenta/pedidos");
-    },
-    onError: (error) => {
-      if (!isAxiosError(error) || !error.response) {
-        toast({
-          variant: "destructive",
-          title: "Error en el checkout",
-          description:
-            "Ocurrió un error al procesar el checkout. Intenta de nuevo más tarde.",
-        });
-        return;
-      }
-
-      if (error.response.status === 404) {
-        toast({
-          variant: "destructive",
-          title: "Error en el checkout",
-          description: "El carrito de compras no existe o ha expirado.",
-        });
-        return;
-      }
-
-      if (error.response.status === 400) {
-        for (const errors of Object.values(error.response.data.errors ?? {})) {
-          if (!Array.isArray(errors) || errors.length === 0) continue;
-
-          toast({
-            variant: "destructive",
-            title: "Error en el checkout",
-            description: errors[0],
-          });
-        }
-        return;
-      }
-
-      toast({
-        variant: "destructive",
-        title: "Error en el checkout",
-        description:
-          "Ocurrió un error al procesar el checkout. Intenta de nuevo más tarde.",
-      });
-    },
-  });
+  const checkoutMutation = useCheckout();
 
   const getShippingQuotationMutation = useMutation({
     mutationFn: (dto: GetShippingQuotationsSchema) =>

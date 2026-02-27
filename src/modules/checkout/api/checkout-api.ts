@@ -10,6 +10,7 @@ import {
   checkoutV2Response,
   checkoutV3Response,
 } from "@/modules/checkout/dtos/checkout-dtos";
+import { env } from "@/modules/shared/config/env";
 
 export async function checkout({
   shoppingCart,
@@ -28,16 +29,16 @@ export async function checkout({
   if (shoppingCart.product.type === "variable") {
     formData.set(
       "order[items][0][variantIndex]",
-      shoppingCart.product.variant.index.toString()
+      shoppingCart.product.variant.index.toString(),
     );
   }
   formData.set(
     "order[items][0][logoPositionId]",
-    shoppingCart.customization.logoPosition
+    shoppingCart.customization.logoPosition,
   );
   formData.set(
     "order[items][0][printingTechniqueId]",
-    shoppingCart.printingTechnique
+    shoppingCart.printingTechnique,
   );
   formData.set("logos", shoppingCart.customization.logo);
   formData.set("order[billingInfo][email]", checkout.email);
@@ -56,22 +57,22 @@ export async function checkout({
   if (checkout.shipping.type === "shipping") {
     formData.set(
       "shipping[address][lineOne]",
-      checkout.shipping.addressLineOne
+      checkout.shipping.addressLineOne,
     );
     if (checkout.shipping.addressLineTwo) {
       formData.set(
         "shipping[address][lineTwo]",
-        checkout.shipping.addressLineTwo
+        checkout.shipping.addressLineTwo,
       );
     }
     formData.set("shipping[address][city]", checkout.shipping.addressCityId);
     formData.set(
       "shipping[address][postalCode]",
-      checkout.shipping.addressPostalCode
+      checkout.shipping.addressPostalCode,
     );
     formData.set(
       "shipping[address][countryId]",
-      "13204b6c-1b8d-496f-a665-c7a0495173b9"
+      "13204b6c-1b8d-496f-a665-c7a0495173b9",
     );
 
     formData.set("shipping[carrier][id]", checkout.shipping.carrier);
@@ -107,7 +108,7 @@ export async function checkoutV3({
   ...data
 }: CheckoutSchemaV3) {
   const res = await axios.post(
-    `/v2/orders/${shoppingCartId}/checkout`,
+    `${env.VITE_UNIFIED_API_URL}/v2/orders/${shoppingCartId}/checkout`,
     data,
   );
 
