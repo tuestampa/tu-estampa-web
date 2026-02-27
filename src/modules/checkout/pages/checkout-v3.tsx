@@ -23,12 +23,12 @@ import {
 } from "@/modules/shared/components/ui/radio-group";
 import RadioGroupShippingLabel from "@/modules/shared/components/forms/radio-group-shipping-label";
 import { useOneShoppingCartById } from "@/modules/shopping-cart/queries/shopping-cart-queries";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import {
-  CheckoutSchemaV2,
-  checkoutSchemaV2,
-  defaultCheckoutV2Values,
+  CheckoutSchemaV3,
+  checkoutSchemaV3,
+  defaultCheckoutV3Values,
 } from "@/modules/checkout/zod-schemas/checkout-schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IoMdCart } from "react-icons/io";
@@ -48,6 +48,7 @@ import { shippingOptions } from "@/modules/shipping/data";
 import { GetShippingQuotationsSchema } from "@/modules/shipping/zod-schemas/shipping-zod-schemas";
 import { useMutation } from "@tanstack/react-query";
 import { getShippingQuotationsV2 } from "@/modules/shipping/api/shipping-api";
+import { checkoutV3 } from "@/modules/checkout/api/checkout-api";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
 import CheckoutAddressFormFieldV2 from "@/modules/checkout/components/forms/checkout-address-form-field-v2";
 import { Address } from "@/modules/my-account/dtos/address";
@@ -56,6 +57,7 @@ import { useValidatedParams } from "@/modules/shared/hooks/use-validated-params"
 import { z } from "zod";
 import { ShoppingCartId } from "@/modules/shopping-cart/value-objects/shopping-cart-id";
 import { getMainImage } from "@/modules/listings/utils/product-utils";
+import { isAxiosError } from "axios";
 
 const MOCK_STORE = {
   id: "00000000-0000-0000-0000-000000000001",
@@ -77,16 +79,75 @@ export default function CheckoutV3() {
     z.object({ shoppingCartId: ShoppingCartId }),
   );
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [shoppingCartResult] = useOneShoppingCartById(shoppingCartId!);
   const [paymentMethodsQueryResult] = usePaymentMethods();
   const [shippingCost, setShippingCost] = useState(0);
+  const [selectedAddressId, setSelectedAddressId] = useState("");
 
-  const form = useForm<CheckoutSchemaV2>({
-    resolver: zodResolver(checkoutSchemaV2),
-    defaultValues: defaultCheckoutV2Values({ orderNumber: shoppingCartId }),
+  const form = useForm<CheckoutSchemaV3>({
+    resolver: zodResolver(checkoutSchemaV3),
+    defaultValues: defaultCheckoutV3Values({ shoppingCartId }),
   });
 
   const deliveryMethod = form.watch("deliveryMethod");
+
+  const checkoutMutation = useMutation({
+    mutationFn: checkoutV3,
+    onSuccess: (response) => {
+      if (response.initiatePaymentResult.providerInitPoint) {
+        window
+          .open(
+            response.initiatePaymentResult.providerInitPoint,
+            "_blank",
+            "noopener,noreferrer",
+          )
+          ?.focus();
+      }
+
+      navigate("/mi-cuenta/pedidos");
+    },
+    onError: (error) => {
+      if (!isAxiosError(error) || !error.response) {
+        toast({
+          variant: "destructive",
+          title: "Error en el checkout",
+          description:
+            "Ocurrió un error al procesar el checkout. Intenta de nuevo más tarde.",
+        });
+        return;
+      }
+
+      if (error.response.status === 404) {
+        toast({
+          variant: "destructive",
+          title: "Error en el checkout",
+          description: "El carrito de compras no existe o ha expirado.",
+        });
+        return;
+      }
+
+      if (error.response.status === 400) {
+        for (const errors of Object.values(error.response.data.errors ?? {})) {
+          if (!Array.isArray(errors) || errors.length === 0) continue;
+
+          toast({
+            variant: "destructive",
+            title: "Error en el checkout",
+            description: errors[0],
+          });
+        }
+        return;
+      }
+
+      toast({
+        variant: "destructive",
+        title: "Error en el checkout",
+        description:
+          "Ocurrió un error al procesar el checkout. Intenta de nuevo más tarde.",
+      });
+    },
+  });
 
   const getShippingQuotationMutation = useMutation({
     mutationFn: (dto: GetShippingQuotationsSchema) =>
@@ -110,8 +171,8 @@ export default function CheckoutV3() {
 
   function handleAddressChange(address: Address | null) {
     if (!address) {
+      setSelectedAddressId("");
       form.setValue("deliveryMethod.address", {
-        id: "",
         lineOne: "",
         lineTwo: "",
         city: "",
@@ -121,8 +182,8 @@ export default function CheckoutV3() {
       return;
     }
 
+    setSelectedAddressId(address.id);
     const customerAddress = {
-      id: address.id,
       lineOne: address.lineOne,
       lineTwo: address.lineTwo,
       city: address.city.id,
@@ -130,7 +191,7 @@ export default function CheckoutV3() {
       countryId: "AR",
     };
     form.setValue("deliveryMethod.address", customerAddress);
-    form.setValue("billingInfo.city", address.city.id);
+    form.setValue("billingInfo.cityId", address.city.id);
 
     if (deliveryMethod.type !== "shipping" || !shoppingCartResult.data) {
       return;
@@ -163,15 +224,7 @@ export default function CheckoutV3() {
   }
 
   const handleSubmit = form.handleSubmit((values) => {
-    console.log("[checkout-v3] payload", {
-      shoppingCartId,
-      ...values,
-    });
-
-    toast({
-      title: "Checkout v3 (demo)",
-      description: "Se registraron los valores en consola.",
-    });
+    checkoutMutation.mutate(values);
   });
 
   return (
@@ -300,20 +353,6 @@ export default function CheckoutV3() {
 
                     <FormField
                       control={form.control}
-                      name="billingInfo.dni"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>DNI o CUIL</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
                       name="billingInfo.phoneNumber"
                       render={({ field }) => (
                         <FormItem>
@@ -351,7 +390,7 @@ export default function CheckoutV3() {
                                   setShippingCost(0);
                                 } else if (value === "shipping") {
                                   form.setValue(
-                                    "deliveryMethod.carrier",
+                                    "deliveryMethod.carrierId",
                                     "DPD",
                                   );
                                   form.setValue(
@@ -394,22 +433,15 @@ export default function CheckoutV3() {
                     {deliveryMethod.type === "shipping" && (
                       <div className="space-y-3">
                         <div className="flex items-end space-x-2">
-                          <FormField
-                            control={form.control}
-                            name="deliveryMethod.address.id"
-                            render={({ field }) => (
-                              <FormItem className="w-full">
-                                <FormControl>
-                                  <CheckoutAddressFormFieldV2
-                                    defaultValue={field.value}
-                                    onValueChange={field.onChange}
-                                    onAddressChange={handleAddressChange}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+                          <FormItem className="w-full">
+                            <FormControl>
+                              <CheckoutAddressFormFieldV2
+                                defaultValue={selectedAddressId}
+                                onValueChange={setSelectedAddressId}
+                                onAddressChange={handleAddressChange}
+                              />
+                            </FormControl>
+                          </FormItem>
 
                           <TooltipProvider>
                             <Tooltip>
@@ -469,7 +501,7 @@ export default function CheckoutV3() {
                       {(data) => (
                         <FormField
                           control={form.control}
-                          name="paymentMethod"
+                          name="paymentMethod.type"
                           render={({ field }) => (
                             <FormItem>
                               <FormControl>
@@ -507,7 +539,11 @@ export default function CheckoutV3() {
                     </QueryMatcher>
 
                     <div className="flex justify-end">
-                      <Button size="lg" className="uppercase h-12">
+                      <Button
+                        size="lg"
+                        className="uppercase h-12"
+                        isLoading={checkoutMutation.isPending}
+                      >
                         <IoMdCart className="mr-2 text-xl" />
                         Finalizar compra
                       </Button>

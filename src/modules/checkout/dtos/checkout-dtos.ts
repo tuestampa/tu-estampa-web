@@ -16,3 +16,12 @@ export const checkoutV2Response = z.object({
     .optional(),
 });
 export type CheckoutV2Response = z.infer<typeof checkoutV2Response>;
+
+export const checkoutV3Response = z.object({
+  orderId: z.string().uuid(),
+  initiatePaymentResult: z.object({
+    providerPaymentId: z.string(),
+    providerInitPoint: z.string().nullable(),
+  }),
+});
+export type CheckoutV3Response = z.infer<typeof checkoutV3Response>;

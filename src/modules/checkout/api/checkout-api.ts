@@ -2,10 +2,14 @@ import axios from "@/modules/shared/components/axios";
 import {
   CheckoutFormSchema,
   CheckoutSchemaV2,
+  CheckoutSchemaV3,
 } from "../zod-schemas/checkout-schemas";
 import { ShoppingCartSchema } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas";
 import { okResponse, OkResponse } from "@/modules/shared/dtos/ok-response";
-import { checkoutV2Response } from "@/modules/checkout/dtos/checkout-dtos";
+import {
+  checkoutV2Response,
+  checkoutV3Response,
+} from "@/modules/checkout/dtos/checkout-dtos";
 
 export async function checkout({
   shoppingCart,
@@ -94,6 +98,20 @@ export async function checkoutV2({ orderNumber, ...data }: CheckoutSchemaV2) {
   const res = await axios.post(`/v2/orders/${orderNumber}/checkout`, data);
 
   const parsed = okResponse(checkoutV2Response).parse(res.data).data;
+
+  return parsed;
+}
+
+export async function checkoutV3({
+  shoppingCartId,
+  ...data
+}: CheckoutSchemaV3) {
+  const res = await axios.post(
+    `/v2/orders/${shoppingCartId}/checkout`,
+    data,
+  );
+
+  const parsed = okResponse(checkoutV3Response).parse(res.data).data;
 
   return parsed;
 }
