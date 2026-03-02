@@ -1,11 +1,11 @@
-import { UnknownApiError } from "@/modules/shared/errors/unknown-api-error";
+import { UnknownError } from "@/modules/shared/errors/unknown-error";
 import { isAxiosError } from "axios";
 import { z } from "zod";
 
-export const handleApiError =
+export const handleParsedError =
   <TSchema extends z.ZodTypeAny>(
     schema: TSchema,
-    callback: (error: z.infer<TSchema> | UnknownApiError) => void,
+    callback: (error: z.infer<TSchema> | UnknownError) => void,
   ) =>
   (error: unknown) => {
     const candidate = isAxiosError(error) ? error.response?.data : error;
@@ -16,10 +16,8 @@ export const handleApiError =
       return;
     }
 
-    callback(
-      UnknownApiError.parse({
-        _tag: "UnknownApiError",
-        cause: error,
-      }),
-    );
+    callback({
+      _tag: "UnknownError",
+      cause: error,
+    } satisfies UnknownError);
   };

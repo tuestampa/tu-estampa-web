@@ -2,7 +2,7 @@ import { checkoutV3 } from "@/modules/checkout/api/checkout-api";
 import { CheckoutOrderError } from "@/modules/checkout/errors/checkout-error";
 import { useToast } from "@/modules/shared/components/ui/use-toast";
 import { exhaustiveSwitch } from "@/modules/shared/lib";
-import { handleApiError } from "@/modules/shared/util/handle-api-error";
+import { handleParsedError } from "@/modules/shared/util/handle-parsed-error";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 
@@ -25,9 +25,9 @@ export function useCheckout() {
 
       navigate("/mi-cuenta/pedidos");
     },
-    onError: handleApiError(CheckoutOrderError, (error) => {
+    onError: handleParsedError(CheckoutOrderError, (error) => {
       switch (error._tag) {
-        case "UnknownApiError":
+        case "UnknownError":
           toast({
             variant: "destructive",
             title: "Error en el checkout",
