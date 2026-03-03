@@ -127,7 +127,7 @@ const ProductPriceTiers = ({
         discountPercentage: discount.discountPercentage,
       };
     })
-    .sort((a, b) => b.minQuantity - a.minQuantity);
+    .sort((a, b) => a.minQuantity - b.minQuantity);
 
   // Find the active tier based on quantity (highest minQuantity that is <= quantity)
   const activeTier = tiers.find((tier) => quantity >= tier.minQuantity);
