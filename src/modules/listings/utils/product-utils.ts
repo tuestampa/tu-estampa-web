@@ -16,3 +16,13 @@ export function getMaxDiscountPrice(
   const maxDiscount = Math.max(...discounts.map((d) => d.discountPercentage));
   return price * (1 - maxDiscount / 100);
 }
+
+export function getEffectiveMinQuantity(
+  enforceMinQuantityFromDiscount: boolean,
+  discounts: ProductRangeDiscount[],
+): number {
+  if (enforceMinQuantityFromDiscount && discounts.length > 0) {
+    return Math.min(...discounts.map((d) => d.minQuantity));
+  }
+  return 1;
+}

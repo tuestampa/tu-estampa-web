@@ -1,4 +1,5 @@
 import {
+  booleanFromNumber,
   jsonArray,
   numberFromString,
 } from "@/modules/shared/zod-schemas/common-schemas";
@@ -49,6 +50,7 @@ const BaseFullProduct = z.object({
   printingAreas: z.array(ProductPrintingArea),
   storeId: z.string(),
   createdAt: z.string(),
+  enforceMinQuantityFromDiscount: booleanFromNumber,
 });
 
 // Full Simple Product

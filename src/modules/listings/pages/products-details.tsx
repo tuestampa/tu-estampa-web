@@ -27,6 +27,7 @@ import {
 } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas-v2";
 import { match } from "ts-pattern";
 import ProductCustomizationModalV2 from "@/modules/products/components/ui/product-customization-modal-v2";
+import { getEffectiveMinQuantity } from "@/modules/listings/utils/product-utils";
 
 export default function ProductsDetails() {
   const { id } = useValidatedParams(z.object({ id: ProductId }));
@@ -88,6 +89,15 @@ export default function ProductsDetails() {
       const product = oneProductQueryResult.data;
       form.setValue("type", product.type, { shouldValidate: true });
       form.setValue("productId", product.id, { shouldValidate: true });
+
+      const minQuantity = getEffectiveMinQuantity(
+        product.enforceMinQuantityFromDiscount,
+        product.discounts,
+      );
+      const currentQuantity = form.getValues("quantity");
+      if (currentQuantity < minQuantity) {
+        form.setValue("quantity", minQuantity, { shouldValidate: true });
+      }
     }
   }, [oneProductQueryResult.status, form]);
 
@@ -117,6 +127,11 @@ export default function ProductsDetails() {
           area.printingTechniqueIds.some(
             (id) => id === selectedPrintingTechniqueId,
           ),
+        );
+
+        const effectiveMinQuantity = getEffectiveMinQuantity(
+          product.enforceMinQuantityFromDiscount,
+          product.discounts,
         );
 
         return (
@@ -219,7 +234,7 @@ export default function ProductsDetails() {
                         render={({ field }) => (
                           <QuantityInput
                             className="w-full md:w-32"
-                            minQuantity={1}
+                            minQuantity={effectiveMinQuantity}
                             maxQuantity={selectedVariant?.stock}
                             value={field.value}
                             onValueChange={(quantity) => {
@@ -234,7 +249,10 @@ export default function ProductsDetails() {
                       type="button"
                       size="lg"
                       className="uppercase h-12"
-                      disabled={!form.formState.isValid}
+                      disabled={
+                        !form.formState.isValid ||
+                        quantity < effectiveMinQuantity
+                      }
                       onClick={() => setIsCustomizationOpen(true)}
                     >
                       <IoMdCart className="mr-2 text-xl" />
