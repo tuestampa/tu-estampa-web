@@ -155,7 +155,7 @@ const ListingProducts = () => {
                   {products.map((product) => (
                     <ProductCard
                       key={product.id}
-                      to={`/listings/productos/${product.id}`}
+                      to={`/producto/${product.id}`}
                       horizontal={isList}
                     >
                       <ProductCard.Image
