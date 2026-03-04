@@ -28,7 +28,7 @@ const ListingProducts = () => {
   const [criteria, setCriteria] = useQueryState(
     "criteria",
     parseAsJson(strictCriteriaSchema.parse).withDefault({
-      size: 12,
+      size: 15,
       page: 1,
       sorts: [{ field: "createdAt", direction: "desc" }],
       filters: [],
