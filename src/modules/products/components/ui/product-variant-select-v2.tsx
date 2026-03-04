@@ -8,12 +8,14 @@ import {
 } from "@/modules/shared/components/ui/select";
 import { cn } from "@/modules/shared/lib";
 import { ProductVariant } from "@/modules/listings/entities/product-variant";
+import { sortAttributeOptions } from "@/modules/products/util/sort-attribute-options";
 
 interface AttributeOption {
   id: string;
   name: string;
   value: string;
   attributeType: "label" | "color";
+  attributeName: string;
 }
 
 interface VariantAttributesDisplayProps {
@@ -89,7 +91,9 @@ const ProductVariantSelect = ({
       <SelectTrigger className={className}>
         {selectedVariant ? (
           <VariantAttributesDisplay
-            attributeOptions={selectedVariant.attributeOptions}
+            attributeOptions={sortAttributeOptions(
+              selectedVariant.attributeOptions,
+            )}
             stock={selectedVariant.stock}
           />
         ) : (
@@ -105,7 +109,9 @@ const ProductVariantSelect = ({
               className="w-full [&>span:last-child]:flex-1"
             >
               <VariantAttributesDisplay
-                attributeOptions={variant.attributeOptions}
+                attributeOptions={sortAttributeOptions(
+                  variant.attributeOptions,
+                )}
                 stock={variant.stock}
               />
             </SelectItem>
