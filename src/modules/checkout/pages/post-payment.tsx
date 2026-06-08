@@ -4,6 +4,9 @@ import { IoWarningOutline } from "react-icons/io5";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { match } from "ts-pattern";
 import { z } from "zod";
+import { useEffect, useRef } from "react";
+import { useOneShoppingCart } from "@/modules/shopping-cart/queries/shopping-cart-queries";
+import { trackPixelEvent } from "@/modules/shared/lib/meta-pixel";
 
 const querySchema = z.object({
   orderNumber: z.string().min(1),
@@ -17,6 +20,34 @@ const PostPayment = () => {
     orderNumber: searchParams.get("external_reference"),
     type: searchParams.get("type"),
   });
+
+  const orderNumber = parsedQuerySchema.success
+    ? parsedQuerySchema.data.orderNumber
+    : "";
+  const queryType = parsedQuerySchema.success
+    ? parsedQuerySchema.data.type
+    : null;
+  const [shoppingCartResult] = useOneShoppingCart(orderNumber);
+  const purchaseTrackedRef = useRef(false);
+
+  useEffect(() => {
+    if (purchaseTrackedRef.current) return;
+    if (queryType !== "success") return;
+    if (shoppingCartResult.status !== "success") return;
+    const cart = shoppingCartResult.data;
+    if (!cart) return;
+    purchaseTrackedRef.current = true;
+    trackPixelEvent("Purchase", {
+      content_ids: cart.items.map((item) => item.productId),
+      contents: cart.items.map((item) => ({
+        id: item.productId,
+        quantity: item.quantity,
+      })),
+      currency: "ARS",
+      value: cart.total,
+      num_items: cart.items.reduce((acc, item) => acc + item.quantity, 0),
+    });
+  }, [queryType, shoppingCartResult.status, shoppingCartResult.data]);
 
   if (!parsedQuerySchema.success) {
     return <Navigate to="/" />;

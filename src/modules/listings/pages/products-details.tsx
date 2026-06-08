@@ -27,7 +27,11 @@ import {
 } from "@/modules/shopping-cart/zod-schemas/shopping-cart-schemas-v2";
 import { match } from "ts-pattern";
 import ProductCustomizationModalV2 from "@/modules/products/components/ui/product-customization-modal-v2";
-import { getEffectiveMinQuantity } from "@/modules/listings/utils/product-utils";
+import {
+  getEffectiveMinQuantity,
+  getMaxDiscountPrice,
+} from "@/modules/listings/utils/product-utils";
+import { trackPixelEvent } from "@/modules/shared/lib/meta-pixel";
 
 export default function ProductsDetails() {
   const { id } = useValidatedParams(z.object({ id: ProductId }));
@@ -89,6 +93,14 @@ export default function ProductsDetails() {
       const product = oneProductQueryResult.data;
       form.setValue("type", product.type, { shouldValidate: true });
       form.setValue("productId", product.id, { shouldValidate: true });
+
+      trackPixelEvent("ViewContent", {
+        content_ids: [product.id],
+        content_name: product.name,
+        content_type: "product",
+        currency: "ARS",
+        value: product.price,
+      });
 
       const minQuantity = getEffectiveMinQuantity(
         product.enforceMinQuantityFromDiscount,
@@ -253,7 +265,23 @@ export default function ProductsDetails() {
                         !form.formState.isValid ||
                         quantity < effectiveMinQuantity
                       }
-                      onClick={() => setIsCustomizationOpen(true)}
+                      onClick={() => {
+                        const unitPrice =
+                          getMaxDiscountPrice(
+                            product.price,
+                            product.discounts,
+                          ) ?? product.price;
+                        trackPixelEvent("AddToCart", {
+                          content_ids: [product.id],
+                          content_name: product.name,
+                          content_type: "product",
+                          contents: [{ id: product.id, quantity }],
+                          currency: "ARS",
+                          value: unitPrice * quantity,
+                          num_items: quantity,
+                        });
+                        setIsCustomizationOpen(true);
+                      }}
                     >
                       <IoMdCart className="mr-2 text-xl" />
                       Personalizar mi producto
