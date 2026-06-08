@@ -42,7 +42,7 @@ import { PlusIcon } from "@radix-ui/react-icons";
 import { usePaymentMethods } from "@/modules/payment-methods/queries/payment-methods-queries";
 import { calculateManufacturingDays, formatMoney } from "@/modules/shared/lib";
 import RadioGroupAttributeLabel from "@/modules/shared/components/forms/radio-group-attribute-label";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CheckoutPickupAddressDialog from "@/modules/checkout/components/forms/checkout-pickup-address-dialog";
 import { shippingOptions } from "@/modules/shipping/data";
 import { GetShippingQuotationsSchema } from "@/modules/shipping/zod-schemas/shipping-zod-schemas";
@@ -57,6 +57,7 @@ import { z } from "zod";
 import { ShoppingCartId } from "@/modules/shopping-cart/value-objects/shopping-cart-id";
 import { getMainImage } from "@/modules/listings/utils/product-utils";
 import { useCheckout } from '@/modules/checkout/queries/checkout-queries';
+import { trackPixelEvent } from "@/modules/shared/lib/meta-pixel";
 
 const MOCK_STORE = {
   id: "00000000-0000-0000-0000-000000000001",
@@ -91,6 +92,31 @@ export default function CheckoutV3() {
   const deliveryMethod = form.watch("deliveryMethod");
 
   const checkoutMutation = useCheckout();
+
+  const initiatedCheckoutRef = useRef(false);
+
+  useEffect(() => {
+    if (initiatedCheckoutRef.current) return;
+    if (shoppingCartResult.status !== "success" || !shoppingCartResult.data) {
+      return;
+    }
+    const cart = shoppingCartResult.data;
+    if (cart.items.length === 0) return;
+    initiatedCheckoutRef.current = true;
+    trackPixelEvent("InitiateCheckout", {
+      content_ids: cart.items.map((item) => item.product.id),
+      contents: cart.items.map((item) => ({
+        id: item.product.id,
+        quantity: item.quantity,
+      })),
+      currency: "ARS",
+      value: cart.items.reduce(
+        (acc, item) => acc + item.product.price * item.quantity,
+        0,
+      ),
+      num_items: cart.items.reduce((acc, item) => acc + item.quantity, 0),
+    });
+  }, [shoppingCartResult.status, shoppingCartResult.data]);
 
   const getShippingQuotationMutation = useMutation({
     mutationFn: (dto: GetShippingQuotationsSchema) =>
