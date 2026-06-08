@@ -7,6 +7,7 @@ import ProductDetailsQuestions from "@/modules/products/components/ui/product-de
 import ProductDetailsSkeleton from "@/modules/products/components/ui/product-details-skeleton";
 import ProductFavoriteButton from "@/modules/products/components/ui/product-favorite-button";
 import ProductImagesCarousel from "@/modules/products/components/ui/product-images-carousel";
+import ProductWhatsappConsultation from "@/modules/products/components/ui/product-whatsapp-consultation";
 import ProductVariantSelect from "@/modules/products/components/ui/product-variant-select-v2";
 import QueryMatcher from "@/modules/shared/components/data-display/query-matcher";
 import QuantityInput from "@/modules/shared/components/forms/quantity-input";
@@ -267,6 +268,12 @@ export default function ProductsDetails() {
                       onOpenChange={setIsCustomizationOpen}
                     />
                   </div>
+
+                  {/* WHATSAPP CONSULTATION */}
+                  <ProductWhatsappConsultation
+                    productId={product.id}
+                    productName={product.name}
+                  />
                 </div>
               </Form>
             </div>
